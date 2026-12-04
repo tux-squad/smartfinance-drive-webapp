@@ -51,6 +51,18 @@ export interface ReniecDniResponse {
   fullAddress?: string
 }
 
+export interface VerifyOnboardingIdentityRequest {
+  email: string
+  dni: string
+  fullLegalNames?: string
+  dateOfBirth: string
+  phoneCountryCode: string
+  mobilePhone: string
+  monthlyIncomeAmount: number
+  monthlyIncomeCurrency: string
+  employmentStatus: string
+}
+
 export interface SunatRucResponse {
   ruc: string
   razonSocial: string

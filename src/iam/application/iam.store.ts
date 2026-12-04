@@ -72,6 +72,9 @@ const formatIamErrorMessage = (errOrMsg: any): string => {
   if (rawMsg.includes('invalidCiiu') || rawMsg.includes('ciiu') || rawMsg.includes('economicActivity')) {
     return 'La actividad económica (CIIU) registrada en SUNAT para este RUC no corresponde a la categoría requerida (Automotriz CIIU 451 o Financiera CIIU 64/66).'
   }
+  if (rawMsg.includes('accountPendingVerification') || rawMsg.includes('PENDING_VERIFICATION')) {
+    return 'Tu cuenta aún está pendiente de verificación. Completa la verificación de correo y DNI para activar tu acceso.'
+  }
   if (rawMsg.includes('notFound')) {
     return 'Usuario no encontrado. Registre una cuenta antes de iniciar sesión.'
   }
@@ -84,6 +87,7 @@ export const useIamStore = defineStore('iam', () => {
   const refreshTokenValue = ref<string | null>(localStorage.getItem('refresh_token'))
   const isLoading = ref<boolean>(false)
   const error = ref<string | null>(null)
+  const pendingVerificationEmail = ref<string | null>(null)
   const successMessage = ref<string | null>(null)
   const userList = ref<UserResource[]>([])
   const totalUsers = ref<number>(0)
@@ -110,12 +114,12 @@ export const useIamStore = defineStore('iam', () => {
       refreshTokenValue.value = null
       try {
         const { default: router } = await import('@/router')
-        if (router.currentRoute.value.path !== '/sign-in') {
-          router.push({ path: '/sign-in', query: { expired: '1' } })
+        if (router.currentRoute.value.path !== '/iam/sign-in') {
+          router.push({ path: '/iam/sign-in', query: { expired: '1' } })
         }
       } catch {
-        if (typeof window !== 'undefined' && !window.location.pathname.includes('/sign-in')) {
-          window.location.href = '/sign-in?expired=1'
+        if (typeof window !== 'undefined' && !window.location.pathname.includes('/iam/sign-in')) {
+          window.location.href = '/iam/sign-in?expired=1'
         }
       }
     })
@@ -204,6 +208,7 @@ export const useIamStore = defineStore('iam', () => {
   const signIn = async (command: SignInCommand): Promise<boolean> => {
     isLoading.value = true
     error.value = null
+    pendingVerificationEmail.value = null
     // Clear any previous stale tokens before initiating login
     localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
@@ -262,6 +267,10 @@ export const useIamStore = defineStore('iam', () => {
 
       return true
     } catch (err: any) {
+      const rawCode = String(err?.response?.data?.message || err?.response?.data?.error || err?.message || '')
+      if (rawCode.includes('accountPendingVerification') || rawCode.includes('PENDING_VERIFICATION')) {
+        pendingVerificationEmail.value = command.username
+      }
       error.value = formatIamErrorMessage(err) || 'Error al iniciar sesión. Verifique sus credenciales.'
       return false
     } finally {
@@ -828,6 +837,7 @@ export const useIamStore = defineStore('iam', () => {
     refreshTokenValue,
     isLoading,
     error,
+    pendingVerificationEmail,
     successMessage,
     userList,
     totalUsers,

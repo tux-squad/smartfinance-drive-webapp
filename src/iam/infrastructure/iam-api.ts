@@ -122,5 +122,12 @@ export class IamApi extends BaseApi {
   public lookupRucSunat(ruc: string): Promise<AxiosResponse<import('./verification.resource').SunatRucResponse>> {
     return this.http.get<import('./verification.resource').SunatRucResponse>(`/api/v1/partners/sunat/ruc/${ruc}`)
   }
+
+  /** 1.22 Completar Verificación de Identidad en Onboarding (RENIEC DNI) */
+  public verifyOnboardingIdentity(
+    resource: import('./verification.resource').VerifyOnboardingIdentityRequest
+  ): Promise<AxiosResponse<UserResource>> {
+    return this.http.post<UserResource>('/api/v1/auth/onboarding/verify-identity', resource)
+  }
 }
 
