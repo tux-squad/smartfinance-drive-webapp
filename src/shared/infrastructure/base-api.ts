@@ -61,8 +61,7 @@ export class BaseApi {
           url.includes('/api/v1/auth/password-resets') ||
           url.includes('/api/v1/auth/google') ||
           url.includes('/api/v1/auth/email-verification') ||
-          url.includes('/api/v1/auth/onboarding/verify-identity') ||
-          url.includes('/api/v1/auth/phone-verification')
+          url.includes('/api/v1/auth/onboarding/verify-identity')
 
         if (config.data instanceof FormData) {
           if (config.headers) {

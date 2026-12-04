@@ -108,11 +108,6 @@ export class IamApi extends BaseApi {
     return this.http.post<import('./verification.resource').EmailVerificationVerifyResponse>('/api/v1/auth/email-verification/verify', resource)
   }
 
-  /** 1.19 Verificación Telefónica con Firebase */
-  public verifyPhone(resource: import('./verification.resource').PhoneVerificationRequest): Promise<AxiosResponse<import('./verification.resource').PhoneVerificationResponse>> {
-    return this.http.post<import('./verification.resource').PhoneVerificationResponse>('/api/v1/auth/phone-verification/firebase', resource)
-  }
-
   /** 1.20 Consulta RENIEC por DNI */
   public lookupDniReniec(dni: string): Promise<AxiosResponse<import('./verification.resource').ReniecDniResponse>> {
     return this.http.get<import('./verification.resource').ReniecDniResponse>(`/api/v1/profiles/reniec/dni/${dni}`)

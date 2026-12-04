@@ -24,19 +24,6 @@ export interface EmailVerificationVerifyResponse {
   message: string
 }
 
-export interface PhoneVerificationRequest {
-  firebaseIdToken: string
-}
-
-export interface PhoneVerificationResponse {
-  verified: boolean
-  phoneNumber: string
-  status: string
-  verifiedAt: string
-  verificationToken: string
-  message: string
-}
-
 export interface ReniecDniResponse {
   dni: string
   verificationDigit?: string
