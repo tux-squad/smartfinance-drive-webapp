@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
+import InputOtp from 'primevue/inputotp'
 import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
 import Tag from 'primevue/tag'
@@ -42,7 +43,27 @@ const confirmPassword = ref('')
 const termsAccepted = ref(true)
 const otpCode = ref('')
 const otpSent = ref(!!props.resumeVerification)
+const resendCooldown = ref(0)
 const localError = ref<string | null>(null)
+let cooldownTimer: ReturnType<typeof setInterval> | null = null
+
+const startCooldown = () => {
+  resendCooldown.value = 60
+  if (cooldownTimer) clearInterval(cooldownTimer)
+  cooldownTimer = setInterval(() => {
+    if (resendCooldown.value <= 1) {
+      resendCooldown.value = 0
+      if (cooldownTimer) clearInterval(cooldownTimer)
+      cooldownTimer = null
+    } else {
+      resendCooldown.value -= 1
+    }
+  }, 1000)
+}
+
+onBeforeUnmount(() => {
+  if (cooldownTimer) clearInterval(cooldownTimer)
+})
 
 const accountOptions = computed(() => [
   {
@@ -92,8 +113,10 @@ const validateCredentials = (): boolean => {
 }
 
 const handleSendOtp = () => {
-  if (!validateCredentials()) return
+  if (!validateCredentials() || resendCooldown.value > 0) return
   otpSent.value = true
+  otpCode.value = ''
+  startCooldown()
   emit('send-otp', {
     accountType: accountType.value,
     email: email.value.trim(),
@@ -110,6 +133,13 @@ const handleVerifyOtp = () => {
     return
   }
   emit('verify-otp', { email: email.value.trim(), code: cleanCode })
+}
+
+const handleOtpChange = (value: string | undefined) => {
+  const cleanCode = (value || '').replace(/\D/g, '').slice(0, 6)
+  if (cleanCode.length === 6 && !props.isVerifyingOtp && !props.emailVerified) {
+    emit('verify-otp', { email: email.value.trim(), code: cleanCode })
+  }
 }
 
 const handleContinue = () => {
@@ -188,29 +218,47 @@ const handleContinue = () => {
           type="button"
           outlined
           :loading="isLoading"
-          :label="otpSent ? t('iam.signUpSteps.resendOtp') : t('iam.signUpSteps.sendOtp')"
+          :disabled="resendCooldown > 0"
+          :label="
+            resendCooldown > 0
+              ? `${resendCooldown}s`
+              : otpSent
+                ? t('iam.signUpSteps.resendOtp')
+                : t('iam.signUpSteps.sendOtp')
+          "
           @click="handleSendOtp"
         />
       </div>
     </div>
 
-    <!-- OTP Code Input -->
-    <div v-if="otpSent && !emailVerified" class="p-3.5 rounded-xl bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 space-y-2">
-      <label for="signup-otp" class="block text-xs font-medium text-surface-700 dark:text-surface-300">
-        {{ t('iam.signUpSteps.otpLabel') }}
-      </label>
-      <div class="flex gap-2">
-        <InputText
+    <!-- OTP Code Input (6-cell InputOtp with paste & one-time-code autofill) -->
+    <div v-if="otpSent && !emailVerified" class="p-4 rounded-xl bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-800 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <label for="signup-otp" class="block text-xs font-medium text-surface-700 dark:text-surface-300">
+          {{ t('iam.signUpSteps.otpLabel') }}
+        </label>
+        <span class="text-[11px] text-surface-400">6 dígitos</span>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <InputOtp
           id="signup-otp"
           v-model="otpCode"
-          maxlength="6"
-          inputmode="numeric"
-          class="flex-1 font-mono tracking-widest"
-          :placeholder="t('iam.signUpSteps.otpPlaceholder')"
+          :length="6"
+          integerOnly
+          :pt="{
+            pcInputText: {
+              root: {
+                autocomplete: 'one-time-code',
+                inputmode: 'numeric'
+              }
+            }
+          }"
+          @update:modelValue="handleOtpChange"
         />
         <Button
           type="button"
           :loading="isVerifyingOtp"
+          :disabled="otpCode.length !== 6"
           :label="t('iam.signUpSteps.verifyOtp')"
           @click="handleVerifyOtp"
         />
