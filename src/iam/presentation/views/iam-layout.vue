@@ -76,7 +76,7 @@ const currentYear = computed(() => new Date().getFullYear())
           to="/vehicles"
           class="inline-flex items-center gap-2 text-xs font-medium text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100 transition-colors"
         >
-          <i class="pi pi-arrow-left text-xs" />
+          <i class="pi pi-car text-xs" />
           <span>{{ t('iam.backToHome') }}</span>
         </router-link>
 
