@@ -734,6 +734,26 @@ export const useIamStore = defineStore('iam', () => {
   }
 
   /**
+   * Completar verificación de identidad en onboarding (RENIEC DNI) y activar cuenta
+   * POST /api/v1/auth/onboarding/verify-identity
+   */
+  const verifyOnboardingIdentity = async (
+    payload: import('../infrastructure/verification.resource').VerifyOnboardingIdentityRequest
+  ): Promise<boolean> => {
+    isLoading.value = true
+    error.value = null
+    try {
+      await iamApi.verifyOnboardingIdentity(payload)
+      return true
+    } catch (err: any) {
+      error.value = formatIamErrorMessage(err) || 'Error al verificar identidad con RENIEC.'
+      return false
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  /**
    * Consultar datos oficiales en SUNAT por número de RUC
    * GET /api/v1/partners/sunat/ruc/{ruc}
    */
@@ -812,6 +832,7 @@ export const useIamStore = defineStore('iam', () => {
     reassignSalesAgentLeads,
     sendEmailOtp,
     verifyEmailOtp,
+    verifyOnboardingIdentity,
     lookupDni,
     lookupRuc,
     refreshSession,
