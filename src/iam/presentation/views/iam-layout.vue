@@ -3,6 +3,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LanguageSwitcher from '@/shared/presentation/components/language-switcher.vue'
 
+defineProps<{
+  wide?: boolean
+}>()
+
 const { t } = useI18n()
 const currentYear = computed(() => new Date().getFullYear())
 </script>
@@ -84,7 +88,10 @@ const currentYear = computed(() => new Date().getFullYear())
       </div>
 
       <!-- Centered Form Container -->
-      <div class="w-full max-w-[400px] mx-auto my-auto py-8">
+      <div
+        class="w-full mx-auto my-auto py-8"
+        :class="wide ? 'max-w-[520px]' : 'max-w-[400px]'"
+      >
         <!-- Mobile Brand Header -->
         <div class="lg:hidden flex items-center gap-2.5 mb-8">
           <div class="w-9 h-9 rounded-lg bg-[#09152e] p-1.5 flex items-center justify-center">
