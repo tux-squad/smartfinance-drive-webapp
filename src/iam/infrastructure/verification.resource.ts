@@ -21,6 +21,7 @@ export interface EmailVerificationVerifyResponse {
   status: string
   verifiedAt: string
   verificationToken: string
+  onboardingToken?: string
   message: string
 }
 

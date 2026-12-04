@@ -673,6 +673,7 @@ export const useIamStore = defineStore('iam', () => {
   const isLookingUpRuc = ref<boolean>(false)
   const emailVerified = ref<boolean>(false)
   const emailVerificationToken = ref<string | null>(null)
+  const onboardingToken = ref<string | null>(null)
   const phoneVerified = ref<boolean>(false)
   const phoneVerificationToken = ref<string | null>(null)
   const reniecData = ref<import('../infrastructure/verification.resource').ReniecDniResponse | null>(null)
@@ -723,6 +724,7 @@ export const useIamStore = defineStore('iam', () => {
       const res = await iamApi.verifyEmailOtp({ email: emailToVerify, code })
       emailVerified.value = res.data.verified
       emailVerificationToken.value = res.data.verificationToken
+      onboardingToken.value = res.data.onboardingToken || null
       successMessage.value = res.data.message || 'Correo electrónico verificado con éxito.'
       return true
     } catch (err: any) {
@@ -760,12 +762,14 @@ export const useIamStore = defineStore('iam', () => {
   const lookupRuc = async (ruc: string): Promise<import('../infrastructure/verification.resource').SunatRucResponse | null> => {
     if (!ruc || ruc.length !== 11) return null
     isLookingUpRuc.value = true
+    error.value = null
     try {
-      const res = await iamApi.lookupRucSunat(ruc)
+      const res = await iamApi.lookupRucSunat(ruc, onboardingToken.value)
       sunatData.value = res.data
       return res.data
-    } catch {
+    } catch (err: any) {
       sunatData.value = null
+      error.value = formatIamErrorMessage(err) || 'No se pudo consultar el RUC en SUNAT.'
       return null
     } finally {
       isLookingUpRuc.value = false
@@ -779,12 +783,14 @@ export const useIamStore = defineStore('iam', () => {
   const lookupDni = async (dni: string): Promise<import('../infrastructure/verification.resource').ReniecDniResponse | null> => {
     if (!dni || dni.length !== 8) return null
     isLookingUpDni.value = true
+    error.value = null
     try {
-      const res = await iamApi.lookupDniReniec(dni)
+      const res = await iamApi.lookupDniReniec(dni, onboardingToken.value)
       reniecData.value = res.data
       return res.data
-    } catch {
+    } catch (err: any) {
       reniecData.value = null
+      error.value = formatIamErrorMessage(err) || 'No se pudo consultar el DNI en RENIEC.'
       return null
     } finally {
       isLookingUpDni.value = false
@@ -811,6 +817,7 @@ export const useIamStore = defineStore('iam', () => {
     isLookingUpRuc,
     emailVerified,
     emailVerificationToken,
+    onboardingToken,
     phoneVerified,
     phoneVerificationToken,
     reniecData,

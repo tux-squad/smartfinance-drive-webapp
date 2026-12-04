@@ -109,13 +109,21 @@ export class IamApi extends BaseApi {
   }
 
   /** 1.20 Consulta RENIEC por DNI */
-  public lookupDniReniec(dni: string): Promise<AxiosResponse<import('./verification.resource').ReniecDniResponse>> {
-    return this.http.get<import('./verification.resource').ReniecDniResponse>(`/api/v1/profiles/reniec/dni/${dni}`)
+  public lookupDniReniec(
+    dni: string,
+    onboardingToken?: string | null
+  ): Promise<AxiosResponse<import('./verification.resource').ReniecDniResponse>> {
+    const headers = onboardingToken ? { Authorization: `Bearer ${onboardingToken}` } : undefined
+    return this.http.get<import('./verification.resource').ReniecDniResponse>(`/api/v1/profiles/reniec/dni/${dni}`, { headers })
   }
 
   /** 1.21 Consulta SUNAT por RUC */
-  public lookupRucSunat(ruc: string): Promise<AxiosResponse<import('./verification.resource').SunatRucResponse>> {
-    return this.http.get<import('./verification.resource').SunatRucResponse>(`/api/v1/partners/sunat/ruc/${ruc}`)
+  public lookupRucSunat(
+    ruc: string,
+    onboardingToken?: string | null
+  ): Promise<AxiosResponse<import('./verification.resource').SunatRucResponse>> {
+    const headers = onboardingToken ? { Authorization: `Bearer ${onboardingToken}` } : undefined
+    return this.http.get<import('./verification.resource').SunatRucResponse>(`/api/v1/partners/sunat/ruc/${ruc}`, { headers })
   }
 
   /** 1.22 Completar Verificación de Identidad en Onboarding (RENIEC DNI) */
