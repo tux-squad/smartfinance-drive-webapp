@@ -259,6 +259,7 @@ const handleBusinessSubmit = async (payload: BusinessPayload) => {
         :initial-account-type="accountType"
         :resume-verification="resumeVerification"
         :email-verified="iamStore.emailVerified"
+        :otp-error="Boolean(iamStore.error && currentStep === 1 && !iamStore.emailVerified)"
         :is-loading="iamStore.isLoading"
         :is-verifying-otp="iamStore.isVerifyingOtp"
         @send-otp="handleSendOtp"

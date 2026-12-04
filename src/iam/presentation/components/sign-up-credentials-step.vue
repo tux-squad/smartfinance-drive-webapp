@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
@@ -24,6 +24,7 @@ const props = defineProps<{
   initialAccountType?: AccountType
   resumeVerification?: boolean
   emailVerified: boolean
+  otpError?: boolean
   isLoading: boolean
   isVerifyingOtp: boolean
 }>()
@@ -60,6 +61,15 @@ const startCooldown = () => {
     }
   }, 1000)
 }
+
+watch(
+  () => props.otpError,
+  (hasError) => {
+    if (hasError && otpCode.value.length === 6) {
+      otpCode.value = ''
+    }
+  }
+)
 
 onBeforeUnmount(() => {
   if (cooldownTimer) clearInterval(cooldownTimer)
@@ -245,6 +255,7 @@ const handleContinue = () => {
           v-model="otpCode"
           :length="6"
           integerOnly
+          :invalid="Boolean(otpError)"
           :pt="{
             pcInputText: {
               root: {
