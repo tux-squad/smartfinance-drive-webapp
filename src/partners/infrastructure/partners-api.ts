@@ -174,13 +174,12 @@ export class PartnersApi extends BaseApi {
    * GET /api/v1/dealerships
    */
   public async getDealerships(params?: { search?: string, location?: string, page?: number, size?: number }): Promise<Dealership[]> {
-    if (!localStorage.getItem('access_token')) {
-      return []
-    }
     try {
       const response: AxiosResponse<any> = await this.http.get('/api/v1/dealerships', { params })
       const data = response.data
-      const list = Array.isArray(data) ? data : (data?.content || [])
+      const list = Array.isArray(data)
+        ? data
+        : (Array.isArray(data?.content) ? data.content : (Array.isArray(data?.data) ? data.data : []))
       return list.map((item: DealershipResource) => DealershipAssembler.toEntity(item))
     } catch (err: any) {
       if (err?.response?.status === 401) {

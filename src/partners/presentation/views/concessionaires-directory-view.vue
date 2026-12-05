@@ -185,12 +185,10 @@ interface ConcessionaireCard {
 }
 
 onMounted(async () => {
-  if (iamStore.isAuthenticated) {
-    await Promise.all([
-      partnersStore.fetchDealerships(),
-      partnersStore.fetchFinancialEntities()
-    ])
-  }
+  await Promise.all([
+    partnersStore.fetchDealerships(),
+    iamStore.isAuthenticated ? partnersStore.fetchFinancialEntities() : Promise.resolve()
+  ])
 })
 
 const filteredDealers = computed<ConcessionaireCard[]>(() => {
