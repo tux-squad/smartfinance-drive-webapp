@@ -28,17 +28,17 @@
         <i class="pi pi-exclamation-triangle text-2xl"></i>
       </div>
       <h3 class="text-lg font-bold text-gray-900">
-        Vehículo no encontrado
+        {{ t('vehicleDetail.notFoundTitle') }}
       </h3>
       <p class="text-xs text-gray-600">
-        {{ catalogStore.error || 'La unidad vehicular solicitada no se encuentra disponible en la base de datos.' }}
+        {{ catalogStore.error || t('vehicleDetail.notFoundDesc') }}
       </p>
       <router-link
         to="/vehicles"
         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#09152e] text-white text-xs font-semibold hover:bg-blue-900 transition-colors"
       >
         <i class="pi pi-arrow-left text-xs"></i>
-        <span>Volver a Vehículos a buscar</span>
+        <span>{{ t('vehicleDetail.backToSearch') }}</span>
       </router-link>
     </div>
 
@@ -49,16 +49,16 @@
         <div class="space-y-1">
           <div class="flex items-center gap-2 text-xs font-medium text-gray-500">
             <router-link :to="isDealerOrOwner ? '/dealer/inventory' : '/vehicles'" class="hover:text-blue-600 transition-colors">
-              {{ isDealerOrOwner ? 'Panel de Concesionaria / Mi Inventario' : 'Vehículos a buscar' }}
+              {{ isDealerOrOwner ? t('vehicleDetail.dealerBreadcrumb') : t('vehicleDetail.buyerBreadcrumb') }}
             </router-link>
             <i class="pi pi-chevron-right text-[10px]"></i>
             <span class="text-gray-900 font-bold">{{ vehicle.brand }} {{ vehicle.model }}</span>
           </div>
           <h1 class="text-3xl font-extrabold tracking-tight text-gray-950">
-            {{ isDealerOrOwner ? 'Detalle y Gestión de Vehículo' : 'Detalle del Vehículo' }}
+            {{ isDealerOrOwner ? t('vehicleDetail.dealerPageTitle') : t('vehicleDetail.buyerPageTitle') }}
           </h1>
           <p class="text-sm text-gray-500">
-            {{ isDealerOrOwner ? 'Administra las especificaciones, precio, galería y estado de tu publicación.' : 'Revisa el auto seleccionado y continúa con tu solicitud.' }}
+            {{ isDealerOrOwner ? t('vehicleDetail.dealerPageSubtitle') : t('vehicleDetail.buyerPageSubtitle') }}
           </p>
         </div>
 
@@ -72,10 +72,10 @@
                 ? 'bg-amber-100 text-amber-800 border border-amber-300'
                 : 'bg-gray-100 text-gray-800 border border-gray-300')"
           >
-            {{ vehicle.status === 'ACTIVE' ? '● Publicación Activa' : (vehicle.status === 'RESERVED' ? '● Reservado' : '● Vendido') }}
+            {{ vehicle.status === 'ACTIVE' ? t('vehicleDetail.statusActiveDot') : (vehicle.status === 'RESERVED' ? t('vehicleDetail.statusReservedDot') : t('vehicleDetail.statusSoldDot')) }}
           </span>
           <span class="inline-flex items-center px-4 py-1.5 rounded-xl text-xs font-mono font-semibold bg-gray-100 text-gray-700 border border-gray-200 shadow-2xs">
-            Código SF-{{ vehicle.manufactureYear }}-{{ vehicle.model.toUpperCase().replace(/\s+/g, '') }}
+            {{ t('vehicleDetail.codePrefix', { year: vehicle.manufactureYear, model: vehicle.model.toUpperCase().replace(/\s+/g, '') }) }}
           </span>
         </div>
       </div>
@@ -102,7 +102,7 @@
           <div class="relative rounded-3xl overflow-hidden border border-gray-200 bg-gray-100 h-96 shadow-xs flex items-center justify-center group">
             <!-- Verified Badge -->
             <span class="absolute top-4 left-4 z-10 inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-primary text-white shadow-sm">
-              Vehículo Verificado
+              {{ t('vehicleDetail.verifiedBadge') }}
             </span>
 
             <!-- Change Cover Photo Button (Owner / Dealer only) -->
@@ -112,10 +112,10 @@
               @click="triggerCoverUpload"
               :disabled="isUploadingCover"
               class="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/75 hover:bg-black/90 text-white text-xs font-bold shadow-lg backdrop-blur-md border border-white/20 transition-all opacity-90 group-hover:opacity-100"
-              title="Actualizar foto de portada (POST /api/v1/vehicles/{id}/image o fallback persistente)"
+              :title="t('vehicleDetail.coverUploadTitle')"
             >
               <i :class="isUploadingCover ? 'pi pi-spin pi-spinner' : 'pi pi-camera'" class="text-xs"></i>
-              <span>{{ isUploadingCover ? 'Subiendo portada...' : 'Cambiar Portada' }}</span>
+              <span>{{ isUploadingCover ? t('vehicleDetail.uploadingCover') : t('vehicleDetail.changeCover') }}</span>
             </button>
 
             <img
@@ -144,7 +144,7 @@
             >
               <img
                 :src="imgUrl"
-                :alt="`Vista ${index + 1}`"
+                :alt="t('vehicleDetail.viewAlt', { index: index + 1 })"
                 class="w-full h-full object-cover"
                 @error="onImageError($event)"
               />
@@ -152,7 +152,7 @@
                 v-if="isDealerOrOwner && galleryImages.length > 1"
                 type="button"
                 @click.stop="handleDeleteGalleryImage(index)"
-                title="Eliminar foto de la galería"
+                :title="t('vehicleDetail.deletePhotoTitle')"
                 class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600/90 hover:bg-red-700 text-white flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
               >
                 <i class="pi pi-times text-[9px]"></i>
@@ -166,10 +166,10 @@
               @click="triggerGalleryUpload"
               :disabled="isUploadingGallery"
               class="h-20 rounded-2xl border-2 border-dashed border-gray-300 hover:border-blue-500 bg-gray-50/60 hover:bg-blue-50/50 flex flex-col items-center justify-center gap-1 text-gray-500 hover:text-blue-600 transition-all text-xs font-semibold"
-              title="Agregar imagen adicional a la galería (POST /api/v1/vehicles/{id}/images)"
+              :title="t('vehicleDetail.addGalleryTitle')"
             >
               <i :class="isUploadingGallery ? 'pi pi-spin pi-spinner' : 'pi pi-plus'" class="text-xs"></i>
-              <span class="text-[10px]">{{ isUploadingGallery ? 'Subiendo...' : '+ Galería' }}</span>
+              <span class="text-[10px]">{{ isUploadingGallery ? t('vehicleDetail.uploading') : t('vehicleDetail.addGalleryBtn') }}</span>
             </button>
           </div>
 
@@ -192,8 +192,8 @@
           <!-- Especificaciones Técnicas Oficiales (Datos reales del API) -->
           <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
             <div>
-              <h2 class="text-base font-bold text-gray-950">Especificaciones Técnicas</h2>
-              <p class="text-xs text-gray-500">Detalles oficiales registrados por el concesionario.</p>
+              <h2 class="text-base font-bold text-gray-950">{{ t('vehicleDetail.specsTitle') }}</h2>
+              <p class="text-xs text-gray-500">{{ t('vehicleDetail.specsSubtitle') }}</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -203,9 +203,9 @@
                   <i class="pi pi-bolt text-base"></i>
                 </div>
                 <div>
-                  <div class="text-xs font-bold text-gray-900">Motorización</div>
+                  <div class="text-xs font-bold text-gray-900">{{ t('vehicleDetail.engineLabel') }}</div>
                   <div class="text-[11px] text-gray-600 font-medium">
-                    {{ vehicle.engine || 'Estándar de fábrica' }}
+                    {{ vehicle.engine || t('vehicleDetail.engineDefault') }}
                   </div>
                 </div>
               </div>
@@ -216,9 +216,9 @@
                   <i class="pi pi-cog text-base"></i>
                 </div>
                 <div>
-                  <div class="text-xs font-bold text-gray-900">Transmisión</div>
+                  <div class="text-xs font-bold text-gray-900">{{ t('vehicleDetail.transmissionLabel') }}</div>
                   <div class="text-[11px] text-gray-600 font-medium">
-                    {{ vehicle.transmission === 'AUTOMATIC' ? 'Automática' : (vehicle.transmission === 'MANUAL' ? 'Mecánica / Manual' : (vehicle.transmission || 'Automática')) }}
+                    {{ vehicle.transmission === 'AUTOMATIC' ? t('vehicleDetail.transAuto') : (vehicle.transmission === 'MANUAL' ? t('vehicleDetail.transManual') : (vehicle.transmission || t('vehicleDetail.transAuto'))) }}
                   </div>
                 </div>
               </div>
@@ -229,9 +229,9 @@
                   <i class="pi pi-compass text-base"></i>
                 </div>
                 <div>
-                  <div class="text-xs font-bold text-gray-900">Tracción</div>
+                  <div class="text-xs font-bold text-gray-900">{{ t('vehicleDetail.tractionLabel') }}</div>
                   <div class="text-[11px] text-gray-600 font-medium">
-                    {{ vehicle.traction === 'FWD' ? 'Delantera (FWD)' : (vehicle.traction === 'AWD' ? 'Integral (AWD)' : (vehicle.traction === 'RWD' ? 'Trasera (RWD)' : (vehicle.traction || 'Delantera (FWD)'))) }}
+                    {{ vehicle.traction === 'FWD' ? t('vehicleDetail.tractionFwd') : (vehicle.traction === 'AWD' ? t('vehicleDetail.tractionAwd') : (vehicle.traction === 'RWD' ? t('vehicleDetail.tractionRwd') : (vehicle.traction || t('vehicleDetail.tractionFwd')))) }}
                   </div>
                 </div>
               </div>
@@ -242,9 +242,9 @@
                   <i class="pi pi-gauge text-base"></i>
                 </div>
                 <div>
-                  <div class="text-xs font-bold text-gray-900">Kilometraje</div>
+                  <div class="text-xs font-bold text-gray-900">{{ t('vehicleDetail.mileageLabel') }}</div>
                   <div class="text-[11px] text-gray-600 font-medium font-mono">
-                    {{ vehicle.mileage !== undefined && vehicle.mileage !== null ? `${vehicle.mileage.toLocaleString()} km` : (vehicle.condition === 'NEW' ? '0 km (Nuevo)' : 'No especificado') }}
+                    {{ vehicle.mileage !== undefined && vehicle.mileage !== null ? `${vehicle.mileage.toLocaleString()} km` : (vehicle.condition === 'NEW' ? t('vehicleDetail.mileageNew') : t('vehicleDetail.mileageUnspecified')) }}
                   </div>
                 </div>
               </div>
@@ -254,22 +254,22 @@
           <!-- Confianza y Transparencia matching Mockup Image 2 -->
           <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
             <div>
-              <h2 class="text-base font-bold text-gray-950">Confianza y transparencia</h2>
-              <p class="text-xs text-gray-500">Todo lo que necesitas para tomar una decisión segura.</p>
+              <h2 class="text-base font-bold text-gray-950">{{ t('vehicleDetail.trustTitle') }}</h2>
+              <p class="text-xs text-gray-500">{{ t('vehicleDetail.trustSubtitle') }}</p>
             </div>
 
             <div class="space-y-3 text-xs text-gray-700">
               <div class="flex items-start gap-2.5">
                 <i class="pi pi-check-circle text-emerald-600 text-base shrink-0 mt-0.5"></i>
-                <span>Inspección legal y mecánica realizada por SmartFinance.</span>
+                <span>{{ t('vehicleDetail.trustItem1') }}</span>
               </div>
               <div class="flex items-start gap-2.5">
                 <i class="pi pi-check-circle text-emerald-600 text-base shrink-0 mt-0.5"></i>
-                <span>Documentación y origen del vehículo verificados ante registros públicos.</span>
+                <span>{{ t('vehicleDetail.trustItem2') }}</span>
               </div>
               <div class="flex items-start gap-2.5">
                 <i class="pi pi-check-circle text-emerald-600 text-base shrink-0 mt-0.5"></i>
-                <span>Soporte financiero y acompañamiento bancario durante todo el proceso.</span>
+                <span>{{ t('vehicleDetail.trustItem3') }}</span>
               </div>
             </div>
           </div>
@@ -285,7 +285,7 @@
                 {{ vehicle.brand }} {{ vehicle.model }} {{ vehicle.manufactureYear }}
               </h2>
               <p class="text-xs text-gray-500 font-medium">
-                {{ vehicle.condition === 'NEW' ? '0 km' : 'Certificado' }} · {{ vehicle.transmission === 'AUTOMATIC' ? 'Automática' : (vehicle.transmission === 'MANUAL' ? 'Mecánica' : (vehicle.transmission || 'Automática')) }} · {{ vehicle.condition === 'NEW' ? 'Nuevo' : 'Seminuevo' }}
+                {{ vehicle.condition === 'NEW' ? '0 km' : t('vehicleDetail.certified') }} · {{ vehicle.transmission === 'AUTOMATIC' ? t('vehicleDetail.transAuto') : (vehicle.transmission === 'MANUAL' ? t('vehicleDetail.transManualShort') : (vehicle.transmission || t('vehicleDetail.transAuto'))) }} · {{ vehicle.condition === 'NEW' ? t('vehicleDetail.newLabel') : t('vehicleDetail.usedLabel') }}
               </p>
             </div>
 
@@ -295,32 +295,32 @@
                 {{ vehicle.formattedPrice }}
               </div>
               <div class="text-xs font-semibold text-primary">
-                Cuota desde ${{ estimatedMonthlyPayment }}/mes
+                {{ t('vehicleDetail.installmentFrom', { amount: estimatedMonthlyPayment }) }}
               </div>
             </div>
 
             <!-- Simulador de Cuota Card matching Mockup Image 2 -->
             <div class="rounded-2xl bg-gray-50/70 border border-gray-200 p-4 space-y-3">
-              <div class="text-xs font-bold text-gray-900">Simulador de cuota</div>
+              <div class="text-xs font-bold text-gray-900">{{ t('vehicleDetail.simTitle') }}</div>
 
               <div class="space-y-2 text-xs">
                 <div class="flex justify-between text-gray-600">
-                  <span>Plazo</span>
-                  <span class="font-bold text-gray-900">48 meses</span>
+                  <span>{{ t('vehicleDetail.termLabel') }}</span>
+                  <span class="font-bold text-gray-900">{{ t('vehicleDetail.termValue') }}</span>
                 </div>
                 <div class="flex justify-between text-gray-600">
-                  <span>Enganche</span>
+                  <span>{{ t('vehicleDetail.downPaymentLabel') }}</span>
                   <span class="font-bold text-gray-900">10%</span>
                 </div>
                 <div class="flex justify-between text-gray-600">
-                  <span>Tasa estimada</span>
-                  <span class="font-bold text-gray-900">8.9% anual</span>
+                  <span>{{ t('vehicleDetail.estimatedRateLabel') }}</span>
+                  <span class="font-bold text-gray-900">{{ t('vehicleDetail.estimatedRateValue') }}</span>
                 </div>
               </div>
 
               <div class="pt-1">
                 <div class="w-full py-2 px-3 rounded-xl bg-[#f7ab6d] text-white text-center font-bold text-xs shadow-2xs">
-                  ${{ estimatedMonthlyPayment }}/mes
+                  {{ t('vehicleDetail.perMonth', { amount: estimatedMonthlyPayment }) }}
                 </div>
               </div>
             </div>
@@ -331,9 +331,9 @@
                 {{ dealerInitials }}
               </div>
               <div class="space-y-0.5">
-                <div class="text-xs text-gray-400 font-medium">Concesionario</div>
+                <div class="text-xs text-gray-400 font-medium">{{ t('vehicleDetail.dealershipLabel') }}</div>
                 <div class="text-xs font-bold text-gray-900">{{ dealerName }}</div>
-                <div class="text-[11px] text-gray-500">Lima, Perú · 4.9/5</div>
+                <div class="text-[11px] text-gray-500">{{ t('vehicleDetail.locationRating') }}</div>
               </div>
             </div>
 
@@ -345,7 +345,7 @@
                 class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
               >
                 <i class="pi pi-heart text-xs"></i>
-                <span>Estoy interesado (Contactar Asesor)</span>
+                <span>{{ t('vehicleDetail.interestedBtn') }}</span>
               </button>
 
               <button
@@ -354,7 +354,7 @@
                 class="w-full py-2.5 px-4 rounded-xl border border-blue-600 text-blue-600 hover:bg-blue-50 font-semibold text-xs text-center transition-colors flex items-center justify-center gap-2"
               >
                 <i class="pi pi-calendar-plus text-xs"></i>
-                <span>Agendar Test Drive</span>
+                <span>{{ t('vehicleDetail.scheduleTestDriveBtn') }}</span>
               </button>
 
               <button
@@ -362,7 +362,7 @@
                 @click="goToPreEvaluation"
                 class="w-full py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-xs text-center transition-colors"
               >
-                Solicitar Pre-evaluación Financiera
+                {{ t('vehicleDetail.preEvalBtn') }}
               </button>
 
               <button
@@ -371,13 +371,13 @@
                 class="w-full py-2 px-4 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold text-xs text-center transition-colors flex items-center justify-center gap-2"
               >
                 <i class="pi pi-chart-line text-xs"></i>
-                <span>Ver Proyección de Depreciación</span>
+                <span>{{ t('vehicleDetail.projectionBtn') }}</span>
               </button>
             </div>
 
             <!-- Disclaimer note -->
             <p class="text-[11px] text-gray-400 leading-relaxed pt-1">
-              Tu solicitud se envía directamente al concesionario y un asesor financiero te contacta para confirmar disponibilidad y condiciones.
+              {{ t('vehicleDetail.buyerDisclaimer') }}
             </p>
           </div>
 
@@ -388,7 +388,7 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
                   <i class="pi pi-building text-[10px]"></i>
-                  <span>Gestión de Concesionario</span>
+                  <span>{{ t('vehicleDetail.dealerBadge') }}</span>
                 </span>
 
                 <span
@@ -399,7 +399,7 @@
                       ? 'bg-amber-100 text-amber-800 border border-amber-300'
                       : 'bg-gray-100 text-gray-800 border border-gray-300')"
                 >
-                  {{ vehicle.status === 'ACTIVE' ? '● Activo' : (vehicle.status === 'RESERVED' ? '● Reservado' : '● Vendido') }}
+                  {{ vehicle.status === 'ACTIVE' ? t('vehicleDetail.statusActiveShort') : (vehicle.status === 'RESERVED' ? t('vehicleDetail.statusReservedDot') : t('vehicleDetail.statusSoldDot')) }}
                 </span>
               </div>
 
@@ -407,18 +407,18 @@
                 {{ vehicle.brand }} {{ vehicle.model }} {{ vehicle.manufactureYear }}
               </h2>
               <p class="text-xs text-gray-500 font-medium">
-                {{ vehicle.condition === 'NEW' ? 'Nuevo (0 km)' : 'Seminuevo' }} · {{ vehicle.transmission === 'AUTOMATIC' ? 'Automática' : (vehicle.transmission === 'MANUAL' ? 'Manual' : (vehicle.transmission || 'Automática')) }}
+                {{ vehicle.condition === 'NEW' ? t('vehicleDetail.newZeroKm') : t('vehicleDetail.usedLabel') }} · {{ vehicle.transmission === 'AUTOMATIC' ? t('vehicleDetail.transAuto') : (vehicle.transmission === 'MANUAL' ? t('vehicleDetail.transManualShortest') : (vehicle.transmission || t('vehicleDetail.transAuto'))) }}
               </p>
             </div>
 
             <!-- Price Section -->
             <div class="p-4 rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100/80 border border-gray-200 space-y-1">
-              <div class="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">Precio de Lista Publicado</div>
+              <div class="text-[11px] uppercase tracking-wider text-gray-500 font-semibold">{{ t('vehicleDetail.listPriceLabel') }}</div>
               <div class="text-3xl font-black text-gray-950">
                 {{ vehicle.formattedPrice }}
               </div>
               <div class="text-[11px] text-gray-500">
-                Moneda de venta: <span class="font-bold text-gray-700">{{ vehicle.currency || 'USD' }}</span>
+                {{ t('vehicleDetail.saleCurrency') }} <span class="font-bold text-gray-700">{{ vehicle.currency || 'USD' }}</span>
               </div>
             </div>
 
@@ -427,9 +427,9 @@
               <div class="flex items-center justify-between">
                 <label class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
                   <i class="pi pi-sync text-xs text-blue-600"></i>
-                  <span>Estado de Publicación</span>
+                  <span>{{ t('vehicleDetail.pubStatusLabel') }}</span>
                 </label>
-                <span class="text-[10px] text-gray-400 font-mono">Actualización en vivo</span>
+                <span class="text-[10px] text-gray-400 font-mono">{{ t('vehicleDetail.liveUpdate') }}</span>
               </div>
 
               <div class="grid grid-cols-3 gap-2">
@@ -444,7 +444,7 @@
                   ]"
                 >
                   <i class="pi pi-check-circle text-xs"></i>
-                  <span>Activo</span>
+                  <span>{{ t('vehicleDetail.active') }}</span>
                 </button>
 
                 <button
@@ -458,7 +458,7 @@
                   ]"
                 >
                   <i class="pi pi-clock text-xs"></i>
-                  <span>Reservado</span>
+                  <span>{{ t('vehicleDetail.reserved') }}</span>
                 </button>
 
                 <button
@@ -472,7 +472,7 @@
                   ]"
                 >
                   <i class="pi pi-lock text-xs"></i>
-                  <span>Vendido</span>
+                  <span>{{ t('vehicleDetail.sold') }}</span>
                 </button>
               </div>
             </div>
@@ -480,27 +480,27 @@
             <!-- Administrative Data Card -->
             <div class="rounded-2xl border border-gray-200 p-4 space-y-2.5 text-xs">
               <div class="text-xs font-bold text-gray-900 border-b border-gray-100 pb-2 flex items-center justify-between">
-                <span>Información del Registro</span>
+                <span>{{ t('vehicleDetail.recordInfoTitle') }}</span>
                 <i class="pi pi-info-circle text-gray-400"></i>
               </div>
 
               <div class="flex justify-between text-gray-600">
-                <span>Entidad Financiera:</span>
+                <span>{{ t('vehicleDetail.financialEntityLabel') }}</span>
                 <span class="font-bold text-gray-900 text-right">{{ dealerName }}</span>
               </div>
 
               <div class="flex justify-between text-gray-600">
-                <span>Condición:</span>
-                <span class="font-bold text-gray-900">{{ vehicle.condition === 'NEW' ? 'Nuevo (0 km)' : 'Seminuevo' }}</span>
+                <span>{{ t('vehicleDetail.conditionLabel') }}</span>
+                <span class="font-bold text-gray-900">{{ vehicle.condition === 'NEW' ? t('vehicleDetail.newZeroKm') : t('vehicleDetail.usedLabel') }}</span>
               </div>
 
               <div class="flex justify-between text-gray-600">
-                <span>Kilometraje:</span>
+                <span>{{ t('vehicleDetail.mileageColonLabel') }}</span>
                 <span class="font-bold text-gray-900 font-mono">{{ vehicle.mileage !== undefined && vehicle.mileage !== null ? `${vehicle.mileage.toLocaleString()} km` : '0 km' }}</span>
               </div>
 
               <div class="flex justify-between text-gray-600">
-                <span>ID Registro en BD:</span>
+                <span>{{ t('vehicleDetail.dbIdLabel') }}</span>
                 <span class="font-mono text-[11px] text-gray-500 truncate max-w-[150px]" :title="vehicle.id">{{ vehicle.id }}</span>
               </div>
             </div>
@@ -514,7 +514,7 @@
                 class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <i class="pi pi-pencil text-xs"></i>
-                <span>Editar Especificaciones y Precio</span>
+                <span>{{ t('vehicleDetail.editSpecsBtn') }}</span>
               </button>
 
               <!-- View CRM Prospects for this vehicle -->
@@ -524,7 +524,7 @@
                 class="w-full py-2.5 px-4 rounded-xl border border-blue-600 text-blue-600 hover:bg-blue-50 font-semibold text-xs text-center transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <i class="pi pi-users text-xs"></i>
-                <span>Ver Clientes Interesados / CRM</span>
+                <span>{{ t('vehicleDetail.viewCrmBtn') }}</span>
               </button>
 
               <!-- Back to inventory button -->
@@ -534,7 +534,7 @@
                 class="w-full py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-xs text-center transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <i class="pi pi-arrow-left text-xs"></i>
-                <span>Volver a Mi Inventario</span>
+                <span>{{ t('vehicleDetail.backInventoryBtn') }}</span>
               </button>
 
               <!-- Delete Vehicle Button -->
@@ -544,13 +544,13 @@
                 class="w-full py-2.5 px-4 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold text-xs text-center transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <i class="pi pi-trash text-xs"></i>
-                <span>Eliminar Publicación</span>
+                <span>{{ t('vehicleDetail.deleteListingBtn') }}</span>
               </button>
             </div>
 
             <!-- Help Notice for Dealer -->
             <p class="text-[11px] text-gray-400 leading-relaxed pt-1">
-              Como concesionario propietario, las actualizaciones que realices en el precio o especificaciones se sincronizarán inmediatamente con el catálogo y el simulador crediticio.
+              {{ t('vehicleDetail.dealerNotice') }}
             </p>
           </div>
         </div>
@@ -561,7 +561,7 @@
     <Dialog
       v-model:visible="isDeleteOpen"
       modal
-      header="Eliminar Vehículo del Catálogo"
+      :header="t('vehicleDetail.deleteDialogHeader')"
       :style="{ width: '450px', maxWidth: '95vw' }"
       :dismissableMask="true"
     >
@@ -569,18 +569,18 @@
         <div class="flex items-start gap-3 p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs">
           <i class="pi pi-exclamation-triangle text-rose-600 text-lg shrink-0 mt-0.5"></i>
           <div>
-            <div class="font-bold">Esta acción no se puede deshacer</div>
+            <div class="font-bold">{{ t('vehicleDetail.deleteIrreversibleTitle') }}</div>
             <div class="text-rose-700 mt-0.5">
-              Se eliminará permanentemente la publicación de <strong>{{ vehicle?.brand }} {{ vehicle?.model }} ({{ vehicle?.manufactureYear }})</strong> y todas sus imágenes asociadas.
+              {{ t('vehicleDetail.deleteIrreversibleDesc') }} <strong>{{ vehicle?.brand }} {{ vehicle?.model }} ({{ vehicle?.manufactureYear }})</strong> {{ t('vehicleDetail.deleteIrreversibleSuffix') }}
             </div>
           </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
-          <Button label="Cancelar" text severity="secondary" @click="isDeleteOpen = false" class="!text-xs" />
+          <Button :label="t('shared.cancel')" text severity="secondary" @click="isDeleteOpen = false" class="!text-xs" />
           <Button
             type="button"
-            label="Sí, Eliminar Publicación"
+            :label="t('vehicleDetail.confirmDeleteBtn')"
             icon="pi pi-trash"
             severity="danger"
             :loading="isDeleting"
@@ -595,57 +595,57 @@
     <Dialog
       v-model:visible="isProspectOpen"
       modal
-      header="Estoy interesado en este vehículo"
+      :header="t('vehicleDetail.prospectDialogHeader')"
       :style="{ width: '500px', maxWidth: '95vw' }"
       :dismissableMask="true"
     >
       <form @submit.prevent="handleSubmitProspect" class="space-y-4 pt-2">
         <p class="text-xs text-gray-500">
-          Envía tus datos de contacto para que el equipo comercial de <strong>{{ vehicle?.brand }} {{ vehicle?.model }}</strong> se comunique contigo de inmediato.
+          {{ t('vehicleDetail.prospectIntroPrefix') }} <strong>{{ vehicle?.brand }} {{ vehicle?.model }}</strong> {{ t('vehicleDetail.prospectIntroSuffix') }}
         </p>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Nombre Completo</label>
-          <InputText v-model="prospectForm.fullName" class="w-full text-xs" placeholder="Ej. Juan Pérez" required />
+          <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('vehicleDetail.fullNameLabel') }}</label>
+          <InputText v-model="prospectForm.fullName" class="w-full text-xs" :placeholder="t('vehicleDetail.fullNamePlaceholder')" required />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Correo Electrónico</label>
+            <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('vehicleDetail.emailLabel') }}</label>
             <InputText v-model="prospectForm.email" type="email" class="w-full text-xs" placeholder="juan@ejemplo.com" required />
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Teléfono / WhatsApp</label>
+            <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('vehicleDetail.phoneLabel') }}</label>
             <InputText v-model="prospectForm.phone" class="w-full text-xs" placeholder="+51 987654321" required />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Ingreso Mensual (USD)</label>
+            <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('vehicleDetail.monthlyIncomeLabel') }}</label>
             <InputNumber v-model="prospectForm.monthlyIncome" class="w-full text-xs" :min="0" mode="currency" currency="USD" locale="en-US" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Cuota Inicial (USD)</label>
+            <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('vehicleDetail.downPaymentUsdLabel') }}</label>
             <InputNumber v-model="prospectForm.downPayment" class="w-full text-xs" :min="0" mode="currency" currency="USD" locale="en-US" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Mensaje o Consulta Opcional</label>
+          <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('vehicleDetail.optionalMessageLabel') }}</label>
           <textarea
             v-model="prospectForm.notes"
             rows="3"
             class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 resize-none"
-            placeholder="Hola, deseo información sobre disponibilidad de entrega inmediata y opciones de financiamiento..."
+            :placeholder="t('vehicleDetail.optionalMessagePlaceholder')"
           ></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
-          <Button label="Cancelar" text severity="secondary" @click="isProspectOpen = false" class="!text-xs" />
+          <Button :label="t('shared.cancel')" text severity="secondary" @click="isProspectOpen = false" class="!text-xs" />
           <Button
             type="submit"
-            label="Registrar Interés"
+            :label="t('vehicleDetail.registerInterestBtn')"
             icon="pi pi-send"
             :loading="isProspectSubmitting"
             class="!text-xs"
@@ -658,7 +658,7 @@
     <Dialog
       v-model:visible="isTestDriveOpen"
       modal
-      header="Agendar Prueba de Manejo (Test Drive)"
+      :header="t('vehicleDetail.testDriveDialogHeader')"
       :style="{ width: '500px', maxWidth: '95vw' }"
       :dismissableMask="true"
     >
@@ -667,50 +667,50 @@
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 space-y-2">
           <div class="flex items-center gap-2 font-bold text-sm">
             <i class="pi pi-check-circle text-emerald-600"></i>
-            <span>¡Test Drive Confirmado!</span>
+            <span>{{ t('vehicleDetail.testDriveConfirmedTitle') }}</span>
           </div>
           <p class="text-xs text-emerald-700">
-            Tu cita ha sido registrada y validada exitosamente en el sistema oficial del concesionario.
+            {{ t('vehicleDetail.testDriveConfirmedDesc') }}
           </p>
         </div>
 
         <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-2 text-xs">
           <div class="flex justify-between">
-            <span class="text-gray-500">ID de Cita:</span>
+            <span class="text-gray-500">{{ t('vehicleDetail.appointmentIdLabel') }}</span>
             <span class="font-mono font-bold text-gray-900">{{ scheduledConfirmation.id }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-500">Vehículo:</span>
+            <span class="text-gray-500">{{ t('vehicleDetail.vehicleColonLabel') }}</span>
             <span class="font-bold text-gray-900">{{ vehicle?.brand }} {{ vehicle?.model }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-500">Fecha y Hora:</span>
+            <span class="text-gray-500">{{ t('vehicleDetail.dateTimeColonLabel') }}</span>
             <span class="font-bold text-blue-700">{{ new Date(scheduledConfirmation.scheduledDateTime).toLocaleString('es-PE') }}</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-gray-500">Estado:</span>
+            <span class="text-gray-500">{{ t('vehicleDetail.statusColonLabel') }}</span>
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
               {{ scheduledConfirmation.status }}
             </span>
           </div>
           <div v-if="scheduledConfirmation.notes" class="pt-1 text-gray-600 border-t border-gray-200">
-            <span class="font-medium text-gray-700">Nota:</span> {{ scheduledConfirmation.notes }}
+            <span class="font-medium text-gray-700">{{ t('vehicleDetail.noteColonLabel') }}</span> {{ scheduledConfirmation.notes }}
           </div>
         </div>
 
         <div class="flex justify-end pt-2">
-          <Button label="Entendido" @click="isTestDriveOpen = false" class="!text-xs" />
+          <Button :label="t('vehicleDetail.understoodBtn')" @click="isTestDriveOpen = false" class="!text-xs" />
         </div>
       </div>
 
       <!-- Schedule Form View -->
       <form v-else @submit.prevent="handleSubmitTestDrive" class="space-y-4 pt-2">
         <p class="text-xs text-gray-500">
-          Selecciona tu disponibilidad para probar este <strong>{{ vehicle?.brand }} {{ vehicle?.model }}</strong> en la concesionaria.
+          {{ t('vehicleDetail.testDrivePromptPrefix') }} <strong>{{ vehicle?.brand }} {{ vehicle?.model }}</strong> {{ t('vehicleDetail.testDrivePromptSuffix') }}
         </p>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Fecha y Hora Deseada</label>
+          <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('vehicleDetail.desiredDateTimeLabel') }}</label>
           <input
             v-model="testDriveForm.scheduledDateTime"
             type="datetime-local"
@@ -720,20 +720,20 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Instrucciones o requerimientos</label>
+          <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('vehicleDetail.instructionsLabel') }}</label>
           <textarea
             v-model="testDriveForm.notes"
             rows="3"
             class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 resize-none"
-            placeholder="Deseo probar en ruta urbana y revisar la capacidad de maletera..."
+            :placeholder="t('vehicleDetail.instructionsPlaceholder')"
           ></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
-          <Button label="Cancelar" text severity="secondary" @click="isTestDriveOpen = false" class="!text-xs" />
+          <Button :label="t('shared.cancel')" text severity="secondary" @click="isTestDriveOpen = false" class="!text-xs" />
           <Button
             type="submit"
-            label="Confirmar Cita de Test Drive"
+            :label="t('vehicleDetail.confirmTestDriveBtn')"
             icon="pi pi-calendar"
             :loading="isTestDriveSubmitting"
             class="!text-xs !bg-blue-600 !border-blue-600"
@@ -747,6 +747,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
@@ -760,6 +761,7 @@ import { useCrmStore } from '@/financing/application/crm.store'
 import { useIamStore } from '@/iam/application/iam.store'
 import type { TestDrive } from '@/financing/domain/test-drive.entity'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const catalogStore = useCatalogStore()
@@ -797,13 +799,13 @@ const handleCoverFileSelected = async (event: Event) => {
     const cmd = new UploadVehicleImageCommand(vehicle.value.id, file)
     const success = await catalogStore.uploadVehicleImage(cmd)
     if (success) {
-      bannerFeedback.value = 'Foto de portada del vehículo actualizada exitosamente.'
+      bannerFeedback.value = t('vehicleDetail.coverUpdatedMsg')
       await catalogStore.fetchVehicleById(vehicle.value.id)
     } else {
-      bannerFeedback.value = catalogStore.error || 'No se pudo actualizar la foto de portada.'
+      bannerFeedback.value = catalogStore.error || t('vehicleDetail.coverUpdateError')
     }
   } catch (err: any) {
-    bannerFeedback.value = err.response?.data?.message || err.message || 'Error al subir la imagen.'
+    bannerFeedback.value = err.response?.data?.message || err.message || t('vehicleDetail.imageUploadError')
   } finally {
     isUploadingCover.value = false
   }
@@ -827,14 +829,14 @@ const handleGalleryFileSelected = async (event: Event) => {
   try {
     const success = await catalogStore.uploadGalleryImage(vehicle.value.id, file)
     if (success) {
-      bannerFeedback.value = 'Nueva foto agregada a la galería del vehículo.'
+      bannerFeedback.value = t('vehicleDetail.galleryAddedMsg')
       await catalogStore.fetchVehicleById(vehicle.value.id)
       activeThumbnailIndex.value = Math.max(0, galleryImages.value.length - 1)
     } else {
-      bannerFeedback.value = catalogStore.error || 'No se pudo subir la foto a la galería.'
+      bannerFeedback.value = catalogStore.error || t('vehicleDetail.galleryUploadError')
     }
   } catch (err: any) {
-    bannerFeedback.value = err.response?.data?.message || err.message || 'Error al subir la imagen a la galería.'
+    bannerFeedback.value = err.response?.data?.message || err.message || t('vehicleDetail.galleryUploadException')
   } finally {
     isUploadingGallery.value = false
   }
@@ -860,9 +862,10 @@ const handleStatusChange = async (newStatus: string) => {
   bannerFeedback.value = null
   const success = await catalogStore.updateVehicleStatus(vehicle.value.id, newStatus)
   if (success) {
-    bannerFeedback.value = `Estado de publicación actualizado a "${newStatus === 'ACTIVE' ? 'Activo' : (newStatus === 'RESERVED' ? 'Reservado' : 'Vendido')}".`
+    const statusLabel = newStatus === 'ACTIVE' ? t('vehicleDetail.active') : (newStatus === 'RESERVED' ? t('vehicleDetail.reserved') : t('vehicleDetail.sold'))
+    bannerFeedback.value = t('vehicleDetail.statusUpdatedMsg', { status: statusLabel })
   } else {
-    bannerFeedback.value = catalogStore.error || 'Error al cambiar estado del vehículo.'
+    bannerFeedback.value = catalogStore.error || t('vehicleDetail.statusUpdateError')
   }
 }
 
@@ -879,7 +882,7 @@ const handleDeleteVehicle = async () => {
       isDeleteOpen.value = false
       router.push('/dealer/inventory')
     } else {
-      bannerFeedback.value = catalogStore.error || 'Error al eliminar el vehículo.'
+      bannerFeedback.value = catalogStore.error || t('vehicleDetail.deleteError')
     }
   } finally {
     isDeleting.value = false
@@ -888,25 +891,25 @@ const handleDeleteVehicle = async () => {
 
 const handleDeleteGalleryImage = async (index: number) => {
   if (!vehicle.value?.id) return
-  if (!window.confirm(`¿Estás seguro de eliminar la imagen #${index + 1} de la galería?`)) return
+  if (!window.confirm(t('vehicleDetail.confirmDeleteGalleryImage', { index: index + 1 }))) return
   try {
     // Note: If index 0 is cover image (imagePath), gallery images start at 0 in backend images array
     // Check if index corresponds to images array
     const actualGalleryIndex = vehicle.value.imagePath ? (index - 1) : index
     if (actualGalleryIndex < 0) {
-      bannerFeedback.value = 'Para cambiar la foto de portada principal, usa el botón "Cambiar Portada".'
+      bannerFeedback.value = t('vehicleDetail.coverDeleteHint')
       return
     }
     const success = await catalogStore.deleteGalleryImage(vehicle.value.id, actualGalleryIndex)
     if (success) {
-      bannerFeedback.value = `Imagen #${index + 1} eliminada exitosamente.`
+      bannerFeedback.value = t('vehicleDetail.galleryDeletedMsg', { index: index + 1 })
       await catalogStore.fetchVehicleById(vehicle.value.id)
       if (activeThumbnailIndex.value >= galleryImages.value.length) {
         activeThumbnailIndex.value = Math.max(0, galleryImages.value.length - 1)
       }
     }
   } catch (e: any) {
-    bannerFeedback.value = `Error al eliminar la imagen: ${e?.message || 'Error desconocido'}`
+    bannerFeedback.value = t('vehicleDetail.galleryDeleteError', { error: e?.message || t('vehicleDetail.unknownError') })
   }
 }
 
@@ -997,7 +1000,7 @@ const dealerEntity = computed(() => {
 })
 
 const dealerName = computed(() => {
-  return dealerEntity.value?.name || 'Concesionaria Oficial'
+  return dealerEntity.value?.name || t('vehicleDetail.officialDealership')
 })
 
 const dealerInitials = computed(() => {
@@ -1036,10 +1039,10 @@ const handleSubmitProspect = async () => {
       notes: prospectForm.notes
     })
     if (prospect) {
-      bannerFeedback.value = `¡Tu solicitud de interés para ${vehicle.value.brand} ${vehicle.value.model} ha sido registrada con éxito! Un asesor se pondrá en contacto.`
+      bannerFeedback.value = t('vehicleDetail.prospectSuccessMsg', { brand: vehicle.value.brand, model: vehicle.value.model })
       isProspectOpen.value = false
     } else {
-      bannerFeedback.value = crmStore.error || 'No se pudo enviar la solicitud de interés.'
+      bannerFeedback.value = crmStore.error || t('vehicleDetail.prospectErrorMsg')
     }
   } finally {
     isProspectSubmitting.value = false
@@ -1066,9 +1069,9 @@ const handleSubmitTestDrive = async () => {
       // 2.44 Exercise getTestDriveById to load fresh confirmed details from backend
       const confirmed = await crmStore.fetchTestDriveById(scheduled.id)
       scheduledConfirmation.value = confirmed || scheduled
-      bannerFeedback.value = `Cita de Test Drive #${scheduled.id.slice(0, 8)} confirmada exitosamente.`
+      bannerFeedback.value = t('vehicleDetail.testDriveSuccessMsg', { id: scheduled.id.slice(0, 8) })
     } else {
-      bannerFeedback.value = crmStore.error || 'No se pudo agendar la cita de prueba de manejo.'
+      bannerFeedback.value = crmStore.error || t('vehicleDetail.testDriveErrorMsg')
     }
   } finally {
     isTestDriveSubmitting.value = false

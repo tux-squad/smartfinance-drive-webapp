@@ -33,10 +33,10 @@
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-3">
               <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-950">
-                {{ currentEntity?.name || 'Concesionaria Aliada' }}
+                {{ currentEntity?.name || t('dealershipDetail.defaultName') }}
               </h1>
               <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-primary text-white shadow-xs">
-                Concesionaria Verificada
+                {{ t('dealershipDetail.verifiedBadge') }}
               </span>
             </div>
 
@@ -54,28 +54,28 @@
           <!-- Condición -->
           <div class="space-y-1.5">
             <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider">
-              Condición (Nuevo/Usado)
+              {{ t('dealershipDetail.conditionLabel') }}
             </label>
             <select
               v-model="conditionFilter"
               class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
             >
-              <option value="">Todos</option>
-              <option value="NEW">Nuevo</option>
-              <option value="USED">Usado</option>
+              <option value="">{{ t('dealershipDetail.allConditions') }}</option>
+              <option value="NEW">{{ t('dealershipDetail.new') }}</option>
+              <option value="USED">{{ t('dealershipDetail.used') }}</option>
             </select>
           </div>
 
           <!-- Marca -->
           <div class="space-y-1.5">
             <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider">
-              Marca
+              {{ t('dealershipDetail.brandLabel') }}
             </label>
             <select
               v-model="brandFilter"
               class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
             >
-              <option value="">Todas las marcas</option>
+              <option value="">{{ t('dealershipDetail.allBrands') }}</option>
               <option v-for="brand in availableBrands" :key="brand" :value="brand">
                 {{ brand }}
               </option>
@@ -85,13 +85,13 @@
           <!-- Rango de Precio -->
           <div class="space-y-1.5">
             <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider">
-              Rango de Precio
+              {{ t('dealershipDetail.priceRangeLabel') }}
             </label>
             <select
               v-model="priceRangeFilter"
               class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
             >
-              <option value="">Cualquier precio</option>
+              <option value="">{{ t('dealershipDetail.anyPrice') }}</option>
               <option value="0-20000">$0 - $20,000 USD</option>
               <option value="20000-35000">$20,000 - $35,000 USD</option>
               <option value="35000-999999">$35,000+ USD</option>
@@ -105,7 +105,7 @@
               @click="applyFilters"
               class="w-full py-2.5 px-4 rounded-xl bg-[#1e40af] hover:bg-[#1d4ed8] text-white font-bold text-xs shadow-xs transition-colors"
             >
-              Buscar
+              {{ t('dealershipDetail.searchBtn') }}
             </button>
           </div>
         </div>
@@ -120,10 +120,10 @@
           <i class="pi pi-car text-2xl"></i>
         </div>
         <h3 class="text-base font-bold text-gray-900">
-          No hay unidades disponibles con los filtros seleccionados
+          {{ t('dealershipDetail.emptyTitle') }}
         </h3>
         <p class="mt-1 text-xs text-gray-500 max-w-sm">
-          Esta concesionaria actualmente no tiene vehículos registrados con estos criterios en el inventario oficial.
+          {{ t('dealershipDetail.emptyDesc') }}
         </p>
       </div>
 
@@ -160,7 +160,7 @@
               </div>
               <div class="flex items-center gap-1 text-[11px] text-gray-500">
                 <i class="pi pi-map-marker text-gray-400 text-[10px]"></i>
-                <span>Perú · {{ vehicle.condition === 'NEW' ? '0 km' : 'Certificado' }}</span>
+                <span>{{ t('dealershipDetail.peru') }} · {{ vehicle.condition === 'NEW' ? '0 km' : t('dealershipDetail.certified') }}</span>
               </div>
             </div>
 
@@ -170,7 +170,7 @@
                 @click="goToDetail(vehicle.id)"
                 class="w-full py-2 px-3 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-xs transition-colors"
               >
-                Ver detalles
+                {{ t('dealershipDetail.viewDetailsBtn') }}
               </button>
             </div>
           </div>
@@ -183,12 +183,14 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import Skeleton from 'primevue/skeleton'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import type { FinancialEntity } from '@/partners/domain/financial-entity.entity'
 import type { Dealership } from '@/partners/domain/dealership.entity'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const partnersStore = usePartnersStore()
@@ -216,9 +218,9 @@ const currentEntity = computed(() => {
 
 const locationText = computed(() => {
   if (currentEntity.value?.ruc) {
-    return `RUC: ${currentEntity.value.ruc} · Sede Central, Lima, Perú`
+    return t('dealershipDetail.hqLocation', { ruc: currentEntity.value.ruc })
   }
-  return 'Lima, Perú'
+  return t('dealershipDetail.defaultLocation')
 })
 
 const loadData = async (id: string) => {
