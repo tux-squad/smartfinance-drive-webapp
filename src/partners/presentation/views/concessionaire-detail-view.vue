@@ -1,9 +1,23 @@
 <template>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- Loading State -->
-    <div v-if="isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">Cargando inventario de la concesionaria...</p>
+    <!-- Loading State (Dealership Detail Skeleton) -->
+    <div v-if="isLoading" aria-busy="true" class="space-y-6">
+      <div class="rounded-2xl border border-surface-200 bg-surface-0 p-6 sm:p-8 flex items-center gap-5">
+        <Skeleton width="4rem" height="4rem" borderRadius="12px" />
+        <div class="space-y-2 flex-1">
+          <Skeleton width="45%" height="1.5rem" />
+          <Skeleton width="65%" height="1rem" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div v-for="n in 3" :key="n" class="rounded-2xl border border-surface-200 bg-surface-0 overflow-hidden">
+          <Skeleton width="100%" height="11rem" borderRadius="0" />
+          <div class="p-4 space-y-2">
+            <Skeleton width="60%" height="1.15rem" />
+            <Skeleton width="40%" height="1rem" />
+          </div>
+        </div>
+      </div>
     </div>
 
     <template v-else>
@@ -169,7 +183,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import type { FinancialEntity } from '@/partners/domain/financial-entity.entity'

@@ -286,10 +286,20 @@
           </div>
         </div>
 
-        <!-- Loading State -->
-        <div v-if="financingStore.isLoading && !selectedApp" class="flex flex-col items-center justify-center py-16 gap-3">
-          <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-          <p class="text-sm text-slate-500 font-medium">{{ t('applications.loadingApplications') }}</p>
+        <!-- Loading State (Applications Skeleton) -->
+        <div v-if="financingStore.isLoading && !selectedApp" aria-busy="true" class="space-y-4">
+          <div
+            v-for="n in 4"
+            :key="n"
+            class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-5 flex items-center justify-between gap-4"
+          >
+            <div class="space-y-2 flex-1">
+              <Skeleton width="40%" height="1.1rem" />
+              <Skeleton width="60%" height="0.875rem" />
+            </div>
+            <Skeleton width="6.5rem" height="1.75rem" borderRadius="999px" />
+            <Skeleton width="6rem" height="2.25rem" borderRadius="10px" />
+          </div>
         </div>
 
         <!-- Empty State -->
@@ -400,10 +410,17 @@
 
       <!-- TAB 2: MIS PRUEBAS DE MANEJO -->
       <div v-else-if="activeTab === 'test-drives'" class="space-y-6">
-        <!-- Loading -->
-        <div v-if="crmStore.isLoading" class="flex flex-col items-center justify-center py-16 gap-3">
-          <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-          <p class="text-sm text-slate-500 font-medium">{{ t('applications.loadingTestDrives') }}</p>
+        <!-- Loading (Test Drives Skeleton) -->
+        <div v-if="crmStore.isLoading" aria-busy="true" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
+            v-for="n in 4"
+            :key="n"
+            class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-5 space-y-3"
+          >
+            <Skeleton width="55%" height="1.15rem" />
+            <Skeleton width="75%" height="0.875rem" />
+            <Skeleton width="40%" height="1.5rem" borderRadius="999px" />
+          </div>
         </div>
 
         <!-- Empty State -->
@@ -638,7 +655,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
