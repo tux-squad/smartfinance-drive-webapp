@@ -6,7 +6,13 @@ export class SunatRuc {
     public readonly ruc: string,
     public readonly businessName: string,
     public readonly status: string,
-    public readonly condition: string
+    public readonly condition: string,
+    public readonly tipo?: string,
+    public readonly ubigeo?: string,
+    public readonly direccion?: string,
+    public readonly ciiu?: string,
+    public readonly isActiveAndHabido?: boolean,
+    public readonly isAutomotiveCiiu?: boolean
   ) {}
 
   get isActive(): boolean {

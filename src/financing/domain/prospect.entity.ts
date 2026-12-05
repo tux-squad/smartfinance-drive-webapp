@@ -28,7 +28,9 @@ export class Prospect {
     public readonly notes: string | null = null,
     public readonly createdAt: string = new Date().toISOString(),
     public readonly updatedAt: string = new Date().toISOString(),
-    public readonly vehicleName?: string
+    public readonly vehicleName?: string,
+    public readonly buyerUserId?: string | null,
+    public readonly timelineNotes: ProspectNote[] = []
   ) {}
 
   get statusLabel(): string {

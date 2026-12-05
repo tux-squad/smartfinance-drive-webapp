@@ -67,6 +67,7 @@ export interface SimulationResource {
   metrics?: SimulationMetricsResource
   paymentSchedule?: ScheduleItemResource[]
   schedule?: ScheduleItemResource[]
+  createdAt?: string
 }
 
 /**

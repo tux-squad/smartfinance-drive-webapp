@@ -18,6 +18,8 @@ export interface VehicleResource {
   engine?: string
   traction?: string
   images?: string[]
+  inspectionVerified?: boolean
+  createdAt?: string
 }
 
 /**
@@ -34,7 +36,7 @@ export interface VehiclePageResource {
  */
 export interface CreateVehicleResource {
   userId: string
-  financialEntityId?: string
+  financialEntityId: string
   brand: string
   model: string
   manufactureYear: number

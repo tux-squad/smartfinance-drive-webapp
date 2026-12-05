@@ -11,7 +11,10 @@ export class BillingPlan {
     public readonly billingCycle: string = 'MONTHLY',
     public readonly maxVehicleListings: number = 100,
     public readonly maxSimulationsPerMonth: number = 500,
-    public readonly stripePriceId?: string
+    public readonly stripePriceId?: string,
+    public readonly pilotDays?: number,
+    public readonly pilotTerms?: string,
+    public readonly benefits?: string[]
   ) {}
 }
 

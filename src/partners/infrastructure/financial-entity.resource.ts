@@ -32,9 +32,19 @@ export interface FinancialEntityResource {
  */
 export interface SunatRucResource {
   ruc: string
-  businessName: string
-  status: string
-  condition: string
+  razonSocial: string
+  estado: string
+  condicion: string
+  tipo?: string
+  ubigeo?: string
+  direccion?: string
+  ciiu?: string
+  isActiveAndHabido?: boolean
+  isAutomotiveCiiu?: boolean
+  // Legacy aliases for backward compatibility
+  businessName?: string
+  status?: string
+  condition?: string
 }
 
 /**

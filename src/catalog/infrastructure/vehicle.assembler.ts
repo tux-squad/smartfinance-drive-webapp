@@ -49,7 +49,9 @@ export class VehicleAssembler {
       resource.mileage,
       resource.transmission,
       resource.engine,
-      resource.traction
+      resource.traction,
+      resource.inspectionVerified,
+      resource.createdAt
     )
   }
 
