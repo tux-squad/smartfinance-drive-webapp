@@ -298,8 +298,8 @@ const handleConfirmDeleteEntity = async () => {
       </div>
     </div>
 
-    <!-- Widget 1: SUNAT RUC Verification -->
-    <SunatRucSearch />
+    <!-- Widget 1: SUNAT RUC Verification (Admin only) -->
+    <SunatRucSearch v-if="isAdmin" />
 
     <!-- Widget 2: Financial Institutions Directory -->
     <div class="space-y-6">
