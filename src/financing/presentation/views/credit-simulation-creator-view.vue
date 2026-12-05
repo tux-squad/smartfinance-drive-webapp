@@ -13,20 +13,23 @@ const route = useRoute()
 const router = useRouter()
 const financingStore = useFinancingStore()
 
-onMounted(async () => {
-  if (route.params.id) {
-    await financingStore.fetchSimulationById(route.params.id as string)
+const syncSimulationFromRoute = async (rawId: unknown) => {
+  const id = typeof rawId === 'string' ? rawId : ''
+  if (id && id !== 'new') {
+    await financingStore.fetchSimulationById(id)
+  } else {
+    financingStore.clearCurrentSimulation()
   }
+}
+
+onMounted(async () => {
+  await syncSimulationFromRoute(route.params.id)
 })
 
 watch(
   () => route.params.id,
   async (newId) => {
-    if (newId) {
-      await financingStore.fetchSimulationById(newId as string)
-    } else {
-      financingStore.clearCurrentSimulation()
-    }
+    await syncSimulationFromRoute(newId)
   }
 )
 
