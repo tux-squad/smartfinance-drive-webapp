@@ -29,10 +29,21 @@
       </div>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="catalogStore.isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-slate-500 font-medium">Cargando vehículos para comparación...</p>
+    <!-- Loading State (Side-by-Side Comparison Skeleton) -->
+    <div v-if="catalogStore.isLoading" aria-busy="true" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div
+        v-for="n in 2"
+        :key="n"
+        class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-6 space-y-4"
+      >
+        <Skeleton height="2.5rem" borderRadius="10px" />
+        <Skeleton height="12rem" borderRadius="12px" />
+        <Skeleton width="60%" height="1.25rem" />
+        <Skeleton width="40%" height="1.5rem" />
+        <div class="space-y-2 pt-2">
+          <Skeleton v-for="r in 4" :key="r" height="2rem" borderRadius="8px" />
+        </div>
+      </div>
     </div>
 
     <!-- Empty / Not Enough Vehicles State -->
@@ -223,7 +234,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 
 const router = useRouter()

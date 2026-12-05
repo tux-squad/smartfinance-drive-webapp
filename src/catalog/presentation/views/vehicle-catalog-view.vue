@@ -192,10 +192,25 @@
           </div>
         </div>
 
-        <!-- Loading State -->
-        <div v-if="catalogStore.isLoading" class="flex flex-col items-center justify-center py-24 gap-3">
-          <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-          <p class="text-sm text-slate-500 font-medium">Cargando catálogo oficial...</p>
+        <!-- Loading State (Skeleton Cards) -->
+        <div v-if="catalogStore.isLoading" aria-busy="true" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div
+            v-for="n in 4"
+            :key="n"
+            class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 overflow-hidden"
+          >
+            <Skeleton width="100%" height="13rem" borderRadius="0" />
+            <div class="p-5 space-y-4">
+              <div class="space-y-2">
+                <Skeleton width="65%" height="1.25rem" />
+                <Skeleton width="45%" height="0.875rem" />
+              </div>
+              <div class="flex gap-2 pt-2 border-t border-surface-100 dark:border-surface-800">
+                <Skeleton height="2.25rem" borderRadius="10px" />
+                <Skeleton height="2.25rem" borderRadius="10px" />
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Empty State when no vehicles match -->
@@ -236,7 +251,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import type { Vehicle } from '@/catalog/domain/vehicle.entity'
 import VehicleCard from '../components/vehicle-card.vue'
