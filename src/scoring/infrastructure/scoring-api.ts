@@ -1,6 +1,11 @@
 import { BaseApi } from '@/shared/infrastructure/base-api'
 import type { AxiosResponse } from 'axios'
-import type { CreditScoreResource, CreditScorePageResource } from './credit-score.resource'
+import type {
+  CreditScoreResource,
+  CreditScorePageResource,
+  PreEvaluateCreditScoreResource,
+  PreEvaluationResource
+} from './credit-score.resource'
 import type { EvaluateScoreCommand } from '../domain/evaluate-score.command'
 import { CreditScoreAssembler } from './scoring.assembler'
 import { CreditScore } from '../domain/credit-score.entity'
@@ -51,5 +56,28 @@ export class ScoringApi extends BaseApi {
    */
   public async deleteCreditScore(id: string): Promise<void> {
     await this.http.delete<void>(`/api/v1/credit-scores/${id}`)
+  }
+
+  /**
+   * 6.6 Pre-evaluate credit capacity using authenticated Profile defaults.
+   * GET /api/v1/credit-scores/pre-evaluate
+   */
+  public async getPreEvaluation(): Promise<PreEvaluationResource> {
+    const response: AxiosResponse<PreEvaluationResource> = await this.http.get<PreEvaluationResource>(
+      '/api/v1/credit-scores/pre-evaluate'
+    )
+    return response.data
+  }
+
+  /**
+   * 6.7 Pre-evaluate credit capacity with custom parameters.
+   * POST /api/v1/credit-scores/pre-evaluate
+   */
+  public async preEvaluateScore(resource: PreEvaluateCreditScoreResource = {}): Promise<PreEvaluationResource> {
+    const response: AxiosResponse<PreEvaluationResource> = await this.http.post<PreEvaluationResource>(
+      '/api/v1/credit-scores/pre-evaluate',
+      resource
+    )
+    return response.data
   }
 }

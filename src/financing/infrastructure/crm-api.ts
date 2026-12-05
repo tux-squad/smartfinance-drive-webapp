@@ -102,6 +102,17 @@ export class CrmApi extends BaseApi {
   }
 
   /**
+   * 11.1b Create CRM Prospect from an existing Simulation (requires contactConsent == true).
+   * POST /api/v1/dealers/me/prospects/from-simulation/{simulationId}
+   */
+  public async createProspectFromSimulation(simulationId: string): Promise<Prospect> {
+    const response: AxiosResponse<any> = await this.http.post(
+      `/api/v1/dealers/me/prospects/from-simulation/${simulationId}`
+    )
+    return mapProspect(response.data)
+  }
+
+  /**
    * 11.2 List Dealership Prospects.
    * GET /api/v1/dealers/me/prospects
    */
@@ -191,5 +202,16 @@ export class CrmApi extends BaseApi {
    */
   public async cancelTestDrive(id: string): Promise<void> {
     await this.http.delete(`/api/v1/test-drives/${id}`)
+  }
+
+  /**
+   * 11.12 List available 1-hour test drive slots for a dealership.
+   * GET /api/v1/test-drives/suggested-slots
+   */
+  public async getSuggestedTestDriveSlots(dealershipId: string, date?: string): Promise<string[]> {
+    const response: AxiosResponse<string[]> = await this.http.get('/api/v1/test-drives/suggested-slots', {
+      params: { dealershipId, ...(date ? { date } : {}) }
+    })
+    return Array.isArray(response.data) ? response.data : []
   }
 }

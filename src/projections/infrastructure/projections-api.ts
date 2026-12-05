@@ -1,7 +1,11 @@
 import { BaseApi } from '@/shared/infrastructure/base-api'
 import type { AxiosResponse } from 'axios'
 import type { CalculateDepreciationCommand } from '../domain/calculate-depreciation.command'
-import type { CalculateDepreciationResource, DepreciationProjectionResource } from './depreciation-projection.resource'
+import type {
+  CalculateDepreciationResource,
+  DepreciationProjectionResource,
+  VehicleDepreciationSummaryResource
+} from './depreciation-projection.resource'
 import { DepreciationAssembler } from './depreciation.assembler'
 import { DepreciationProjection } from '../domain/depreciation-projection.entity'
 
@@ -95,5 +99,16 @@ export class ProjectionsApi extends BaseApi {
   public async deleteProjection(id: string): Promise<boolean> {
     await this.http.delete(`/api/v1/depreciation-projections/${id}`)
     return true
+  }
+
+  /**
+   * 7.6 Public vehicle depreciation summary for buyers and visitors.
+   * GET /api/v1/depreciation-projections/public/vehicle/{vehicleId}
+   */
+  public async getPublicDepreciationByVehicle(vehicleId: string): Promise<VehicleDepreciationSummaryResource> {
+    const response: AxiosResponse<VehicleDepreciationSummaryResource> = await this.http.get(
+      `/api/v1/depreciation-projections/public/vehicle/${vehicleId}`
+    )
+    return response.data
   }
 }
