@@ -6,6 +6,59 @@ import {
   AdminAnalytics
 } from '../domain/analytics.entity'
 
+export interface DealerVehicleMetricResource {
+  vehicleId: string
+  brand: string
+  model: string
+  manufactureYear: number
+  status: string
+  simulationsCount: number
+  leadsCount: number
+  testDrivesCount: number
+  creditApplicationsCount: number
+}
+
+export interface AssignExperimentVariantResource {
+  participantId: string
+  experimentCode: string
+}
+
+export interface ExperimentAssignmentResource {
+  id: string
+  participantId: string
+  experimentCode: string
+  variant: 'CONTROL' | 'VARIANT_A' | 'VARIANT_B' | string
+  assignedAt: string
+}
+
+export interface IngestExperimentEventResource {
+  eventId: string
+  experimentCode: string
+  variant: 'CONTROL' | 'VARIANT_A' | 'VARIANT_B' | string
+  participantId: string
+  eventName: string
+  platform?: 'WEB' | 'MOBILE' | 'API' | string
+  metadata?: Record<string, string>
+  occurredAt?: string
+}
+
+export interface ExperimentFunnelMetrics {
+  experimentCode: string
+  totalEvents: number
+  uniqueParticipants: number
+  stepCountsByVariant: Record<string, Record<string, number>>
+}
+
+export interface AnonymizedExperimentEventRow {
+  eventId: string
+  experimentCode: string
+  variant: string
+  eventName: string
+  platform: string
+  occurredAt: string
+  metadata?: Record<string, string>
+}
+
 export class AnalyticsApi extends BaseApi {
   /**
    * 10.1 Dealer Analytics Dashboard.
@@ -97,5 +150,83 @@ export class AnalyticsApi extends BaseApi {
       a.totalActiveSubscriptions ?? 0,
       a.estimatedMonthlyRecurringRevenueUsd ?? 0
     )
+  }
+
+  /**
+   * 10.4 Dealer Vehicle-level Metrics.
+   * GET /api/v1/analytics/dealer/vehicles
+   */
+  public async getDealerVehicleMetrics(dealerUserId?: string): Promise<DealerVehicleMetricResource[]> {
+    const response = await this.http.get<DealerVehicleMetricResource[]>('/api/v1/analytics/dealer/vehicles', {
+      params: dealerUserId ? { dealerUserId } : undefined
+    })
+    return Array.isArray(response.data) ? response.data : []
+  }
+
+  /**
+   * 10.5 Assign or Retrieve Sticky Experiment Variant.
+   * POST /api/v1/experiments/assignments
+   */
+  public async assignExperimentVariant(
+    resource: AssignExperimentVariantResource
+  ): Promise<ExperimentAssignmentResource> {
+    const response = await this.http.post<ExperimentAssignmentResource>('/api/v1/experiments/assignments', resource)
+    return response.data
+  }
+
+  /**
+   * 10.6 Ingest Experiment Telemetry Event.
+   * POST /api/v1/experiments/events
+   */
+  public async ingestExperimentEvent(
+    resource: IngestExperimentEventResource
+  ): Promise<{ status: string; eventId: string }> {
+    const response = await this.http.post<{ status: string; eventId: string }>('/api/v1/experiments/events', resource)
+    return response.data
+  }
+
+  /**
+   * 10.7 Get Experiment Funnel Metrics (Admin).
+   * GET /api/v1/analytics/experiments/{experimentCode}/funnel
+   */
+  public async getExperimentFunnel(
+    experimentCode: string,
+    from?: string,
+    to?: string
+  ): Promise<ExperimentFunnelMetrics> {
+    const response = await this.http.get<ExperimentFunnelMetrics>(
+      `/api/v1/analytics/experiments/${experimentCode}/funnel`,
+      { params: { ...(from ? { from } : {}), ...(to ? { to } : {}) } }
+    )
+    return response.data
+  }
+
+  /**
+   * 10.8 Export Anonymized Experiment Events (Admin).
+   * GET /api/v1/analytics/experiments/{experimentCode}/export
+   */
+  public async exportExperimentEvents(
+    experimentCode: string,
+    format: 'json' | 'csv' = 'json',
+    from?: string,
+    to?: string
+  ): Promise<AnonymizedExperimentEventRow[] | string> {
+    const response = await this.http.get<AnonymizedExperimentEventRow[] | string>(
+      `/api/v1/analytics/experiments/${experimentCode}/export`,
+      {
+        params: { format, ...(from ? { from } : {}), ...(to ? { to } : {}) },
+        responseType: format === 'csv' ? 'text' : 'json'
+      }
+    )
+    return response.data
+  }
+
+  /**
+   * 10.9 Service Health Check.
+   * GET /actuator/health
+   */
+  public async getHealthStatus(): Promise<{ status: string }> {
+    const response = await this.http.get<{ status: string }>('/actuator/health')
+    return response.data
   }
 }
