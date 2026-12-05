@@ -13,11 +13,14 @@ export interface CreditApplicationResource {
   employmentStatus: string
   status: string
   notes?: string
+  sandbox?: boolean
   reviewerNotes?: string
   createdAt?: string
   updatedAt?: string
   vehicleTitle?: string
   financialEntityName?: string
+  applicantName?: string
+  applicantFullName?: string
 }
 
 export interface CreateCreditApplicationResource {
@@ -35,5 +38,5 @@ export interface CreateCreditApplicationResource {
 
 export interface UpdateCreditApplicationStatusResource {
   status: string
-  reviewerNotes?: string
+  notes?: string
 }

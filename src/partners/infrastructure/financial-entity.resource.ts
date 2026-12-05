@@ -32,9 +32,19 @@ export interface FinancialEntityResource {
  */
 export interface SunatRucResource {
   ruc: string
-  businessName: string
-  status: string
-  condition: string
+  razonSocial: string
+  estado: string
+  condicion: string
+  tipo?: string
+  ubigeo?: string
+  direccion?: string
+  ciiu?: string
+  isActiveAndHabido?: boolean
+  isAutomotiveCiiu?: boolean
+  // Legacy aliases for backward compatibility
+  businessName?: string
+  status?: string
+  condition?: string
 }
 
 /**
@@ -43,4 +53,23 @@ export interface SunatRucResource {
 export interface CreateFinancialEntityResource {
   name: string
   ruc: string
+}
+
+export type DealershipDemoType = 'NEW_CARS' | 'USED_CARS' | 'MULTIBRAND' | 'OFFICIAL_DEALER'
+
+export interface CreateDemoRequestResource {
+  contactName: string
+  dealershipName: string
+  dealershipType: DealershipDemoType
+  email: string
+  phone?: string
+  planId?: number
+  notes?: string
+}
+
+export interface DemoRequestResource extends CreateDemoRequestResource {
+  id: string
+  noCommitment: boolean
+  status: string
+  createdAt?: string
 }

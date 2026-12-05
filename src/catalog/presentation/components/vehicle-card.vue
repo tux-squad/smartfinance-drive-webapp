@@ -38,7 +38,7 @@ const goToSimulation = () => {
 
 <template>
   <div
-    class="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-500/40 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900"
+    class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-surface-200 bg-surface-0 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md dark:border-surface-800 dark:bg-surface-900"
   >
     <!-- Card Header / Image Section -->
     <div class="relative h-52 w-full overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
@@ -68,7 +68,7 @@ const goToSimulation = () => {
           </span>
         </div>
 
-        <span class="rounded-full bg-emerald-950/80 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-mono font-bold text-emerald-300 border border-emerald-500/30">
+        <span class="rounded-full bg-[#09152e]/85 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-mono font-bold text-blue-200 border border-white/15">
           Cuota ~{{ estimatedMonthly }}/m
         </span>
       </div>
@@ -76,7 +76,7 @@ const goToSimulation = () => {
       <!-- Price Overlay at Bottom of Image -->
       <div class="absolute bottom-3 left-4 right-4 flex items-baseline justify-between text-white">
         <span class="text-[11px] text-slate-300 uppercase tracking-wider font-semibold">Precio Contado</span>
-        <span class="text-2xl font-black font-mono text-emerald-400 drop-shadow-md">
+        <span class="text-2xl font-black font-mono text-white drop-shadow-md">
           {{ vehicle.formattedPrice }}
         </span>
       </div>
@@ -86,7 +86,7 @@ const goToSimulation = () => {
     <div class="flex flex-1 flex-col justify-between p-5 space-y-4">
       <div>
         <!-- Brand & Model -->
-        <h3 class="text-base font-bold text-slate-900 group-hover:text-emerald-600 dark:text-white dark:group-hover:text-emerald-400 transition-colors line-clamp-1">
+        <h3 class="text-base font-bold text-surface-900 group-hover:text-primary dark:text-surface-0 transition-colors line-clamp-1">
           {{ vehicle.brand }} {{ vehicle.model }}
         </h3>
         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
@@ -109,7 +109,7 @@ const goToSimulation = () => {
           :label="t('catalog.simulateLoanBtn')"
           icon="pi pi-calculator"
           size="small"
-          class="flex-1 !rounded-xl !text-xs !py-2.5 font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white border-none shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all"
+          class="flex-1"
           @click="goToSimulation"
         />
       </div>

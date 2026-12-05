@@ -74,10 +74,9 @@ const routes: Array<RouteRecordRaw> = [
         children: projectionsRoutes
       },
       {
+        // AI Consultation is disabled until the backend endpoint is enabled
         path: 'consultation',
-        name: 'ai-consultation',
-        component: () => import('@/financing/presentation/views/ai-consultation-view.vue'),
-        meta: { title: 'Consulta IA' }
+        redirect: '/home'
       },
       {
         path: 'reports/applications',
@@ -95,7 +94,10 @@ const routes: Array<RouteRecordRaw> = [
         path: 'billing',
         name: 'billing',
         component: () => import('@/billing/presentation/views/b2b-membership-view.vue'),
-        meta: { title: 'Membresía B2B' }
+        meta: {
+          title: 'Membresía B2B',
+          roles: ['ROLE_DEALER', 'ROLE_FINANCIAL_INSTITUTION', 'ROLE_FINANCIAL_ANALYST', 'ROLE_ADMIN']
+        }
       },
       {
         path: 'dealer/inventory',
@@ -108,6 +110,12 @@ const routes: Array<RouteRecordRaw> = [
         name: 'dealer-inventory-new',
         component: () => import('@/catalog/presentation/views/publish-vehicle-view.vue'),
         meta: { title: 'Publicar Nuevo Vehículo', roles: ['ROLE_DEALER', 'ROLE_ADMIN'] }
+      },
+      {
+        path: 'dealer/inventory/:id/edit',
+        name: 'dealer-inventory-edit',
+        component: () => import('@/catalog/presentation/views/publish-vehicle-view.vue'),
+        meta: { title: 'Editar Vehículo', roles: ['ROLE_DEALER', 'ROLE_ADMIN'] }
       },
       {
         path: 'dealer/prospects',

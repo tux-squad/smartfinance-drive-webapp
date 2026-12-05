@@ -74,9 +74,9 @@ export const useBillingStore = defineStore('billing', () => {
     }
   }
 
-  const reconcileInvoice = async (invoiceId: number, status: string = 'PAID'): Promise<boolean> => {
+  const reconcileInvoice = async (invoiceId: number, _status: string = 'PAID'): Promise<boolean> => {
     try {
-      const updated = await billingApi.reconcileInvoice(invoiceId, status)
+      const updated = await billingApi.reconcileInvoice(invoiceId)
       const idx = invoices.value.findIndex(i => i.id === invoiceId)
       if (idx !== -1) {
         invoices.value[idx] = updated

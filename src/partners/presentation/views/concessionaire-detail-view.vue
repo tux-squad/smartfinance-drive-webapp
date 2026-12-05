@@ -1,9 +1,23 @@
 <template>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- Loading State -->
-    <div v-if="isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">Cargando inventario de la concesionaria...</p>
+    <!-- Loading State (Dealership Detail Skeleton) -->
+    <div v-if="isLoading" aria-busy="true" class="space-y-6">
+      <div class="rounded-2xl border border-surface-200 bg-surface-0 p-6 sm:p-8 flex items-center gap-5">
+        <Skeleton width="4rem" height="4rem" borderRadius="12px" />
+        <div class="space-y-2 flex-1">
+          <Skeleton width="45%" height="1.5rem" />
+          <Skeleton width="65%" height="1rem" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div v-for="n in 3" :key="n" class="rounded-2xl border border-surface-200 bg-surface-0 overflow-hidden">
+          <Skeleton width="100%" height="11rem" borderRadius="0" />
+          <div class="p-4 space-y-2">
+            <Skeleton width="60%" height="1.15rem" />
+            <Skeleton width="40%" height="1rem" />
+          </div>
+        </div>
+      </div>
     </div>
 
     <template v-else>
@@ -21,7 +35,7 @@
               <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-950">
                 {{ currentEntity?.name || 'Concesionaria Aliada' }}
               </h1>
-              <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-[#00a887] text-white shadow-xs">
+              <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-primary text-white shadow-xs">
                 Concesionaria Verificada
               </span>
             </div>
@@ -141,7 +155,7 @@
               <h3 class="text-sm font-bold text-gray-900 leading-snug">
                 {{ vehicle.brand }} {{ vehicle.model }} {{ vehicle.manufactureYear }}
               </h3>
-              <div class="text-base font-extrabold text-[#0a1936]">
+              <div class="text-base font-extrabold text-[#09152e] dark:text-surface-0">
                 {{ vehicle.formattedPrice }}
               </div>
               <div class="flex items-center gap-1 text-[11px] text-gray-500">
@@ -154,7 +168,7 @@
               <button
                 type="button"
                 @click="goToDetail(vehicle.id)"
-                class="w-full py-2 px-3 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] text-white font-semibold text-xs text-center shadow-xs transition-colors"
+                class="w-full py-2 px-3 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-xs transition-colors"
               >
                 Ver detalles
               </button>
@@ -169,7 +183,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import type { FinancialEntity } from '@/partners/domain/financial-entity.entity'

@@ -5,7 +5,25 @@ import { Consultation } from '../domain/consultation.entity'
 export interface AskConsultationCommand {
   prompt: string
   monthlyIncome?: number
+  maxBudget?: number
   currency?: string
+}
+
+function mapConsultation(c: any, fallbackPrompt = ''): Consultation {
+  const category = c.recommendedVehicleCategory || c.recommendedCategory || null
+  return new Consultation(
+    c.id || String(Date.now()),
+    c.userId || '',
+    c.prompt || fallbackPrompt,
+    c.recommendationText || c.response || c.content || '',
+    category,
+    Number(c.estimatedMaxMonthlyFee) || 0,
+    c.createdAt || new Date().toISOString(),
+    category,
+    c.monthlyIncome !== undefined ? Number(c.monthlyIncome) : undefined,
+    c.maxBudget !== undefined ? Number(c.maxBudget) : undefined,
+    c.currency || 'PEN'
+  )
 }
 
 /**
@@ -47,18 +65,7 @@ export class ConsultationsApi extends BaseApi {
       }
     }
 
-    const c = res.data
-    const category = c.recommendedVehicleCategory || c.recommendedCategory || null
-    return new Consultation(
-      c.id || String(Date.now()),
-      c.userId || '',
-      c.prompt || command.prompt,
-      c.recommendationText || c.response || c.content || '',
-      category,
-      Number(c.estimatedMaxMonthlyFee) || 0,
-      c.createdAt || new Date().toISOString(),
-      category
-    )
+    return mapConsultation(res.data, command.prompt)
   }
 
   /**
@@ -78,18 +85,6 @@ export class ConsultationsApi extends BaseApi {
     }
 
     const list = Array.isArray(res.data) ? res.data : []
-    return list.map((c: any) => {
-      const category = c.recommendedVehicleCategory || c.recommendedCategory || null
-      return new Consultation(
-        c.id || String(Date.now()),
-        c.userId || '',
-        c.prompt || '',
-        c.recommendationText || c.response || '',
-        category,
-        Number(c.estimatedMaxMonthlyFee) || 0,
-        c.createdAt || new Date().toISOString(),
-        category
-      )
-    })
+    return list.map((c: any) => mapConsultation(c))
   }
 }

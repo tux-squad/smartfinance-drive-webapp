@@ -1,6 +1,12 @@
 import { BaseApi } from '@/shared/infrastructure/base-api'
 import type { AxiosResponse } from 'axios'
-import type { SimulationResource, SimulationPageResource } from './simulation.resource'
+import type {
+  SimulationResource,
+  SimulationPageResource,
+  EstimateInstallmentResource,
+  InstallmentEstimateResource,
+  MultiBankOfferResource
+} from './simulation.resource'
 import type { CreateSimulationCommand } from '../domain/create-simulation.command'
 import { SimulationAssembler } from './simulation.assembler'
 import { Simulation } from '../domain/simulation.entity'
@@ -52,9 +58,13 @@ export class FinancingApi extends BaseApi {
    * 5.5 Convert a simulation directly into a credit application.
    * POST /api/v1/simulations/{id}/apply
    */
-  public async applySimulation(simulationId: string): Promise<CreditApplication> {
+  public async applySimulation(
+    simulationId: string,
+    body?: { financialEntityId?: string; sandbox?: boolean }
+  ): Promise<CreditApplication> {
     const response: AxiosResponse<CreditApplicationResource> = await this.http.post<CreditApplicationResource>(
-      `/api/v1/simulations/${simulationId}/apply`
+      `/api/v1/simulations/${simulationId}/apply`,
+      body
     )
     return CreditApplicationAssembler.toEntity(response.data)
   }
@@ -111,6 +121,40 @@ export class FinancingApi extends BaseApi {
       payload
     )
     return CreditApplicationAssembler.toEntity(response.data)
+  }
+
+  /**
+   * 5.10 Lightweight public installment estimator.
+   * POST /api/v1/simulations/estimate
+   */
+  public async estimateInstallment(resource: EstimateInstallmentResource): Promise<InstallmentEstimateResource> {
+    const response = await this.http.post<InstallmentEstimateResource>('/api/v1/simulations/estimate', resource)
+    return response.data
+  }
+
+  /**
+   * 5.11 Fetch multi-bank comparison offers for a simulation.
+   * GET /api/v1/simulations/{id}/multi-bank-offers
+   */
+  public async getMultiBankOffers(simulationId: string): Promise<MultiBankOfferResource[]> {
+    const response = await this.http.get<MultiBankOfferResource[]>(`/api/v1/simulations/${simulationId}/multi-bank-offers`)
+    return Array.isArray(response.data) ? response.data : []
+  }
+
+  /**
+   * 5.12 Update buyer contact consent on a simulation.
+   * PATCH /api/v1/simulations/{id}/contact-consent
+   */
+  public async updateContactConsent(
+    simulationId: string,
+    consent: boolean = true
+  ): Promise<{ simulationId: string; contactConsent: boolean }> {
+    const response = await this.http.patch<{ simulationId: string; contactConsent: boolean }>(
+      `/api/v1/simulations/${simulationId}/contact-consent`,
+      undefined,
+      { params: { consent } }
+    )
+    return response.data
   }
 }
 

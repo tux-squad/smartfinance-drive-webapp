@@ -39,7 +39,7 @@ const totalPayments = computed(() => {
     <!-- Section Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 dark:border-slate-800">
       <div class="flex items-center gap-3.5">
-        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/20">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
           <i class="pi pi-table text-xl"></i>
         </div>
         <div>

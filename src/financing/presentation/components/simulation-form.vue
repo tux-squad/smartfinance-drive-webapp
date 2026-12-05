@@ -95,7 +95,7 @@ const vehicleOptions = computed(() => {
 
 const financialEntityOptions = computed(() => {
   return partnersStore.financialEntities.map((e) => ({
-    label: e.name + (e.ruc ? ` (RUC: ${e.ruc})` : ''),
+    label: e.name,
     value: e.id,
     entity: e
   }))
@@ -103,12 +103,10 @@ const financialEntityOptions = computed(() => {
 
 onMounted(async () => {
   // Load background stores for dynamic selectors
-  if (!catalogStore.hasVehicles) {
-    await catalogStore.fetchVehicles()
-  }
-  if (!partnersStore.hasEntities) {
-    await partnersStore.fetchFinancialEntities()
-  }
+  await Promise.all([
+    !catalogStore.hasVehicles ? catalogStore.fetchVehicles() : Promise.resolve(),
+    !partnersStore.hasEntities ? partnersStore.fetchFinancialEntities() : Promise.resolve()
+  ])
 
   // Pre-select vehicle if passed in query param or available from store
   if (route.query.vehicleId) {
@@ -218,7 +216,7 @@ const handleSubmit = async () => {
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 dark:border-slate-800">
       <div class="flex items-center gap-3.5">
-        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/20">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
           <i class="pi pi-sliders-h text-xl"></i>
         </div>
         <div>
@@ -485,7 +483,7 @@ const handleSubmit = async () => {
           :label="t('financing.calculateBtn')"
           icon="pi pi-calculator"
           :loading="financingStore.isLoading"
-          class="w-full sm:w-auto px-8 py-3.5 !rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition-all"
+          class="w-full sm:w-auto px-8 py-3.5 !rounded-xl font-semibold"
         />
       </div>
     </form>

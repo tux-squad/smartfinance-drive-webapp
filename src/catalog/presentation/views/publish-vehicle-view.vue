@@ -1,13 +1,23 @@
 <template>
   <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Header matching Mockup Screenshot 2 -->
-    <div class="border-b border-gray-100 pb-6 space-y-1">
-      <h1 class="text-3xl font-extrabold tracking-tight text-gray-950">
-        {{ t('publishVehicle.title') }}
-      </h1>
-      <p class="text-sm text-gray-500">
-        {{ t('publishVehicle.subtitle') }}
-      </p>
+    <div class="border-b border-gray-100 dark:border-surface-800 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h1 class="text-3xl font-extrabold tracking-tight text-gray-950 dark:text-white">
+          {{ isEditMode ? t('publishVehicle.editTitle') : t('publishVehicle.title') }}
+        </h1>
+        <p class="text-sm text-gray-500 dark:text-surface-400">
+          {{ isEditMode ? t('publishVehicle.editSubtitle') : t('publishVehicle.subtitle') }}
+        </p>
+      </div>
+      <button
+        type="button"
+        @click="handleCancel"
+        class="self-start sm:self-auto px-4 py-2 rounded-xl border border-gray-200 dark:border-surface-700 text-xs font-semibold text-gray-700 dark:text-surface-200 hover:bg-gray-50 dark:hover:bg-surface-800 transition-colors flex items-center gap-1.5"
+      >
+        <i class="pi pi-arrow-left text-xs"></i>
+        <span>{{ t('publishVehicle.backToInventory') }}</span>
+      </button>
     </div>
 
     <!-- Feedback Message -->
@@ -22,7 +32,7 @@
     </div>
 
     <!-- 2-Column Form Card matching Mockup Screenshot 2 -->
-    <div class="bg-white rounded-3xl border border-gray-200 p-8 sm:p-10 shadow-xs">
+    <div class="bg-white dark:bg-surface-900 rounded-3xl border border-gray-200 dark:border-surface-800 p-8 sm:p-10 shadow-xs">
       <form @submit.prevent="handlePublish" class="space-y-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <!-- Left Column: Fotografías del Vehículo (approx 6 cols) -->
@@ -231,10 +241,16 @@
               <button
                 type="submit"
                 :disabled="isSubmitting"
-                class="px-6 py-2.5 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] disabled:opacity-50 text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-2"
+                class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-emphasis disabled:opacity-50 text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-2"
               >
                 <i v-if="isSubmitting" class="pi pi-spin pi-spinner text-xs"></i>
-                <span>{{ isSubmitting ? t('publishVehicle.publishing') : t('publishVehicle.publishBtn') }}</span>
+                <span>
+                  {{
+                    isSubmitting
+                      ? (isEditMode ? t('publishVehicle.saving') : t('publishVehicle.publishing'))
+                      : (isEditMode ? t('publishVehicle.saveBtn') : t('publishVehicle.publishBtn'))
+                  }}
+                </span>
               </button>
             </div>
           </div>
@@ -245,8 +261,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import { usePartnersStore } from '@/partners/application/partners.store'
@@ -256,10 +272,14 @@ import { UploadVehicleImageCommand } from '@/catalog/domain/upload-vehicle-image
 
 const { t } = useI18n()
 
+const route = useRoute()
 const router = useRouter()
 const catalogStore = useCatalogStore()
 const partnersStore = usePartnersStore()
 const iamStore = useIamStore()
+
+const editVehicleId = computed(() => (typeof route.params.id === 'string' ? route.params.id : ''))
+const isEditMode = computed(() => !!editVehicleId.value)
 
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const selectedFile = ref<File | null>(null)
@@ -283,7 +303,27 @@ const form = reactive({
 
 onMounted(async () => {
   await partnersStore.fetchFinancialEntities()
-  if (partnersStore.financialEntities.length > 0 && !form.financialEntityId) {
+
+  if (isEditMode.value) {
+    await catalogStore.fetchVehicleById(editVehicleId.value)
+    const v = catalogStore.selectedVehicle
+    if (v) {
+      form.financialEntityId = v.financialEntityId || partnersStore.financialEntities[0]?.id || ''
+      form.condition = v.condition || 'NEW'
+      form.brand = v.brand
+      form.model = v.model
+      form.manufactureYear = v.manufactureYear
+      form.priceAmount = v.priceAmount
+      form.currency = v.currency || 'USD'
+      form.mileage = v.mileage || 0
+      form.transmission = v.transmission || 'AUTOMATIC'
+      form.engine = v.engine || ''
+      form.traction = v.traction || 'FWD'
+      previewUrl.value = v.imagePath || null
+    } else {
+      errorMessage.value = catalogStore.error || 'No se pudo cargar la ficha del vehículo.'
+    }
+  } else if (partnersStore.financialEntities.length > 0 && !form.financialEntityId) {
     form.financialEntityId = partnersStore.financialEntities[0]?.id || ''
   }
 })
@@ -329,6 +369,35 @@ const handlePublish = async () => {
   errorMessage.value = null
 
   try {
+    if (isEditMode.value) {
+      const updated = await catalogStore.updateVehicle(editVehicleId.value, {
+        financialEntityId: selectedEntityId,
+        brand: form.brand.trim(),
+        model: form.model.trim(),
+        manufactureYear: Number(form.manufactureYear),
+        condition: form.condition,
+        priceAmount: Number(form.priceAmount),
+        currency: form.currency,
+        mileage: Number(form.mileage || 0),
+        transmission: form.transmission,
+        engine: form.engine.trim() || undefined,
+        traction: form.traction
+      })
+
+      if (!updated) {
+        errorMessage.value = catalogStore.error || 'Error al actualizar el vehículo en el catálogo.'
+        return
+      }
+
+      if (selectedFile.value) {
+        const uploadCmd = new UploadVehicleImageCommand(editVehicleId.value, selectedFile.value)
+        await catalogStore.uploadVehicleImage(uploadCmd)
+      }
+
+      router.push('/dealer/inventory')
+      return
+    }
+
     const currentUserId = String(iamStore.currentUser?.id || localStorage.getItem('user_id') || '1')
 
     const command = new CreateVehicleCommand(

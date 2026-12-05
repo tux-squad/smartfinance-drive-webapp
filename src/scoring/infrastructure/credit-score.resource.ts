@@ -36,3 +36,26 @@ export interface EvaluateCreditScoreRequestResource {
   projectedMonthlyInstallmentAmount: number
   currency: string
 }
+
+export interface PreEvaluateCreditScoreResource {
+  monthlyIncomeAmount?: number
+  monthlyDebtsAmount?: number
+  currency?: string
+  termMonths?: number
+  annualEffectiveRate?: number
+  vehicleId?: string
+}
+
+export interface PreEvaluationResource {
+  preloadedFromProfile: boolean
+  nationalId: string
+  currency: string
+  monthlyIncome: number
+  monthlyDebts: number
+  recommendedInstallment: number
+  maxBorrowingCapacity: number
+  dtiRatio: number
+  numericScore: number
+  riskTier: 'LOW_RISK' | 'MODERATE_RISK' | 'HIGH_RISK' | string
+  overIndebted: boolean
+}

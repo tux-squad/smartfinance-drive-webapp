@@ -286,10 +286,20 @@
           </div>
         </div>
 
-        <!-- Loading State -->
-        <div v-if="financingStore.isLoading && !selectedApp" class="flex flex-col items-center justify-center py-16 gap-3">
-          <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-          <p class="text-sm text-slate-500 font-medium">{{ t('applications.loadingApplications') }}</p>
+        <!-- Loading State (Applications Skeleton) -->
+        <div v-if="financingStore.isLoading && !selectedApp" aria-busy="true" class="space-y-4">
+          <div
+            v-for="n in 4"
+            :key="n"
+            class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-5 flex items-center justify-between gap-4"
+          >
+            <div class="space-y-2 flex-1">
+              <Skeleton width="40%" height="1.1rem" />
+              <Skeleton width="60%" height="0.875rem" />
+            </div>
+            <Skeleton width="6.5rem" height="1.75rem" borderRadius="999px" />
+            <Skeleton width="6rem" height="2.25rem" borderRadius="10px" />
+          </div>
         </div>
 
         <!-- Empty State -->
@@ -400,10 +410,17 @@
 
       <!-- TAB 2: MIS PRUEBAS DE MANEJO -->
       <div v-else-if="activeTab === 'test-drives'" class="space-y-6">
-        <!-- Loading -->
-        <div v-if="crmStore.isLoading" class="flex flex-col items-center justify-center py-16 gap-3">
-          <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-          <p class="text-sm text-slate-500 font-medium">{{ t('applications.loadingTestDrives') }}</p>
+        <!-- Loading (Test Drives Skeleton) -->
+        <div v-if="crmStore.isLoading" aria-busy="true" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
+            v-for="n in 4"
+            :key="n"
+            class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-5 space-y-3"
+          >
+            <Skeleton width="55%" height="1.15rem" />
+            <Skeleton width="75%" height="0.875rem" />
+            <Skeleton width="40%" height="1.5rem" borderRadius="999px" />
+          </div>
         </div>
 
         <!-- Empty State -->
@@ -531,16 +548,13 @@
         <form @submit.prevent="submitDictamen" class="space-y-4">
           <div class="space-y-1.5">
             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">{{ t('applications.resolutionLabel') }}</label>
-            <select
+            <Select
               v-model="evalStatus"
-              class="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-            >
-              <option value="PRE_APPROVED">PRE_APPROVED (Pre-Aprobado)</option>
-              <option value="IN_REVIEW">IN_REVIEW (En Evaluación de Riesgos)</option>
-              <option value="DISBURSED">DISBURSED (Crédito Desembolsado)</option>
-              <option value="REJECTED">REJECTED (Rechazado)</option>
-              <option value="PENDING">PENDING (Pendiente de Documentos)</option>
-            </select>
+              :options="evalStatusOptions"
+              optionLabel="label"
+              optionValue="value"
+              class="w-full !rounded-2xl !text-xs font-semibold"
+            />
           </div>
 
           <div class="space-y-1.5">
@@ -638,16 +652,18 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
+import Select from 'primevue/select'
 import { useFinancingStore } from '@/financing/application/financing.store'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import { useIamStore } from '@/iam/application/iam.store'
 import { useCrmStore } from '@/financing/application/crm.store'
 import { useAnalyticsStore } from '@/analytics/application/analytics.store'
+import { ProfilesApi } from '@/profiles/infrastructure/profiles-api'
 import type { CreditApplication } from '@/financing/domain/credit-application.entity'
 
 const { t } = useI18n()
@@ -657,6 +673,8 @@ const catalogStore = useCatalogStore()
 const iamStore = useIamStore()
 const crmStore = useCrmStore()
 const analyticsStore = useAnalyticsStore()
+const profilesApi = new ProfilesApi()
+const applicantNamesByUserId = ref<Record<string, string>>({})
 
 const activeTab = ref<'applications' | 'test-drives'>('applications')
 const searchFilter = ref<string>('')
@@ -681,6 +699,13 @@ const bankStatusTabs = computed(() => [
 const showDictamenDialog = ref(false)
 const dictamenApp = ref<any | null>(null)
 const evalStatus = ref<'PENDING' | 'IN_REVIEW' | 'PRE_APPROVED' | 'REJECTED' | 'DISBURSED'>('PRE_APPROVED')
+const evalStatusOptions = [
+  { label: 'Pendiente de Documentos', value: 'PENDING' },
+  { label: 'En Evaluación de Riesgos', value: 'IN_REVIEW' },
+  { label: 'Pre-Aprobado', value: 'PRE_APPROVED' },
+  { label: 'Crédito Desembolsado', value: 'DISBURSED' },
+  { label: 'Rechazado', value: 'REJECTED' }
+]
 const evalNotes = ref('')
 const isUpdatingStatus = ref(false)
 const dialogSuccess = ref<string | null>(null)
@@ -709,6 +734,33 @@ onMounted(async () => {
 
   if (isBankOnly.value) {
     await analyticsStore.fetchFinancialInstitutionAnalytics()
+
+    // Refresh cached applications missing applicantName via GET /api/v1/credit-applications/{id}
+    const appsMissingName = financingStore.creditApplications.filter(app => !app.applicantName && app.id)
+    if (appsMissingName.length > 0) {
+      await Promise.allSettled(appsMissingName.map(app => financingStore.fetchCreditApplicationById(app.id)))
+    }
+
+    const uniqueUserIds = Array.from(
+      new Set(
+        financingStore.creditApplications
+          .filter(app => !app.applicantName && app.userId)
+          .map(app => app.userId)
+      )
+    )
+    await Promise.allSettled(
+      uniqueUserIds.map(async (uid) => {
+        try {
+          const res = await profilesApi.getProfileByUserId(uid)
+          const fullName = res.data?.fullLegalNames?.trim()
+          if (fullName) {
+            applicantNamesByUserId.value[uid] = fullName
+          }
+        } catch {
+          // Profile endpoint may be restricted for non-admin callers
+        }
+      })
+    )
   } else {
     await crmStore.fetchMyTestDrives()
   }
@@ -720,9 +772,10 @@ const bankApplications = computed(() => {
 
   return storeApps.map(app => {
     const vehicle = catalogStore.vehicles.find(v => v.id === app.vehicleId)
+    const resolvedName = app.applicantName || applicantNamesByUserId.value[app.userId] || (app.userId ? `Titular #${app.userId}` : 'Solicitante')
     return {
       id: app.id,
-      applicantName: `Cliente #${app.userId}`,
+      applicantName: resolvedName,
       vehicleName: vehicle ? `${vehicle.brand} ${vehicle.model} (${vehicle.manufactureYear})` : (app.vehicleTitle || 'Crédito Vehicular'),
       formattedRequestedAmount: app.formattedRequestedAmount,
       formattedMonthlyIncome: app.formattedMonthlyIncome,

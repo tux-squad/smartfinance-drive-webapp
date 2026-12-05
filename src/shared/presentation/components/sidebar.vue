@@ -7,14 +7,16 @@
       @click="layoutStore.closeMobile"
     />
 
-    <!-- Floating Slim Sidebar Capsule -->
+    <!-- Floating Slim Sidebar Capsule (expands smoothly on hover in Slim mode) -->
     <aside
-      class="fixed top-3 bottom-3 left-3 z-50 flex flex-col justify-between rounded-3xl bg-[#09152e]/95 dark:bg-[#071124]/95 text-white backdrop-blur-xl border border-white/10 shadow-2xl shadow-slate-950/20 transition-all duration-300 ease-in-out select-none"
+      @mouseenter="isHovered = true"
+      @mouseleave="isHovered = false"
+      class="fixed top-3 bottom-3 left-3 z-50 flex flex-col justify-between rounded-3xl bg-[#09152e]/95 dark:bg-[#071124]/95 text-white backdrop-blur-xl border border-white/10 shadow-2xl shadow-slate-950/20 transition-all duration-300 ease-out select-none overflow-hidden"
       :class="[
         // Mobile visibility
         layoutStore.isMobileOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0',
-        // Desktop width based on Slim state
-        layoutStore.isSlim ? 'lg:w-20 p-3' : 'lg:w-64 p-4'
+        // Desktop width based on Slim + Hover state
+        !isExpanded ? 'lg:w-20 p-3' : 'lg:w-64 p-4'
       ]"
     >
       <!-- Top Section: Brand + Navigation -->
@@ -24,8 +26,8 @@
           <router-link
             :to="isDealer ? '/dealer/inventory' : '/vehicles'"
             class="flex items-center group"
-            :class="[layoutStore.isSlim ? 'justify-center' : 'space-x-3 px-2']"
-            v-tooltip.right="layoutStore.isSlim ? 'SmartFinance Drive' : undefined"
+            :class="[!isExpanded ? 'justify-center' : 'space-x-3 px-2']"
+            v-tooltip.right="!isExpanded ? 'SmartFinance Drive' : undefined"
             @click="layoutStore.closeMobile"
           >
             <div
@@ -33,7 +35,7 @@
             >
               <img src="/logo-white.svg" alt="SmartFinance Logo" class="w-full h-full object-contain" />
             </div>
-            <div v-if="!layoutStore.isSlim" class="overflow-hidden transition-all duration-300">
+            <div v-if="isExpanded" class="overflow-hidden whitespace-nowrap transition-all duration-300">
               <div class="text-sm font-black leading-tight tracking-wide text-white">SmartFinance</div>
               <div class="text-[11px] text-blue-300/80 font-medium">Drive Financial</div>
             </div>
@@ -41,37 +43,52 @@
         </div>
 
         <!-- Navigation Links (Scrollable if many items) -->
-        <nav class="flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden pr-0.5 custom-scrollbar">
+        <nav
+          ref="navRef"
+          class="relative flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden pr-0.5 custom-scrollbar"
+        >
+          <!-- Sliding Active Indicator Pill -->
+          <div
+            v-if="activeIndicator.visible"
+            aria-hidden="true"
+            class="absolute left-0 right-0 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 shadow-lg shadow-blue-600/30 pointer-events-none z-0 transition-[transform,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            :style="{
+              transform: `translate3d(0, ${activeIndicator.top}px, 0)`,
+              height: `${activeIndicator.height}px`
+            }"
+          />
+
           <router-link
             v-for="item in navItems"
             :key="item.to"
+            :ref="(el) => setNavItemRef(item.to, el)"
             :to="item.to"
             @click="layoutStore.closeMobile"
-            v-tooltip.right="layoutStore.isSlim ? t(item.labelKey) : undefined"
-            class="relative flex items-center rounded-2xl transition-all duration-200 group"
+            v-tooltip.right="!isExpanded ? t(item.labelKey) : undefined"
+            class="relative z-10 flex items-center w-full h-11 px-3.5 rounded-2xl transition-colors duration-200 group"
             :class="[
-              layoutStore.isSlim
-                ? 'w-11 h-11 mx-auto justify-center'
-                : 'px-3.5 py-2.5 justify-between w-full text-xs font-medium',
+              isExpanded ? 'justify-between text-xs font-medium' : 'justify-start',
               isCurrentRoute(item.to)
-                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white font-semibold shadow-lg shadow-blue-600/30'
+                ? 'text-white font-semibold'
                 : 'text-slate-300 hover:bg-white/10 hover:text-white'
             ]"
           >
             <!-- Icon + Label (Slim vs Expanded) -->
-            <div
-              class="flex items-center"
-              :class="[layoutStore.isSlim ? 'justify-center' : 'space-x-3 truncate']"
-            >
-              <i
-                :class="[
-                  'pi',
-                  item.icon,
-                  'text-base shrink-0 group-hover:scale-110 transition-transform',
-                  isCurrentRoute(item.to) ? 'text-white' : 'text-slate-300 group-hover:text-white'
-                ]"
-              />
-              <span v-if="!layoutStore.isSlim" class="truncate text-xs font-medium">
+            <div class="flex items-center min-w-0 flex-1 space-x-3 overflow-hidden">
+              <div class="w-6 flex items-center justify-center shrink-0">
+                <i
+                  :class="[
+                    'pi',
+                    item.icon,
+                    'text-base group-hover:scale-110 transition-transform',
+                    isCurrentRoute(item.to) ? 'text-white' : 'text-slate-300 group-hover:text-white'
+                  ]"
+                />
+              </div>
+              <span
+                class="truncate whitespace-nowrap text-xs font-medium transition-opacity duration-200"
+                :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'"
+              >
                 {{ t(item.labelKey) }}
               </span>
             </div>
@@ -80,7 +97,7 @@
             <template v-if="item.badgeKey">
               <!-- Slim dot badge -->
               <span
-                v-if="layoutStore.isSlim"
+                v-if="!isExpanded"
                 class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-sky-400 border-2 border-[#09152e] animate-pulse"
               />
               <!-- Expanded pill badge -->
@@ -99,7 +116,7 @@
       <div class="pt-4 border-t border-white/10 space-y-2 mt-auto">
         <!-- Support Card (Expanded mode) -->
         <div
-          v-if="!layoutStore.isSlim"
+          v-if="isExpanded"
           class="bg-white/5 border border-white/10 rounded-2xl p-3 space-y-2"
         >
           <div class="text-white font-bold text-xs flex items-center justify-between">
@@ -135,7 +152,7 @@
           v-tooltip.right="layoutStore.isSlim ? 'Expandir menú' : 'Modo Slim (Compacto)'"
           class="hidden lg:flex items-center rounded-2xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
           :class="[
-            layoutStore.isSlim
+            !isExpanded
               ? 'w-11 h-11 mx-auto justify-center'
               : 'w-full px-3 py-2 justify-between text-xs font-medium'
           ]"
@@ -147,12 +164,12 @@
                 layoutStore.isSlim ? 'pi-angle-right' : 'pi-angle-left'
               ]"
             />
-            <span v-if="!layoutStore.isSlim" class="text-xs">
-              Contraer a Slim
+            <span v-if="isExpanded" class="text-xs whitespace-nowrap">
+              {{ layoutStore.isSlim ? 'Fijar menú' : 'Contraer a Slim' }}
             </span>
           </div>
           <span
-            v-if="!layoutStore.isSlim"
+            v-if="isExpanded"
             class="text-[10px] text-slate-400 font-mono bg-white/5 px-1.5 py-0.5 rounded"
           >
             Slim
@@ -164,7 +181,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useIamStore } from '@/iam/application/iam.store'
@@ -174,6 +191,66 @@ const $route = useRoute()
 const { t } = useI18n()
 const iamStore = useIamStore()
 const layoutStore = useLayoutStore()
+
+const isHovered = ref(false)
+const isExpanded = computed(() => !layoutStore.isSlim || isHovered.value || layoutStore.isMobileOpen)
+
+const navRef = ref<HTMLElement | null>(null)
+const navItemRefs = new Map<string, HTMLElement>()
+const activeIndicator = reactive({
+  visible: false,
+  top: 0,
+  height: 0
+})
+let navResizeObserver: ResizeObserver | null = null
+
+const setNavItemRef = (key: string, el: any) => {
+  const domEl: HTMLElement | null = el?.$el ?? el ?? null
+  if (domEl) {
+    navItemRefs.set(key, domEl)
+  } else {
+    navItemRefs.delete(key)
+  }
+}
+
+const updateActiveIndicator = async () => {
+  await nextTick()
+  const activeItem = navItems.value.find((item) => isCurrentRoute(item.to))
+  if (!activeItem) {
+    activeIndicator.visible = false
+    return
+  }
+  const el = navItemRefs.get(activeItem.to)
+  if (!el) {
+    activeIndicator.visible = false
+    return
+  }
+  activeIndicator.top = el.offsetTop
+  activeIndicator.height = el.offsetHeight
+  activeIndicator.visible = true
+}
+
+onMounted(() => {
+  updateActiveIndicator()
+  if (typeof ResizeObserver !== 'undefined' && navRef.value) {
+    navResizeObserver = new ResizeObserver(() => {
+      updateActiveIndicator()
+    })
+    navResizeObserver.observe(navRef.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  navResizeObserver?.disconnect()
+  navResizeObserver = null
+})
+
+watch(
+  () => [$route.path, isExpanded.value, iamStore.roles.join(',')],
+  () => {
+    updateActiveIndicator()
+  }
+)
 
 interface NavItem {
   labelKey: string
@@ -357,6 +434,11 @@ const navItems = computed<NavItem[]>(() => {
   // 4. Comprador / Cliente Final (ROLE_USER)
   return [
     {
+      labelKey: 'nav.dashboard',
+      to: '/home',
+      icon: 'pi-th-large'
+    },
+    {
       labelKey: 'nav.buyerVehicles',
       to: '/vehicles',
       icon: 'pi-car'
@@ -377,11 +459,6 @@ const navItems = computed<NavItem[]>(() => {
       icon: 'pi-shield'
     },
     {
-      labelKey: 'nav.buyerDepreciation',
-      to: '/reports/depreciation',
-      icon: 'pi-chart-line'
-    },
-    {
       labelKey: 'nav.buyerConcessionaires',
       to: '/concessionaries',
       icon: 'pi-building'
@@ -390,16 +467,6 @@ const navItems = computed<NavItem[]>(() => {
       labelKey: 'nav.buyerFinancialEntities',
       to: '/concessionaries/entities',
       icon: 'pi-building-columns'
-    },
-    {
-      labelKey: 'nav.buyerAiConsultation',
-      to: '/consultation',
-      icon: 'pi-sparkles'
-    },
-    {
-      labelKey: 'nav.billing',
-      to: '/billing',
-      icon: 'pi-id-card'
     },
     {
       labelKey: 'nav.buyerProfile',

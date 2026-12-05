@@ -3,7 +3,6 @@ import { ref, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
-import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import { EvaluateScoreCommand } from '../../domain/evaluate-score.command'
 import { useScoringStore } from '../../application/scoring.store'
@@ -17,69 +16,48 @@ const profilesStore = useProfilesStore()
 const iamStore = useIamStore()
 const financingStore = useFinancingStore()
 
-const selectedProfileId = ref<string>('')
 const selectedSimulationId = ref<string>('')
 
 onMounted(async () => {
+  const userId = iamStore.currentUser?.id || localStorage.getItem('user_id')
   const promises: Promise<any>[] = [financingStore.fetchSimulations()]
-  if (iamStore.currentUser?.id) {
-    promises.push(profilesStore.fetchProfileByUserId(iamStore.currentUser.id))
+  if (userId && !profilesStore.currentProfile) {
+    promises.push(profilesStore.fetchProfileByUserId(userId))
   }
   await Promise.all(promises)
-  if (profilesStore.currentProfile?.id) {
-    selectedProfileId.value = profilesStore.currentProfile.id
-  }
-  if (financingStore.simulations.length > 0) {
+
+  if (financingStore.simulations.length > 0 && !selectedSimulationId.value) {
     selectedSimulationId.value = financingStore.simulations[0]?.id || ''
   }
 })
 
-const hasActiveProfile = computed(() => !!profilesStore.currentProfile)
+const hasActiveProfile = computed(() => !!profilesStore.currentProfile?.id)
+const hasSimulations = computed(() => financingStore.simulations.length > 0)
+const canEvaluate = computed(() => hasActiveProfile.value && hasSimulations.value && !!selectedSimulationId.value)
 
 const handleEvaluate = async () => {
+  scoringStore.error = null
   const profile = profilesStore.currentProfile
-  const profileIdToUse = profile?.id || selectedProfileId.value
-  let simId = selectedSimulationId.value || financingStore.simulations[0]?.id
-  let activeSim = financingStore.simulations.find(s => s.id === simId) || financingStore.simulations[0]
+  const simId = selectedSimulationId.value || financingStore.simulations[0]?.id || ''
+  const activeSim = financingStore.simulations.find(s => s.id === simId)
 
-  if (!simId) {
-    const todayStr = new Date().toISOString().split('T')[0] ?? '2026-09-19'
-    const success = await financingStore.createSimulation({
-      title: 'Simulación base de evaluación',
-      userId: String(iamStore.currentUser?.id || localStorage.getItem('user_id') || '1'),
-      vehicleId: '1',
-      financialEntityId: 'b1c2d3e4-f5a6-7b8c-9d0e-112233445566',
-      vehiclePriceAmount: 25000,
-      currency: 'USD',
-      downPaymentPercentage: 20,
-      balloonPaymentPercentage: 0,
-      annualEffectiveRate: 11.5,
-      monthlyCreditLifeInsuranceRate: 0.05,
-      vehicleInsuranceFeeAmount: 70,
-      vehicleInsuranceType: 'MENSUAL',
-      loanTermMonths: 36,
-      gracePeriodType: 'NONE',
-      gracePeriodMonths: 0,
-      initialFeesAmount: 100,
-      discountRate: 8.5,
-      startDate: todayStr
-    })
-    if (success && financingStore.currentSimulation) {
-      simId = financingStore.currentSimulation.id
-      activeSim = financingStore.currentSimulation
-      selectedSimulationId.value = simId
-    }
+  if (!profile?.id || !activeSim?.id) {
+    scoringStore.error = t('scoring.missingDataError')
+    return
   }
 
-  if (!simId) return
+  const income = Number(profile.monthlyIncomeAmount) || 0
+  if (income <= 0) {
+    scoringStore.error = t('scoring.missingIncomeError')
+    return
+  }
 
-  const income = profile?.monthlyIncomeAmount && profile.monthlyIncomeAmount > 0 ? profile.monthlyIncomeAmount : 3500
-  const installment = activeSim?.monthlyPaymentAmount && activeSim.monthlyPaymentAmount > 0 ? activeSim.monthlyPaymentAmount : 500
-  const currency = profile?.currency || activeSim?.currency || 'USD'
+  const installment = Number(activeSim.monthlyPaymentAmount) || 0
+  const currency = profile.currency || activeSim.currency || 'PEN'
 
   const command = new EvaluateScoreCommand(
-    profileIdToUse,
-    simId,
+    profile.id,
+    activeSim.id,
     income,
     installment,
     currency
@@ -111,23 +89,32 @@ const handleEvaluate = async () => {
     </Message>
 
     <!-- Simulation Selector Card -->
-    <div class="rounded-2xl bg-gray-50 dark:bg-gray-800/50 p-4 border border-gray-100 dark:border-gray-700 space-y-2">
+    <div class="rounded-2xl bg-gray-50 dark:bg-gray-800/50 p-4 border border-gray-100 dark:border-gray-700 space-y-3">
       <label class="block text-xs font-bold text-gray-700 dark:text-gray-300">
-        Simulación de Crédito a Contrastar
+        {{ t('scoring.simulationSelectLabel') }}
       </label>
-      <div v-if="financingStore.simulations.length > 0">
+      <div v-if="hasSimulations">
         <Select
           v-model="selectedSimulationId"
           :options="financingStore.simulations"
           optionLabel="title"
           optionValue="id"
-          placeholder="Seleccionar simulación de crédito..."
+          :placeholder="t('scoring.simulationSelectPlaceholder')"
           class="w-full text-xs"
         />
       </div>
-      <p v-else class="text-xs text-gray-500 dark:text-gray-400">
-        No se encontraron simulaciones previas. Al evaluar, el sistema creará automáticamente una simulación paramétrica real asociada.
-      </p>
+      <div v-else class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-xs text-gray-500 dark:text-gray-400">
+          {{ t('scoring.noSimulationsNotice') }}
+        </p>
+        <router-link
+          to="/simulations/new"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:opacity-90 transition-opacity shrink-0"
+        >
+          <i class="pi pi-plus text-[10px]"></i>
+          <span>{{ t('scoring.createSimulationBtn') }}</span>
+        </router-link>
+      </div>
     </div>
 
     <!-- Active Profile Overview Card -->
@@ -148,34 +135,25 @@ const handleEvaluate = async () => {
         :label="t('scoring.evaluateBtn')"
         icon="pi pi-bolt"
         :loading="scoringStore.isLoading"
+        :disabled="!canEvaluate"
         severity="help"
         class="w-full sm:w-auto px-6 !rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold shadow-md shadow-purple-600/20"
         @click="handleEvaluate"
       />
     </div>
 
-    <!-- Fallback Manual Trigger -->
-    <div v-else class="space-y-4">
-      <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 p-4 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">
+    <!-- Missing Profile Redirect Notice (No manual UUID input) -->
+    <div v-else class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 p-4 border border-amber-200 dark:border-amber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <p class="text-xs text-amber-800 dark:text-amber-300">
         {{ t('scoring.noProfileNotice') }}
-      </div>
-
-      <div class="flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <InputText
-          v-model="selectedProfileId"
-          placeholder="UUID de Perfil..."
-          class="w-full sm:w-96 !rounded-xl !text-xs font-mono"
-        />
-
-        <Button
-          :label="t('scoring.evaluateBtn')"
-          icon="pi pi-bolt"
-          :loading="scoringStore.isLoading"
-          severity="help"
-          class="w-full sm:w-auto px-6 !rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold"
-          @click="handleEvaluate"
-        />
-      </div>
+      </p>
+      <router-link
+        to="/user"
+        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors shrink-0"
+      >
+        <i class="pi pi-user-edit text-xs"></i>
+        <span>{{ t('scoring.goToProfileBtn') }}</span>
+      </router-link>
     </div>
   </div>
 </template>

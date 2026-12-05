@@ -13,7 +13,10 @@ export class Consultation {
     recommendedCategory: string | null = null,
     public readonly estimatedMaxMonthlyFee: number = 0,
     public readonly createdAt: string = new Date().toISOString(),
-    recommendedVehicleCategory?: string | null
+    recommendedVehicleCategory?: string | null,
+    public readonly monthlyIncome?: number,
+    public readonly maxBudget?: number,
+    public readonly currency: string = 'PEN'
   ) {
     const category = recommendedVehicleCategory || recommendedCategory || null
     this.recommendedCategory = category

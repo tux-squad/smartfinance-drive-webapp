@@ -1,9 +1,18 @@
 <template>
   <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- Loading Vehicle -->
-    <div v-if="isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">Preparando formulario de pre-evaluación...</p>
+    <!-- Loading Vehicle (Form Skeleton) -->
+    <div v-if="isLoading" aria-busy="true" class="rounded-2xl border border-surface-200 bg-surface-0 p-6 sm:p-8 space-y-6">
+      <div class="flex items-center gap-4">
+        <Skeleton width="5rem" height="5rem" borderRadius="12px" />
+        <div class="space-y-2 flex-1">
+          <Skeleton width="55%" height="1.5rem" />
+          <Skeleton width="35%" height="1rem" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Skeleton v-for="n in 4" :key="n" height="2.75rem" borderRadius="10px" />
+      </div>
+      <Skeleton width="100%" height="3rem" borderRadius="12px" />
     </div>
 
     <div v-else-if="!vehicle" class="bg-white rounded-3xl border border-gray-200 p-12 text-center max-w-xl mx-auto space-y-4">
@@ -12,7 +21,7 @@
       </div>
       <h2 class="text-lg font-bold text-gray-900">Vehículo no encontrado</h2>
       <p class="text-xs text-gray-500">No se pudo cargar la información del vehículo para la pre-evaluación.</p>
-      <router-link to="/vehicles" class="inline-flex items-center px-4 py-2 rounded-xl bg-[#eb8f47] text-white text-xs font-semibold">
+      <router-link to="/vehicles" class="inline-flex items-center px-4 py-2 rounded-xl bg-primary hover:bg-primary-emphasis text-white text-xs font-semibold">
         Volver al Catálogo
       </router-link>
     </div>
@@ -102,7 +111,7 @@
                 :key="bank.id"
                 :value="bank.id"
               >
-                {{ bank.name }} {{ bank.ruc ? `(RUC: ${bank.ruc})` : '' }}
+                {{ bank.name }}
               </option>
             </select>
             <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-400">
@@ -118,7 +127,7 @@
             v-model="form.consent"
             type="checkbox"
             required
-            class="h-4 w-4 rounded border-gray-300 text-[#eb8f47] focus:ring-[#eb8f47] mt-0.5 cursor-pointer"
+            class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary mt-0.5 cursor-pointer"
           />
           <label for="termsConsent" class="text-xs text-gray-600 select-none cursor-pointer">
             Autorizo el tratamiento de mis datos para evaluación externa.
@@ -130,7 +139,7 @@
           <button
             type="submit"
             :disabled="isSubmitting || !form.consent"
-            class="w-full py-3.5 px-4 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] disabled:opacity-50 text-white font-bold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
+            class="w-full py-3.5 px-4 rounded-xl bg-primary hover:bg-primary-emphasis disabled:opacity-50 text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
           >
             <i v-if="isSubmitting" class="pi pi-spin pi-spinner text-xs"></i>
             <span>Enviar Solicitud a Bancos</span>
@@ -144,7 +153,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useProfilesStore } from '@/profiles/application/profiles.store'

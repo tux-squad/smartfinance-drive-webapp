@@ -13,9 +13,13 @@ export class VehicleAssembler {
     const rawImages = Array.isArray(resource.images) ? resource.images : []
     let resolvedImage = resource.imagePath || (resource as any).imageUrl || (rawImages.length > 0 ? rawImages[0] : '')
 
+    const defaultApiBase = import.meta.env.DEV
+      ? 'https://smartfinance-drive-platform-staging.onrender.com'
+      : 'https://smartfinance-drive-platform.onrender.com'
+    const apiBase = import.meta.env.VITE_API_BASE_URL || defaultApiBase
+
     // Prefix relative paths with API Base URL
     if (resolvedImage && resolvedImage.startsWith('/')) {
-      const apiBase = import.meta.env.VITE_API_BASE_URL || 'https://smartfinance-drive-platform.onrender.com'
       resolvedImage = `${apiBase}${resolvedImage}`
     }
 
@@ -25,8 +29,8 @@ export class VehicleAssembler {
     }
 
     // Populate gallery images strictly from endpoint
-    const gallery = rawImages.length > 0 
-      ? rawImages.map(img => img.startsWith('/') ? `${import.meta.env.VITE_API_BASE_URL || 'https://smartfinance-drive-platform.onrender.com'}${img}` : img) 
+    const gallery = rawImages.length > 0
+      ? rawImages.map(img => img.startsWith('/') ? `${apiBase}${img}` : img)
       : (resolvedImage ? [resolvedImage] : [])
 
     return new Vehicle(
@@ -45,7 +49,9 @@ export class VehicleAssembler {
       resource.mileage,
       resource.transmission,
       resource.engine,
-      resource.traction
+      resource.traction,
+      resource.inspectionVerified,
+      resource.createdAt
     )
   }
 

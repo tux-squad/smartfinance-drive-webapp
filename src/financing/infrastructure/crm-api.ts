@@ -19,6 +19,66 @@ export interface ScheduleTestDriveCommand {
   dealershipId: string
   scheduledDateTime: string
   notes?: string
+  sandbox?: boolean
+  reminderConsent?: boolean
+}
+
+function mapProspectNote(item: any, prospectId: string): ProspectNote {
+  const noteText = item.noteText || item.content || item.note || ''
+  const authorUserId = item.authorUserId || ''
+  const authorName = item.authorName || (authorUserId ? `Usuario #${authorUserId}` : 'Asesor Comercial')
+  return {
+    id: item.id || String(Date.now()),
+    prospectId,
+    authorName,
+    authorUserId,
+    content: noteText,
+    noteText,
+    createdAt: item.createdAt || new Date().toISOString()
+  }
+}
+
+function mapProspect(p: any, fallbackStatus = 'CONTACTED'): Prospect {
+  const timelineNotes: ProspectNote[] = Array.isArray(p.notes)
+    ? p.notes.map((n: any) => mapProspectNote(n, p.id))
+    : []
+  const summaryNote = Array.isArray(p.notes)
+    ? (timelineNotes[0]?.noteText || null)
+    : (p.notes || null)
+
+  return new Prospect(
+    p.id,
+    p.dealerUserId || p.dealershipId || null,
+    p.fullName,
+    p.email,
+    p.phone,
+    p.interestedVehicleId || null,
+    p.salesAgentId || null,
+    p.status || fallbackStatus,
+    Number(p.monthlyIncome) || 0,
+    Number(p.downPayment) || 0,
+    summaryNote,
+    p.createdAt,
+    p.updatedAt,
+    p.vehicleName,
+    p.buyerUserId || null,
+    timelineNotes
+  )
+}
+
+function mapTestDrive(t: any, fallbackStatus = 'SCHEDULED'): TestDrive {
+  return new TestDrive(
+    t.id,
+    t.buyerUserId || t.userId,
+    t.dealershipId,
+    t.vehicleId,
+    t.scheduledDateTime,
+    t.status || fallbackStatus,
+    t.notes || null,
+    t.createdAt,
+    t.vehicleTitle,
+    t.dealershipName
+  )
 }
 
 /**
@@ -30,24 +90,26 @@ export class CrmApi extends BaseApi {
    * POST /api/v1/dealers/me/prospects
    */
   public async createProspect(command: CreateProspectCommand): Promise<Prospect> {
-    const response: AxiosResponse<any> = await this.http.post('/api/v1/dealers/me/prospects', command)
-    const p = response.data
-    return new Prospect(
-      p.id,
-      p.dealershipId || null,
-      p.fullName,
-      p.email,
-      p.phone,
-      p.interestedVehicleId || null,
-      p.salesAgentId || null,
-      p.status || 'CONTACTED',
-      p.monthlyIncome || 0,
-      p.downPayment || 0,
-      p.notes || null,
-      p.createdAt,
-      p.updatedAt,
-      p.vehicleName
+    const payload = {
+      fullName: command.fullName,
+      email: command.email,
+      phone: command.phone,
+      ...(command.interestedVehicleId ? { interestedVehicleId: command.interestedVehicleId } : {}),
+      ...(command.salesAgentId ? { salesAgentId: command.salesAgentId } : {})
+    }
+    const response: AxiosResponse<any> = await this.http.post('/api/v1/dealers/me/prospects', payload)
+    return mapProspect(response.data)
+  }
+
+  /**
+   * 11.1b Create CRM Prospect from an existing Simulation (requires contactConsent == true).
+   * POST /api/v1/dealers/me/prospects/from-simulation/{simulationId}
+   */
+  public async createProspectFromSimulation(simulationId: string): Promise<Prospect> {
+    const response: AxiosResponse<any> = await this.http.post(
+      `/api/v1/dealers/me/prospects/from-simulation/${simulationId}`
     )
+    return mapProspect(response.data)
   }
 
   /**
@@ -57,22 +119,7 @@ export class CrmApi extends BaseApi {
   public async getDealerProspects(): Promise<Prospect[]> {
     const response: AxiosResponse<any> = await this.http.get('/api/v1/dealers/me/prospects')
     const list = Array.isArray(response.data) ? response.data : (response.data?.content || [])
-    return list.map((p: any) => new Prospect(
-      p.id,
-      p.dealershipId || null,
-      p.fullName,
-      p.email,
-      p.phone,
-      p.interestedVehicleId || null,
-      p.salesAgentId || null,
-      p.status || 'CONTACTED',
-      Number(p.monthlyIncome) || 0,
-      Number(p.downPayment) || 0,
-      p.notes || null,
-      p.createdAt,
-      p.updatedAt,
-      p.vehicleName
-    ))
+    return list.map((p: any) => mapProspect(p))
   }
 
   /**
@@ -81,23 +128,7 @@ export class CrmApi extends BaseApi {
    */
   public async getDealerProspectById(id: string): Promise<Prospect> {
     const response: AxiosResponse<any> = await this.http.get(`/api/v1/dealers/me/prospects/${id}`)
-    const p = response.data
-    return new Prospect(
-      p.id,
-      p.dealershipId || null,
-      p.fullName,
-      p.email,
-      p.phone,
-      p.interestedVehicleId || null,
-      p.salesAgentId || null,
-      p.status || 'CONTACTED',
-      Number(p.monthlyIncome) || 0,
-      Number(p.downPayment) || 0,
-      p.notes || null,
-      p.createdAt,
-      p.updatedAt,
-      p.vehicleName
-    )
+    return mapProspect(response.data)
   }
 
   /**
@@ -106,18 +137,7 @@ export class CrmApi extends BaseApi {
    */
   public async addProspectNote(prospectId: string, content: string): Promise<ProspectNote> {
     const response: AxiosResponse<any> = await this.http.post(`/api/v1/prospects/${prospectId}/notes`, { noteText: content })
-    const noteText = response.data?.noteText || response.data?.content || content
-    const authorUserId = response.data?.authorUserId || ''
-    const authorName = response.data?.authorName || (authorUserId ? `Usuario #${authorUserId}` : 'Asesor Comercial')
-    return {
-      id: response.data.id || String(Date.now()),
-      prospectId,
-      authorName,
-      authorUserId,
-      content: noteText,
-      noteText,
-      createdAt: response.data.createdAt || new Date().toISOString()
-    }
+    return mapProspectNote({ ...response.data, noteText: response.data?.noteText || response.data?.content || content }, prospectId)
   }
 
   /**
@@ -127,20 +147,7 @@ export class CrmApi extends BaseApi {
   public async getProspectTimeline(prospectId: string): Promise<ProspectNote[]> {
     const response: AxiosResponse<any> = await this.http.get(`/api/v1/prospects/${prospectId}/timeline`)
     const list = Array.isArray(response.data) ? response.data : []
-    return list.map((item: any) => {
-      const noteText = item.noteText || item.content || item.note || ''
-      const authorUserId = item.authorUserId || ''
-      const authorName = item.authorName || (authorUserId ? `Usuario #${authorUserId}` : 'Asesor Comercial')
-      return {
-        id: item.id || String(Date.now()),
-        prospectId,
-        authorName,
-        authorUserId,
-        content: noteText,
-        noteText,
-        createdAt: item.createdAt || new Date().toISOString()
-      }
-    })
+    return list.map((item: any) => mapProspectNote(item, prospectId))
   }
 
   /**
@@ -149,23 +156,7 @@ export class CrmApi extends BaseApi {
    */
   public async updateProspectStatus(prospectId: string, status: string): Promise<Prospect> {
     const response: AxiosResponse<any> = await this.http.patch(`/api/v1/prospects/${prospectId}/status`, { status })
-    const p = response.data
-    return new Prospect(
-      p.id,
-      p.dealershipId || null,
-      p.fullName,
-      p.email,
-      p.phone,
-      p.interestedVehicleId || null,
-      p.salesAgentId || null,
-      p.status || status,
-      Number(p.monthlyIncome) || 0,
-      Number(p.downPayment) || 0,
-      p.notes || null,
-      p.createdAt,
-      p.updatedAt,
-      p.vehicleName
-    )
+    return mapProspect(response.data, status)
   }
 
   /**
@@ -174,19 +165,7 @@ export class CrmApi extends BaseApi {
    */
   public async scheduleTestDrive(command: ScheduleTestDriveCommand): Promise<TestDrive> {
     const response: AxiosResponse<any> = await this.http.post('/api/v1/test-drives', command)
-    const t = response.data
-    return new TestDrive(
-      t.id,
-      t.userId,
-      t.dealershipId,
-      t.vehicleId,
-      t.scheduledDateTime,
-      t.status || 'SCHEDULED',
-      t.notes || null,
-      t.createdAt,
-      t.vehicleTitle,
-      t.dealershipName
-    )
+    return mapTestDrive(response.data)
   }
 
   /**
@@ -196,18 +175,7 @@ export class CrmApi extends BaseApi {
   public async getMyTestDrives(): Promise<TestDrive[]> {
     const response: AxiosResponse<any> = await this.http.get('/api/v1/test-drives/me')
     const list = Array.isArray(response.data) ? response.data : []
-    return list.map((t: any) => new TestDrive(
-      t.id,
-      t.userId,
-      t.dealershipId,
-      t.vehicleId,
-      t.scheduledDateTime,
-      t.status || 'SCHEDULED',
-      t.notes || null,
-      t.createdAt,
-      t.vehicleTitle,
-      t.dealershipName
-    ))
+    return list.map((t: any) => mapTestDrive(t))
   }
 
   /**
@@ -216,19 +184,7 @@ export class CrmApi extends BaseApi {
    */
   public async getTestDriveById(id: string): Promise<TestDrive> {
     const response: AxiosResponse<any> = await this.http.get(`/api/v1/test-drives/${id}`)
-    const t = response.data
-    return new TestDrive(
-      t.id,
-      t.userId,
-      t.dealershipId,
-      t.vehicleId,
-      t.scheduledDateTime,
-      t.status || 'SCHEDULED',
-      t.notes || null,
-      t.createdAt,
-      t.vehicleTitle,
-      t.dealershipName
-    )
+    return mapTestDrive(response.data)
   }
 
   /**
@@ -237,19 +193,7 @@ export class CrmApi extends BaseApi {
    */
   public async updateTestDriveStatus(id: string, status: string): Promise<TestDrive> {
     const response: AxiosResponse<any> = await this.http.patch(`/api/v1/test-drives/${id}/status`, { status })
-    const t = response.data
-    return new TestDrive(
-      t.id,
-      t.userId,
-      t.dealershipId,
-      t.vehicleId,
-      t.scheduledDateTime,
-      t.status || status,
-      t.notes || null,
-      t.createdAt,
-      t.vehicleTitle,
-      t.dealershipName
-    )
+    return mapTestDrive(response.data, status)
   }
 
   /**
@@ -258,5 +202,16 @@ export class CrmApi extends BaseApi {
    */
   public async cancelTestDrive(id: string): Promise<void> {
     await this.http.delete(`/api/v1/test-drives/${id}`)
+  }
+
+  /**
+   * 11.12 List available 1-hour test drive slots for a dealership.
+   * GET /api/v1/test-drives/suggested-slots
+   */
+  public async getSuggestedTestDriveSlots(dealershipId: string, date?: string): Promise<string[]> {
+    const response: AxiosResponse<string[]> = await this.http.get('/api/v1/test-drives/suggested-slots', {
+      params: { dealershipId, ...(date ? { date } : {}) }
+    })
+    return Array.isArray(response.data) ? response.data : []
   }
 }

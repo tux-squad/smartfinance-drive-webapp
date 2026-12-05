@@ -67,6 +67,37 @@ export interface SimulationResource {
   metrics?: SimulationMetricsResource
   paymentSchedule?: ScheduleItemResource[]
   schedule?: ScheduleItemResource[]
+  createdAt?: string
+}
+
+export interface EstimateInstallmentResource {
+  vehiclePriceAmount: number
+  currency: string
+  downPaymentPercentage: number
+  loanTermMonths: number
+  annualEffectiveRate?: number
+}
+
+export interface InstallmentEstimateResource {
+  currency: string
+  vehiclePriceAmount: number
+  downPaymentPercentage: number
+  downPaymentAmount: number
+  financedAmount: number
+  loanTermMonths: number
+  annualEffectiveRate: number
+  estimatedMonthlyInstallment: number
+}
+
+export interface MultiBankOfferResource {
+  financialEntityId: string
+  financialEntityName: string
+  annualEffectiveRate: number
+  estimatedMonthlyInstallment: number
+  financedAmount: number
+  currency: string
+  loanTermMonths: number
+  sourceLabel?: string
 }
 
 /**

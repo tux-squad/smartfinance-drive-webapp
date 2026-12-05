@@ -20,8 +20,11 @@ export class PartnersApi extends BaseApi {
       return []
     }
     try {
-      const response: AxiosResponse<FinancialEntityResource[]> = await this.http.get<FinancialEntityResource[]>('/api/v1/financial-entities')
-      const list = response.data || []
+      const response: AxiosResponse<any> = await this.http.get('/api/v1/financial-entities')
+      const raw = response.data
+      const list: FinancialEntityResource[] = Array.isArray(raw)
+        ? raw
+        : (Array.isArray(raw?.content) ? raw.content : (Array.isArray(raw?.data) ? raw.data : []))
       return list.map((item) => PartnersAssembler.toFinancialEntity(item))
     } catch (err: any) {
       if (err?.response?.status === 401) {
@@ -171,13 +174,12 @@ export class PartnersApi extends BaseApi {
    * GET /api/v1/dealerships
    */
   public async getDealerships(params?: { search?: string, location?: string, page?: number, size?: number }): Promise<Dealership[]> {
-    if (!localStorage.getItem('access_token')) {
-      return []
-    }
     try {
       const response: AxiosResponse<any> = await this.http.get('/api/v1/dealerships', { params })
       const data = response.data
-      const list = Array.isArray(data) ? data : (data?.content || [])
+      const list = Array.isArray(data)
+        ? data
+        : (Array.isArray(data?.content) ? data.content : (Array.isArray(data?.data) ? data.data : []))
       return list.map((item: DealershipResource) => DealershipAssembler.toEntity(item))
     } catch (err: any) {
       if (err?.response?.status === 401) {
@@ -363,6 +365,31 @@ export class PartnersApi extends BaseApi {
       payload
     )
     return response.data
+  }
+
+  /**
+   * 4.19 Submit a public B2B dealership demo request.
+   * POST /api/v1/partners/demo-requests
+   */
+  public async createDemoRequest(
+    resource: import('./financial-entity.resource').CreateDemoRequestResource
+  ): Promise<import('./financial-entity.resource').DemoRequestResource> {
+    const response = await this.http.post<import('./financial-entity.resource').DemoRequestResource>(
+      '/api/v1/partners/demo-requests',
+      resource
+    )
+    return response.data
+  }
+
+  /**
+   * 4.20 List all B2B dealership demo requests (Admin).
+   * GET /api/v1/partners/demo-requests
+   */
+  public async getDemoRequests(): Promise<import('./financial-entity.resource').DemoRequestResource[]> {
+    const response = await this.http.get<import('./financial-entity.resource').DemoRequestResource[]>(
+      '/api/v1/partners/demo-requests'
+    )
+    return Array.isArray(response.data) ? response.data : []
   }
 }
 

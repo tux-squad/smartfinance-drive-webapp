@@ -13,20 +13,23 @@ const route = useRoute()
 const router = useRouter()
 const financingStore = useFinancingStore()
 
-onMounted(async () => {
-  if (route.params.id) {
-    await financingStore.fetchSimulationById(route.params.id as string)
+const syncSimulationFromRoute = async (rawId: unknown) => {
+  const id = typeof rawId === 'string' ? rawId : ''
+  if (id && id !== 'new') {
+    await financingStore.fetchSimulationById(id)
+  } else {
+    financingStore.clearCurrentSimulation()
   }
+}
+
+onMounted(async () => {
+  await syncSimulationFromRoute(route.params.id)
 })
 
 watch(
   () => route.params.id,
   async (newId) => {
-    if (newId) {
-      await financingStore.fetchSimulationById(newId as string)
-    } else {
-      financingStore.clearCurrentSimulation()
-    }
+    await syncSimulationFromRoute(newId)
   }
 )
 
@@ -38,7 +41,7 @@ const goToHistory = () => {
 <template>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Header Banner -->
-    <div class="rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 p-8 text-white shadow-xl relative overflow-hidden">
+    <div class="rounded-2xl bg-[#09152e] p-8 text-white shadow-sm relative overflow-hidden">
       <div class="absolute -right-10 -bottom-10 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
       <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div class="max-w-2xl">

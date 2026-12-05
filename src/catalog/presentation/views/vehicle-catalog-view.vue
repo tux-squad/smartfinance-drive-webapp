@@ -1,7 +1,7 @@
 <template>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Header Banner with Search and Compare Quick-Action -->
-    <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-teal-950 to-emerald-950 p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+    <div class="rounded-2xl bg-[#09152e] p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
       <div class="absolute -right-10 -bottom-10 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
       <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div class="max-w-2xl">
@@ -27,7 +27,7 @@
           </router-link>
           <router-link
             to="/simulations"
-            class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs shadow-lg shadow-emerald-500/30 active:scale-[0.98] transition-all"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs shadow-sm transition-colors"
           >
             <i class="pi pi-calculator"></i>
             <span>Simulador Financiero</span>
@@ -192,10 +192,25 @@
           </div>
         </div>
 
-        <!-- Loading State -->
-        <div v-if="catalogStore.isLoading" class="flex flex-col items-center justify-center py-24 gap-3">
-          <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-          <p class="text-sm text-slate-500 font-medium">Cargando catálogo oficial...</p>
+        <!-- Loading State (Skeleton Cards) -->
+        <div v-if="catalogStore.isLoading" aria-busy="true" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div
+            v-for="n in 4"
+            :key="n"
+            class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 overflow-hidden"
+          >
+            <Skeleton width="100%" height="13rem" borderRadius="0" />
+            <div class="p-5 space-y-4">
+              <div class="space-y-2">
+                <Skeleton width="65%" height="1.25rem" />
+                <Skeleton width="45%" height="0.875rem" />
+              </div>
+              <div class="flex gap-2 pt-2 border-t border-surface-100 dark:border-surface-800">
+                <Skeleton height="2.25rem" borderRadius="10px" />
+                <Skeleton height="2.25rem" borderRadius="10px" />
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Empty State when no vehicles match -->
@@ -236,7 +251,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import type { Vehicle } from '@/catalog/domain/vehicle.entity'
 import VehicleCard from '../components/vehicle-card.vue'

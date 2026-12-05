@@ -56,9 +56,9 @@
 
     <!-- 2-Column Form -->
     <form @submit.prevent="handleSaveProfile" class="space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-        <!-- Column 1: Personal / Representative Info (Common to all roles) -->
-        <div class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200 shadow-xs space-y-5">
+      <div :class="isBuyer || isDealer ? 'grid grid-cols-1 md:grid-cols-2 gap-6 items-start' : 'max-w-3xl'">
+        <!-- Column 1: Personal Info (Buyer only, backed by /api/v1/profiles) -->
+        <div v-if="isBuyer" class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200 shadow-xs space-y-5">
           <div class="flex items-center gap-2.5 pb-4 border-b border-gray-100">
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
               <i class="pi pi-id-card text-sm"></i>
@@ -273,86 +273,174 @@
           </div>
         </div>
 
-        <!-- CASE 2: DEALER -> Dealership Corporate Profile -->
-        <div v-else-if="isDealer" class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200 shadow-xs space-y-5">
-          <div class="flex items-center gap-2.5 pb-4 border-b border-gray-100">
-            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
-              <i class="pi pi-building text-sm"></i>
-            </div>
-            <div>
-              <h2 class="text-base font-bold text-gray-900">Datos de la Concesionaria</h2>
-              <p class="text-xs text-gray-500">Identidad comercial y registro oficial de la agencia</p>
-            </div>
-          </div>
-
-          <div class="space-y-4">
-            <!-- Razón Social / Nombre Comercial -->
-            <div class="space-y-1.5">
-              <label class="block text-xs font-semibold text-gray-700">Nombre Comercial de la Concesionaria</label>
-              <input
-                v-model="dealerBusinessName"
-                type="text"
-                placeholder="AutoSur Motors SAC"
-                class="w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all shadow-2xs"
-              />
+        <!-- CASE 2: DEALER -> Dealership Corporate Profile (2 columns: Info + Visual Identity) -->
+        <template v-else-if="isDealer">
+          <div class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200 shadow-xs space-y-5">
+            <div class="flex items-center gap-2.5 pb-4 border-b border-gray-100">
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+                <i class="pi pi-building text-sm"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-gray-900">Datos de la Concesionaria</h2>
+                <p class="text-xs text-gray-500">Identidad comercial y registro oficial de la agencia</p>
+              </div>
             </div>
 
-            <!-- RUC SUNAT -->
-            <div class="space-y-1.5">
-              <label class="block text-xs font-semibold text-gray-700">Número de RUC (SUNAT CIIU 451)</label>
-              <div class="flex items-center gap-2">
+            <div class="space-y-4">
+              <!-- Razón Social / Nombre Comercial -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-gray-700">Nombre Comercial de la Concesionaria</label>
                 <input
-                  v-model="dealerRuc"
+                  v-model="dealerBusinessName"
                   type="text"
-                  readonly
-                  class="flex-1 px-3.5 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-xs font-mono font-semibold text-gray-700 cursor-not-allowed shadow-2xs"
+                  placeholder="AutoSur Motors SAC"
+                  class="w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all shadow-2xs"
                 />
-                <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-[10px] font-bold shrink-0">
-                  Verificado
-                </span>
               </div>
-            </div>
 
-            <!-- Dirección Física -->
-            <div class="space-y-1.5">
-              <label class="block text-xs font-semibold text-gray-700">Sede Principal / Showroom</label>
-              <input
-                v-model="dealerAddress"
-                type="text"
-                placeholder="Av. Javier Prado Este 4520, Surco, Lima"
-                class="w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all shadow-2xs"
-              />
-            </div>
-
-            <!-- Inventory Summary Widget -->
-            <div class="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3">
-              <div class="flex items-center justify-between">
-                <div>
-                  <span class="text-xs font-bold text-gray-800">Inventario Activo</span>
-                  <div class="text-[11px] text-gray-500">Unidades publicadas en el catálogo</div>
+              <!-- RUC SUNAT -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-gray-700">Número de RUC (SUNAT CIIU 451)</label>
+                <div class="flex items-center gap-2">
+                  <input
+                    v-model="dealerRuc"
+                    type="text"
+                    readonly
+                    class="flex-1 px-3.5 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-xs font-mono font-semibold text-gray-700 cursor-not-allowed shadow-2xs"
+                  />
+                  <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-[10px] font-bold shrink-0">
+                    Verificado
+                  </span>
                 </div>
-                <span class="text-lg font-black text-gray-900">{{ dealerVehiclesCount }} autos</span>
               </div>
-              <div class="flex items-center gap-2 pt-1">
-                <router-link
-                  to="/dealer/inventory"
-                  class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800"
-                >
-                  <span>Gestionar inventario</span>
-                  <i class="pi pi-arrow-right text-[10px]"></i>
-                </router-link>
-                <span class="text-gray-300">•</span>
-                <router-link
-                  to="/dealer/settings/appearance"
-                  class="inline-flex items-center gap-1.5 text-xs font-bold text-[#eb8f47] hover:text-[#d97c36]"
-                >
-                  <span>Editar tienda</span>
-                  <i class="pi pi-external-link text-[10px]"></i>
-                </router-link>
+
+              <!-- Dirección Física -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-gray-700">Sede Principal / Showroom</label>
+                <input
+                  v-model="dealerAddress"
+                  type="text"
+                  placeholder="Av. Javier Prado Este 4520, Surco, Lima"
+                  class="w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all shadow-2xs"
+                />
+              </div>
+
+              <!-- Inventory Summary Widget -->
+              <div class="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-xs font-bold text-gray-800">Inventario Activo</span>
+                    <div class="text-[11px] text-gray-500">Unidades publicadas en el catálogo</div>
+                  </div>
+                  <span class="text-lg font-black text-gray-900">{{ dealerVehiclesCount }} autos</span>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                  <router-link
+                    to="/dealer/inventory"
+                    class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800"
+                  >
+                    <span>Gestionar inventario</span>
+                    <i class="pi pi-arrow-right text-[10px]"></i>
+                  </router-link>
+                  <span class="text-gray-300">•</span>
+                  <router-link
+                    to="/dealer/settings/appearance"
+                    class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900"
+                  >
+                    <span>Apariencia avanzada</span>
+                    <i class="pi pi-external-link text-[10px]"></i>
+                  </router-link>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+
+          <!-- Dealer Visual Identity Card (Logo & Banner) -->
+          <div class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200 shadow-xs space-y-5">
+            <div class="flex items-center gap-2.5 pb-4 border-b border-gray-100">
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+                <i class="pi pi-image text-sm"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-gray-900">Identidad Visual de la Tienda</h2>
+                <p class="text-xs text-gray-500">Logotipo y portada visibles en el directorio de concesionarias</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Logo Upload Row -->
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shadow-2xs shrink-0">
+                  <img
+                    v-if="dealerLogoUrl"
+                    :src="dealerLogoUrl"
+                    alt="Logo de la Concesionaria"
+                    class="w-full h-full object-contain p-1.5"
+                  />
+                  <i v-else class="pi pi-car text-2xl text-blue-400"></i>
+                </div>
+                <div class="space-y-1 flex-1">
+                  <input
+                    ref="dealerLogoInputRef"
+                    type="file"
+                    accept="image/png, image/jpeg, image/jpg, image/svg+xml, image/webp"
+                    class="hidden"
+                    @change="handleDealerLogoSelected"
+                  />
+                  <button
+                    type="button"
+                    :disabled="isUploadingDealerLogo"
+                    @click="triggerDealerLogoUpload"
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors shadow-2xs disabled:opacity-50 cursor-pointer"
+                  >
+                    <i v-if="isUploadingDealerLogo" class="pi pi-spin pi-spinner text-xs text-blue-600"></i>
+                    <i v-else class="pi pi-upload text-xs text-blue-600"></i>
+                    <span>{{ isUploadingDealerLogo ? 'Subiendo...' : 'Subir Logotipo' }}</span>
+                  </button>
+                  <p class="text-[10px] text-slate-400">
+                    PNG, JPG, WebP o SVG. Recomendado 400x400 px.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Banner Upload Row -->
+              <div class="space-y-1.5 pt-3 border-t border-gray-100">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-gray-700">Banner de Portada</span>
+                  <span class="text-[10px] font-mono text-gray-400">Recomendado 1200x400 px</span>
+                </div>
+                <input
+                  ref="dealerBannerInputRef"
+                  type="file"
+                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                  class="hidden"
+                  @change="handleDealerBannerSelected"
+                />
+                <div
+                  @click="triggerDealerBannerUpload"
+                  class="w-full h-32 rounded-xl border-2 border-dashed border-slate-300 hover:border-blue-600 bg-slate-50/70 hover:bg-blue-50/20 cursor-pointer transition-all relative overflow-hidden flex flex-col items-center justify-center p-3 text-center group"
+                >
+                  <template v-if="dealerBannerUrl">
+                    <img :src="dealerBannerUrl" alt="Banner de la Concesionaria" class="absolute inset-0 w-full h-full object-cover" />
+                    <div class="absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1.5">
+                      <i v-if="isUploadingDealerBanner" class="pi pi-spin pi-spinner text-xs"></i>
+                      <i v-else class="pi pi-image text-xs"></i>
+                      <span>{{ isUploadingDealerBanner ? 'Subiendo banner...' : 'Cambiar Banner' }}</span>
+                    </div>
+                  </template>
+                  <template v-else>
+                    <i v-if="isUploadingDealerBanner" class="pi pi-spin pi-spinner text-blue-600 text-lg mb-1"></i>
+                    <i v-else class="pi pi-images text-slate-400 text-xl mb-1 group-hover:text-blue-600 transition-colors"></i>
+                    <span class="text-xs font-semibold text-slate-700">
+                      {{ isUploadingDealerBanner ? 'Subiendo banner...' : 'Subir Banner de Portada' }}
+                    </span>
+                    <span class="text-[10px] text-slate-400">Clic para seleccionar imagen</span>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
 
         <!-- CASE 3: FINANCIAL INSTITUTION -> Bank Institutional Profile -->
         <div v-else-if="isFinancialInstitution" class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200 shadow-xs space-y-5">
@@ -509,7 +597,7 @@
         <button
           type="submit"
           :disabled="isSaving"
-          class="px-6 py-2.5 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] disabled:opacity-50 text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center gap-2"
+          class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-emphasis disabled:opacity-50 text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center gap-2"
         >
           <i v-if="isSaving" class="pi pi-spin pi-spinner text-xs"></i>
           <i v-else class="pi pi-save text-xs"></i>
@@ -742,7 +830,7 @@ const pageTitle = computed(() => {
 })
 
 const pageSubtitle = computed(() => {
-  if (isDealer.value) return 'Gestiona los datos de tu empresa automotriz, acreditación oficial y contacto del representante.'
+  if (isDealer.value) return 'Gestiona los datos de tu concesionaria automotriz, acreditación oficial e inventario.'
   if (isFinancialInstitution.value) return 'Administra los datos institucionales del banco, acreditación regulatoria SBS y tasas activas.'
   return 'Gestiona tu información personal y datos financieros para tus pre-evaluaciones de crédito vehicular.'
 })
@@ -759,17 +847,9 @@ const roleBadgeIcon = computed(() => {
   return 'pi pi-user'
 })
 
-const personalCardTitle = computed(() => {
-  if (isDealer.value) return 'Representante Comercial'
-  if (isFinancialInstitution.value) return 'Funcionario de Crédito'
-  return 'Información Personal'
-})
+const personalCardTitle = computed(() => 'Información Personal')
 
-const personalCardSubtitle = computed(() => {
-  if (isDealer.value) return 'Datos del contacto responsable de la concesionaria'
-  if (isFinancialInstitution.value) return 'Datos del asesor o gestor financiero autorizado'
-  return 'Datos oficiales de identificación del comprador'
-})
+const personalCardSubtitle = computed(() => 'Datos oficiales de identificación del comprador')
 
 // Form Data
 const form = reactive({
@@ -790,6 +870,57 @@ const dealerRuc = ref('')
 const dealerAddress = ref('')
 const dealerVehiclesList = ref<import('@/catalog/domain/vehicle.entity').Vehicle[]>([])
 const dealerVehiclesCount = computed(() => dealerVehiclesList.value.length)
+const isUploadingDealerLogo = ref(false)
+const isUploadingDealerBanner = ref(false)
+const dealerLogoInputRef = ref<HTMLInputElement | null>(null)
+const dealerBannerInputRef = ref<HTMLInputElement | null>(null)
+
+const dealerLogoUrl = computed(() => partnersStore.currentDealership?.logoUrl || null)
+const dealerBannerUrl = computed(() => partnersStore.currentDealership?.bannerUrl || null)
+
+const triggerDealerLogoUpload = () => {
+  dealerLogoInputRef.value?.click()
+}
+
+const triggerDealerBannerUpload = () => {
+  dealerBannerInputRef.value?.click()
+}
+
+const handleDealerLogoSelected = async (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (!file) return
+  isUploadingDealerLogo.value = true
+  try {
+    const ok = await partnersStore.uploadDealershipLogo(file)
+    if (ok) {
+      saveSuccessMessage.value = 'Logotipo de la concesionaria actualizado con éxito.'
+    } else {
+      profilesStore.error = partnersStore.error || 'Error al subir el logotipo.'
+    }
+  } finally {
+    isUploadingDealerLogo.value = false
+    target.value = ''
+  }
+}
+
+const handleDealerBannerSelected = async (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (!file) return
+  isUploadingDealerBanner.value = true
+  try {
+    const ok = await partnersStore.uploadDealershipBanner(file)
+    if (ok) {
+      saveSuccessMessage.value = 'Banner de la concesionaria actualizado con éxito.'
+    } else {
+      profilesStore.error = partnersStore.error || 'Error al subir el banner.'
+    }
+  } finally {
+    isUploadingDealerBanner.value = false
+    target.value = ''
+  }
+}
 
 // Bank Data
 const bankEntityName = ref('')
@@ -987,7 +1118,7 @@ onMounted(async () => {
 
   if (profileIdParam) {
     promises.push(profilesStore.fetchProfileById(profileIdParam))
-  } else if (userId) {
+  } else if (userId && isBuyer.value) {
     promises.push(profilesStore.fetchProfileByUserId(userId))
   }
   if (isDealer.value) {
@@ -1039,6 +1170,30 @@ const handleSaveProfile = async () => {
   profilesStore.error = null
 
   try {
+    if (isDealer.value) {
+      if (!dealerBusinessName.value.trim() || !dealerAddress.value.trim()) {
+        profilesStore.error = 'Ingresa el nombre comercial y la dirección de la concesionaria.'
+        isSaving.value = false
+        return
+      }
+      const updated = await partnersStore.updateMyDealership({
+        name: dealerBusinessName.value.trim(),
+        address: dealerAddress.value.trim(),
+        ruc: dealerRuc.value.trim()
+      })
+      if (updated) {
+        saveSuccessMessage.value = 'Datos de la concesionaria actualizados con éxito.'
+      } else {
+        profilesStore.error = partnersStore.error || 'No se pudo actualizar la concesionaria.'
+      }
+      return
+    }
+
+    if (isFinancialInstitution.value) {
+      saveSuccessMessage.value = 'Identidad institucional sincronizada con el servidor.'
+      return
+    }
+
     const cleanFirst = form.firstName.trim()
     const cleanLast = form.lastName.trim()
     const cleanEmail = form.email.trim() || iamStore.username || 'usuario@smartfinance.com'

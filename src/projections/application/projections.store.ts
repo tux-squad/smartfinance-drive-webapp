@@ -83,7 +83,7 @@ export const useProjectionsStore = defineStore('projections', () => {
       currentProjection.value = projection
       return true
     } catch (err: any) {
-      error.value = err.response?.data?.message || 'No se encontró proyección de depreciación para este vehículo.'
+      error.value = err.response?.data?.message || err.message || 'No se encontró proyección de depreciación para este vehículo.'
       currentProjection.value = null
       return false
     } finally {

@@ -3,7 +3,6 @@ import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
-import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Message from 'primevue/message'
 import { CalculateDepreciationCommand } from '../../domain/calculate-depreciation.command'
@@ -16,7 +15,6 @@ const projectionsStore = useProjectionsStore()
 const catalogStore = useCatalogStore()
 
 const selectedVehicleId = ref<string>('')
-const manualVehicleId = ref<string>('')
 const projectionYears = ref<number>(5)
 const validationError = ref<string | null>(null)
 
@@ -34,24 +32,17 @@ onMounted(async () => {
   const qVehicleId = route.query.vehicleId as string | undefined
   if (qVehicleId) {
     selectedVehicleId.value = qVehicleId
-    manualVehicleId.value = qVehicleId
     await projectionsStore.fetchDepreciationByVehicleId(qVehicleId)
   } else if (catalogStore.vehicles.length > 0 && catalogStore.vehicles[0]?.id) {
     selectedVehicleId.value = catalogStore.vehicles[0].id
   }
 })
 
-watch(selectedVehicleId, (newId) => {
-  if (newId) {
-    manualVehicleId.value = newId
-  }
-})
-
 const handleFetchByVehicle = async () => {
   validationError.value = null
-  const vehicleIdToUse = selectedVehicleId.value.trim() || manualVehicleId.value.trim()
+  const vehicleIdToUse = selectedVehicleId.value.trim()
   if (!vehicleIdToUse) {
-    validationError.value = 'Por favor selecciona o ingresa un UUID de vehículo.'
+    validationError.value = 'Por favor selecciona un vehículo del catálogo.'
     return
   }
   await projectionsStore.fetchDepreciationByVehicleId(vehicleIdToUse)
@@ -60,10 +51,10 @@ const handleFetchByVehicle = async () => {
 const handleCalculate = async () => {
   validationError.value = null
 
-  const vehicleIdToUse = selectedVehicleId.value.trim() || manualVehicleId.value.trim()
+  const vehicleIdToUse = selectedVehicleId.value.trim()
 
   if (!vehicleIdToUse) {
-    validationError.value = 'Por favor selecciona o ingresa un UUID de vehículo.'
+    validationError.value = 'Por favor selecciona un vehículo del catálogo.'
     return
   }
 
@@ -120,16 +111,9 @@ const handleCalculate = async () => {
       />
     </div>
 
-    <!-- Manual Vehicle UUID Input (Fallback) -->
-    <div v-else class="space-y-1.5">
-      <label class="text-xs font-bold text-gray-700 dark:text-gray-300">
-        UUID del Vehículo *
-      </label>
-      <InputText
-        v-model="manualVehicleId"
-        placeholder="Ingresar UUID de vehículo..."
-        class="w-full !rounded-xl !text-xs font-mono"
-      />
+    <!-- Empty Catalog Notice (No manual UUID input) -->
+    <div v-else class="rounded-2xl bg-amber-50 dark:bg-amber-950/40 p-4 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">
+      No se encontraron vehículos en el catálogo para proyectar depreciación.
     </div>
 
     <!-- Projection Years Select -->

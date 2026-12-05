@@ -53,7 +53,7 @@
               label="Guardar Asesor"
               size="small"
               :loading="iamStore.isLoading"
-              class="!rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] text-white font-bold !text-xs"
+              class="!rounded-xl !text-xs font-semibold"
             />
           </div>
         </form>

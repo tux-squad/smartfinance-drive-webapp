@@ -53,9 +53,15 @@ export class PartnersAssembler {
   static toSunatRucEntity(resource: SunatRucResource): SunatRuc {
     return new SunatRuc(
       resource.ruc || '',
-      resource.businessName || '',
-      resource.status || 'INACTIVO',
-      resource.condition || 'NO HABIDO'
+      resource.razonSocial || resource.businessName || '',
+      resource.estado || resource.status || 'INACTIVO',
+      resource.condicion || resource.condition || 'NO HABIDO',
+      resource.tipo,
+      resource.ubigeo,
+      resource.direccion,
+      resource.ciiu,
+      resource.isActiveAndHabido,
+      resource.isAutomotiveCiiu
     )
   }
 }

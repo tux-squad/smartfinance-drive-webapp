@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Paginator, { type PageState } from 'primevue/paginator'
 import Button from 'primevue/button'
 import { useScoringStore } from '../../application/scoring.store'
@@ -21,10 +21,15 @@ const iamStore = useIamStore()
 
 const filterMode = ref<'all' | 'profile'>('all')
 
-const currentProfileId = computed(() => profilesStore.currentProfile?.id)
+const isDealer = computed(() => iamStore.roles.includes('ROLE_DEALER'))
+const isBank = computed(() => iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION') || iamStore.roles.includes('ROLE_FINANCIAL_ANALYST'))
+const isAdmin = computed(() => iamStore.roles.includes('ROLE_ADMIN'))
+const isBuyer = computed(() => !isDealer.value && !isBank.value && !isAdmin.value)
+
+const currentProfileId = computed(() => (isBuyer.value ? profilesStore.currentProfile?.id : undefined))
 
 onMounted(async () => {
-  if (iamStore.currentUser?.id && !profilesStore.currentProfile) {
+  if (isBuyer.value && iamStore.currentUser?.id && !profilesStore.currentProfile) {
     await profilesStore.fetchProfileByUserId(iamStore.currentUser.id)
   }
 
@@ -90,8 +95,45 @@ const handleDelete = async (id: string) => {
       </div>
     </div>
 
-    <!-- Evaluation Form Section -->
-    <EvaluateScoreForm />
+    <!-- Evaluation Form Section (Buyer only: personal financial profile & simulations) -->
+    <EvaluateScoreForm v-if="isBuyer" />
+
+    <!-- Dealer Notice (Dealership accounts do not have a personal buyer credit profile) -->
+    <div
+      v-else-if="isDealer"
+      class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
+    >
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
+          <i class="pi pi-building text-lg"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">{{ t('scoring.dealerNoticeTitle') }}</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ t('scoring.dealerNoticeDesc') }}</p>
+        </div>
+      </div>
+      <router-link
+        to="/dealer/prospects"
+        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:opacity-90 transition-opacity shrink-0"
+      >
+        <i class="pi pi-users text-xs"></i>
+        <span>{{ t('scoring.dealerProspectsBtn') }}</span>
+      </router-link>
+    </div>
+
+    <!-- Institutional Notice (Bank / Admin) -->
+    <div
+      v-else
+      class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex items-start gap-3 shadow-xs"
+    >
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
+        <i class="pi pi-building-columns text-lg"></i>
+      </div>
+      <div>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">{{ t('scoring.institutionalNoticeTitle') }}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ t('scoring.institutionalNoticeDesc') }}</p>
+      </div>
+    </div>
 
     <!-- Current Evaluation Result Panel -->
     <div v-if="scoringStore.hasCurrentScore && scoringStore.currentScore" class="space-y-4 pt-2">
@@ -156,10 +198,23 @@ const handleDelete = async (id: string) => {
         </div>
       </div>
 
-      <!-- Loading State -->
-      <div v-if="scoringStore.isLoading" class="flex flex-col items-center justify-center py-16 gap-3">
-        <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-        <p class="text-sm text-slate-500 font-medium">{{ t('scoring.loadingText') }}</p>
+      <!-- Loading State (History Cards Skeleton) -->
+      <div v-if="scoringStore.isLoading" aria-busy="true" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div
+          v-for="n in 4"
+          :key="n"
+          class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-5 space-y-4"
+        >
+          <div class="flex items-center justify-between">
+            <Skeleton width="7rem" height="1.25rem" />
+            <Skeleton width="5rem" height="1.5rem" borderRadius="999px" />
+          </div>
+          <Skeleton width="100%" height="3.5rem" borderRadius="10px" />
+          <div class="flex justify-between">
+            <Skeleton width="40%" height="0.875rem" />
+            <Skeleton width="30%" height="0.875rem" />
+          </div>
+        </div>
       </div>
 
       <!-- Empty State -->

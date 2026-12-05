@@ -8,6 +8,12 @@ export const financingRoutes: Array<RouteRecordRaw> = [
     meta: { title: 'Simulaciones de Crédito' }
   },
   {
+    path: 'new',
+    name: 'simulations-new',
+    component: () => import('./views/credit-simulation-creator-view.vue'),
+    meta: { title: 'Nueva Simulación de Crédito' }
+  },
+  {
     path: 'history',
     name: 'simulations-history',
     component: () => import('./views/simulation-history-view.vue'),

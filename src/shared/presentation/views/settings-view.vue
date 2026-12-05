@@ -124,7 +124,7 @@
     <!-- Section 2: Seguridad de la Cuenta -->
     <div class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-7 shadow-xs space-y-5">
       <div class="flex items-center gap-2.5 pb-4 border-b border-gray-100">
-        <div class="w-8 h-8 rounded-lg bg-orange-50 text-[#eb8f47] flex items-center justify-center font-bold">
+        <div class="w-8 h-8 rounded-lg bg-blue-50 text-primary flex items-center justify-center font-bold">
           <i class="pi pi-shield text-sm"></i>
         </div>
         <div>
@@ -167,7 +167,7 @@
               type="button"
               :disabled="isSendingRecovery"
               @click="handleRequestPasswordRecovery"
-              class="px-4 py-2.5 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] disabled:opacity-50 text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+              class="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-emphasis disabled:opacity-50 text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
             >
               <i v-if="isSendingRecovery" class="pi pi-spin pi-spinner text-xs" />
               <i v-else class="pi pi-envelope text-xs" />

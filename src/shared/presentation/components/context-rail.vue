@@ -85,24 +85,6 @@
               </div>
               <i class="pi pi-chevron-right text-[10px] text-surface-400 group-hover:translate-x-0.5 transition-transform" />
             </router-link>
-
-            <router-link
-              to="/consultation"
-              class="flex items-center p-3 rounded-2xl border border-surface-100 dark:border-surface-800 bg-surface-50/50 dark:bg-surface-800/40 hover:bg-surface-100 dark:hover:bg-surface-800 transition-all group"
-            >
-              <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center text-sm mr-3 group-hover:scale-105 transition-transform">
-                <i class="pi pi-sparkles" />
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="text-xs font-bold text-surface-900 dark:text-surface-0 truncate">
-                  Asesor Financiero IA
-                </div>
-                <div class="text-[10px] text-surface-500 dark:text-surface-400 truncate">
-                  Consultas y recomendaciones
-                </div>
-              </div>
-              <i class="pi pi-chevron-right text-[10px] text-surface-400 group-hover:translate-x-0.5 transition-transform" />
-            </router-link>
           </div>
         </div>
 

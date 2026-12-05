@@ -1,9 +1,22 @@
 <template>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- Loading State -->
-    <div v-if="catalogStore.isLoading" class="flex flex-col items-center justify-center py-24 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">Cargando detalles oficiales del vehículo...</p>
+    <!-- Loading State (2-Column Skeleton) -->
+    <div v-if="catalogStore.isLoading" aria-busy="true" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7 space-y-4">
+        <Skeleton width="100%" height="24rem" borderRadius="16px" />
+        <div class="grid grid-cols-4 gap-3">
+          <Skeleton v-for="n in 4" :key="n" height="5rem" borderRadius="12px" />
+        </div>
+      </div>
+      <div class="lg:col-span-5 rounded-2xl border border-surface-200 dark:border-surface-800 p-6 space-y-5">
+        <Skeleton width="40%" height="1.25rem" />
+        <Skeleton width="75%" height="2rem" />
+        <Skeleton width="50%" height="2.25rem" />
+        <div class="space-y-3 pt-4 border-t border-surface-100 dark:border-surface-800">
+          <Skeleton height="3rem" borderRadius="12px" />
+          <Skeleton height="3rem" borderRadius="12px" />
+        </div>
+      </div>
     </div>
 
     <!-- Error State -->
@@ -22,7 +35,7 @@
       </p>
       <router-link
         to="/vehicles"
-        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0a1936] text-white text-xs font-semibold hover:bg-blue-900 transition-colors"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#09152e] text-white text-xs font-semibold hover:bg-blue-900 transition-colors"
       >
         <i class="pi pi-arrow-left text-xs"></i>
         <span>Volver a Vehículos a buscar</span>
@@ -88,7 +101,7 @@
           <!-- Hero Image -->
           <div class="relative rounded-3xl overflow-hidden border border-gray-200 bg-gray-100 h-96 shadow-xs flex items-center justify-center group">
             <!-- Verified Badge -->
-            <span class="absolute top-4 left-4 z-10 inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-[#00a887] text-white shadow-sm">
+            <span class="absolute top-4 left-4 z-10 inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-primary text-white shadow-sm">
               Vehículo Verificado
             </span>
 
@@ -247,15 +260,15 @@
 
             <div class="space-y-3 text-xs text-gray-700">
               <div class="flex items-start gap-2.5">
-                <i class="pi pi-check-circle text-[#00a887] text-base shrink-0 mt-0.5"></i>
+                <i class="pi pi-check-circle text-emerald-600 text-base shrink-0 mt-0.5"></i>
                 <span>Inspección legal y mecánica realizada por SmartFinance.</span>
               </div>
               <div class="flex items-start gap-2.5">
-                <i class="pi pi-check-circle text-[#00a887] text-base shrink-0 mt-0.5"></i>
+                <i class="pi pi-check-circle text-emerald-600 text-base shrink-0 mt-0.5"></i>
                 <span>Documentación y origen del vehículo verificados ante registros públicos.</span>
               </div>
               <div class="flex items-start gap-2.5">
-                <i class="pi pi-check-circle text-[#00a887] text-base shrink-0 mt-0.5"></i>
+                <i class="pi pi-check-circle text-emerald-600 text-base shrink-0 mt-0.5"></i>
                 <span>Soporte financiero y acompañamiento bancario durante todo el proceso.</span>
               </div>
             </div>
@@ -281,7 +294,7 @@
               <div class="text-3xl font-black text-gray-950">
                 {{ vehicle.formattedPrice }}
               </div>
-              <div class="text-xs font-semibold text-[#eb8f47]">
+              <div class="text-xs font-semibold text-primary">
                 Cuota desde ${{ estimatedMonthlyPayment }}/mes
               </div>
             </div>
@@ -329,7 +342,7 @@
               <button
                 type="button"
                 @click="openProspectModal"
-                class="w-full py-3 px-4 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] text-white font-bold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
+                class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
               >
                 <i class="pi pi-heart text-xs"></i>
                 <span>Estoy interesado (Contactar Asesor)</span>
@@ -544,113 +557,6 @@
       </div>
     </template>
 
-    <!-- Modal Editar Vehículo (Dealer Action) -->
-    <Dialog
-      v-model:visible="isEditOpen"
-      modal
-      header="Editar Especificaciones de Vehículo"
-      :style="{ width: '520px', maxWidth: '95vw' }"
-      :dismissableMask="true"
-    >
-      <form @submit.prevent="handleSaveEdit" class="space-y-4 pt-2">
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Marca</label>
-          <InputText v-model="editForm.brand" class="w-full text-xs" required />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Modelo</label>
-          <InputText v-model="editForm.model" class="w-full text-xs" required />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Año de Fabricación</label>
-            <InputNumber v-model="editForm.manufactureYear" class="w-full text-xs" :useGrouping="false" :min="1990" :max="2030" required />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Condición</label>
-            <Select
-              v-model="editForm.condition"
-              :options="[{ label: 'Nuevo (0 km)', value: 'NEW' }, { label: 'Seminuevo', value: 'USED' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Precio</label>
-            <InputNumber v-model="editForm.priceAmount" class="w-full text-xs" :min="0" mode="currency" currency="USD" locale="en-US" required />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Moneda</label>
-            <Select
-              v-model="editForm.currency"
-              :options="[{ label: 'USD ($)', value: 'USD' }, { label: 'PEN (S/)', value: 'PEN' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Kilometraje (km)</label>
-            <InputNumber v-model="editForm.mileage" class="w-full text-xs" :min="0" :useGrouping="false" placeholder="0" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Transmisión</label>
-            <Select
-              v-model="editForm.transmission"
-              :options="[{ label: 'Automática', value: 'AUTOMATIC' }, { label: 'Manual/Mecánica', value: 'MANUAL' }, { label: 'CVT', value: 'CVT' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Motor</label>
-            <InputText v-model="editForm.engine" placeholder="Ej. 2.0L, 2.5L Hybrid" class="w-full text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Tracción</label>
-            <Select
-              v-model="editForm.traction"
-              :options="[{ label: 'Delantera (FWD)', value: 'FWD' }, { label: 'Integral (AWD)', value: 'AWD' }, { label: 'Trasera (RWD)', value: 'RWD' }, { label: '4x4 (4WD)', value: '4WD' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div v-if="partnersStore.financialEntities.length > 0">
-          <label class="block text-xs font-bold text-gray-700 mb-1">Entidad Financiera Aliada</label>
-          <Select
-            v-model="editForm.financialEntityId"
-            :options="partnersStore.financialEntities"
-            optionLabel="name"
-            optionValue="id"
-            placeholder="Seleccionar banco o financiera"
-            class="w-full text-xs"
-            required
-          />
-        </div>
-
-        <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
-          <Button label="Cancelar" text severity="secondary" @click="isEditOpen = false" class="!text-xs" />
-          <Button
-            type="submit"
-            label="Guardar Cambios"
-            icon="pi pi-check"
-            :loading="isSavingEdit"
-            class="!text-xs !bg-blue-600 !border-blue-600"
-          />
-        </div>
-      </form>
-    </Dialog>
-
     <!-- Modal Eliminar Vehículo (Dealer Action) -->
     <Dialog
       v-model:visible="isDeleteOpen"
@@ -742,7 +648,7 @@
             label="Registrar Interés"
             icon="pi pi-send"
             :loading="isProspectSubmitting"
-            class="!text-xs !bg-[#eb8f47] !border-[#eb8f47]"
+            class="!text-xs"
           />
         </div>
       </form>
@@ -783,7 +689,7 @@
           </div>
           <div class="flex justify-between">
             <span class="text-gray-500">Estado:</span>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e6f7f4] text-[#00a887]">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
               {{ scheduledConfirmation.status }}
             </span>
           </div>
@@ -793,7 +699,7 @@
         </div>
 
         <div class="flex justify-end pt-2">
-          <Button label="Entendido" @click="isTestDriveOpen = false" class="!text-xs !bg-[#0a1936]" />
+          <Button label="Entendido" @click="isTestDriveOpen = false" class="!text-xs" />
         </div>
       </div>
 
@@ -841,7 +747,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
@@ -941,75 +847,12 @@ const isDealerOrOwner = computed(() => {
 })
 
 // Dealer Management State & Handlers
-const isEditOpen = ref(false)
 const isDeleteOpen = ref(false)
-const isSavingEdit = ref(false)
 const isDeleting = ref(false)
 
-const editForm = reactive({
-  id: '',
-  brand: '',
-  model: '',
-  manufactureYear: new Date().getFullYear(),
-  condition: 'NEW' as 'NEW' | 'USED',
-  priceAmount: 0,
-  currency: 'USD',
-  mileage: 0,
-  transmission: 'AUTOMATIC',
-  engine: '',
-  traction: 'FWD',
-  financialEntityId: ''
-})
-
 const openEditModal = () => {
-  if (!vehicle.value) return
-  editForm.id = vehicle.value.id
-  editForm.brand = vehicle.value.brand
-  editForm.model = vehicle.value.model
-  editForm.manufactureYear = vehicle.value.manufactureYear
-  editForm.condition = (vehicle.value.condition as 'NEW' | 'USED') || 'NEW'
-  editForm.priceAmount = vehicle.value.priceAmount
-  editForm.currency = vehicle.value.currency || 'USD'
-  editForm.mileage = vehicle.value.mileage || 0
-  editForm.transmission = vehicle.value.transmission || 'AUTOMATIC'
-  editForm.engine = vehicle.value.engine || ''
-  editForm.traction = vehicle.value.traction || 'FWD'
-  editForm.financialEntityId = vehicle.value.financialEntityId || (partnersStore.financialEntities[0]?.id || '')
-  isEditOpen.value = true
-}
-
-const handleSaveEdit = async () => {
-  if (!editForm.id) return
-  isSavingEdit.value = true
-  bannerFeedback.value = null
-  try {
-    const updated = await catalogStore.updateVehicle(editForm.id, {
-      financialEntityId: editForm.financialEntityId,
-      brand: editForm.brand,
-      model: editForm.model,
-      manufactureYear: editForm.manufactureYear,
-      condition: editForm.condition,
-      priceAmount: editForm.priceAmount,
-      currency: editForm.currency,
-      mileage: editForm.mileage,
-      transmission: editForm.transmission,
-      engine: editForm.engine,
-      traction: editForm.traction,
-      imagePath: vehicle.value?.imagePath,
-      images: vehicle.value?.images
-    })
-    if (updated) {
-      bannerFeedback.value = 'Especificaciones del vehículo actualizadas exitosamente.'
-      isEditOpen.value = false
-      await catalogStore.fetchVehicleById(editForm.id)
-    } else {
-      bannerFeedback.value = catalogStore.error || 'Error al actualizar el vehículo.'
-    }
-  } catch (err: any) {
-    bannerFeedback.value = err.message || 'Error al actualizar el vehículo.'
-  } finally {
-    isSavingEdit.value = false
-  }
+  if (!vehicle.value?.id) return
+  router.push(`/dealer/inventory/${vehicle.value.id}/edit`)
 }
 
 const handleStatusChange = async (newStatus: string) => {

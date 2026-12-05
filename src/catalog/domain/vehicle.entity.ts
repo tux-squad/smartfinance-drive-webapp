@@ -18,7 +18,9 @@ export class Vehicle {
     public readonly mileage?: number,
     public readonly transmission?: string,
     public readonly engine?: string,
-    public readonly traction?: string
+    public readonly traction?: string,
+    public readonly inspectionVerified?: boolean,
+    public readonly createdAt?: string
   ) {}
 
   /**

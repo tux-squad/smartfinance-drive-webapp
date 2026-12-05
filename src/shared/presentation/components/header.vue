@@ -1,97 +1,9 @@
-<template>
-  <header class="bg-white/80 dark:bg-surface-900/80 backdrop-blur-md border-b border-surface-200/80 dark:border-surface-800 shadow-xs sticky top-0 z-20 transition-colors">
-    <div class="flex justify-between items-center px-4 md:px-8 py-3">
-      <!-- Left side: Mobile Toggle & Breadcrumbs -->
-      <div class="flex items-center space-x-3 text-sm flex-wrap">
-        <!-- Mobile Sidebar Toggle -->
-        <button
-          type="button"
-          @click="layoutStore.toggleMobile"
-          class="lg:hidden p-2 rounded-xl text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
-          aria-label="Abrir menú"
-        >
-          <i class="pi pi-bars text-lg" />
-        </button>
-
-        <!-- Mobile Brand Logo -->
-        <router-link to="/home" class="lg:hidden flex items-center gap-2">
-          <img src="/logo.svg" alt="SmartFinance Logo" class="h-6 w-auto object-contain dark:hidden" />
-          <img src="/logo-white.svg" alt="SmartFinance Logo" class="h-6 w-auto object-contain hidden dark:block" />
-        </router-link>
-
-        <!-- Desktop Quick Slim Toggle -->
-        <button
-          type="button"
-          @click="layoutStore.toggleSlim"
-          v-tooltip.bottom="layoutStore.isSlim ? 'Expandir barra lateral' : 'Contraer a modo Slim'"
-          class="hidden lg:flex items-center justify-center w-8 h-8 rounded-xl text-surface-500 hover:text-surface-900 dark:text-surface-400 dark:hover:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
-        >
-          <i :class="['pi text-sm', layoutStore.isSlim ? 'pi-align-left' : 'pi-align-justify']" />
-        </button>
-
-        <!-- Breadcrumbs matching mockup -->
-        <div class="hidden sm:flex items-center space-x-2 text-xs md:text-sm flex-wrap">
-          <template v-for="(crumb, idx) in breadcrumbTrail" :key="idx">
-            <span v-if="idx > 0" class="text-surface-400 dark:text-surface-600">/</span>
-            <span :class="[idx === breadcrumbTrail.length - 1 ? 'text-blue-900 dark:text-blue-400 font-bold' : 'text-surface-500 dark:text-surface-400 font-medium']">
-              {{ crumb }}
-            </span>
-          </template>
-        </div>
-      </div>
-
-      <!-- Right side: Multi-column Toggle, Language Switcher, Profile, Auth -->
-      <div class="flex items-center space-x-3 md:space-x-4">
-        <!-- Multi-Column Context Rail Toggle -->
-        <button
-          type="button"
-          @click="layoutStore.toggleContextRail"
-          v-tooltip.bottom="layoutStore.isContextRailOpen ? 'Ocultar panel lateral (Multi-Column)' : 'Mostrar panel lateral (Multi-Column)'"
-          class="flex items-center justify-center w-9 h-9 rounded-xl border transition-all"
-          :class="[
-            layoutStore.isContextRailOpen
-              ? 'bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-950/60 dark:border-blue-800 dark:text-blue-400 shadow-xs'
-              : 'border-surface-200 dark:border-surface-700 text-surface-500 hover:text-surface-800 dark:text-surface-400 dark:hover:text-surface-100 hover:bg-surface-50 dark:hover:bg-surface-800'
-          ]"
-        >
-          <i class="pi pi-table text-sm" />
-        </button>
-
-        <!-- Language Switcher -->
-        <LanguageSwitcher />
-
-        <!-- User Profile Pill -->
-        <div class="flex items-center space-x-2.5 md:space-x-3 text-right">
-          <div class="hidden sm:block">
-            <div class="text-xs md:text-sm font-bold text-surface-900 dark:text-surface-100 leading-tight">
-              {{ userDisplayName }}
-            </div>
-            <div class="text-[10px] md:text-[11px] text-surface-500 dark:text-surface-400 font-medium">
-              {{ userRoleSubtitle }}
-            </div>
-          </div>
-          <router-link
-            to="/user"
-            class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#0d2a5c] to-blue-700 text-white flex items-center justify-center font-bold text-xs shadow-xs hover:opacity-90 transition-opacity shrink-0"
-            v-tooltip.bottom="'Ver perfil'"
-          >
-            {{ userInitials }}
-          </router-link>
-        </div>
-
-        <!-- Auth Section / Sign Out -->
-        <div class="pl-2 border-l border-surface-200 dark:border-surface-700">
-          <AuthenticationSection />
-        </div>
-      </div>
-    </div>
-  </header>
-</template>
-
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import Menu from 'primevue/menu'
+import type { MenuItem } from 'primevue/menuitem'
 import { useIamStore } from '@/iam/application/iam.store'
 import { useProfilesStore } from '@/profiles/application/profiles.store'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
@@ -101,12 +13,31 @@ import LanguageSwitcher from './language-switcher.vue'
 import AuthenticationSection from '@/iam/presentation/components/authentication-section.vue'
 
 const $route = useRoute()
+const router = useRouter()
 const { t } = useI18n()
 const iamStore = useIamStore()
 const profilesStore = useProfilesStore()
 const catalogStore = useCatalogStore()
 const partnersStore = usePartnersStore()
 const layoutStore = useLayoutStore()
+
+const userMenuRef = ref<InstanceType<typeof Menu> | null>(null)
+
+onMounted(() => {
+  if (!iamStore.isAuthenticated) return
+  if (iamStore.roles.includes('ROLE_DEALER') && !partnersStore.currentDealership) {
+    partnersStore.fetchMyDealership().catch(() => {})
+  } else if (iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION') && !partnersStore.myFinancialEntity) {
+    partnersStore.fetchMyFinancialEntity().catch(() => {})
+  } else if (
+    !iamStore.roles.includes('ROLE_DEALER') &&
+    !iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION') &&
+    !profilesStore.currentProfile &&
+    iamStore.currentUser?.id
+  ) {
+    profilesStore.fetchProfileByUserId(iamStore.currentUser.id).catch(() => {})
+  }
+})
 
 const currentPanelTitle = computed(() => {
   const roles = iamStore.roles
@@ -136,7 +67,6 @@ const breadcrumbTrail = computed<string[]>(() => {
   const panel = currentPanelTitle.value
   const path = $route.path
 
-  // Dealership portal breadcrumbs matching mockups
   if (path === '/dealer/inventory/new') {
     return [panel, t('header.breadcrumbs.inventory'), t('header.breadcrumbs.addVehicle')]
   }
@@ -158,7 +88,6 @@ const breadcrumbTrail = computed<string[]>(() => {
   if (path === '/home' && iamStore.roles.includes('ROLE_DEALER')) {
     return [panel, t('header.breadcrumbs.dashboard')]
   }
-
   if (path === '/vehicles/compare') {
     return [panel, t('header.breadcrumbs.compareVehicles')]
   }
@@ -175,7 +104,7 @@ const breadcrumbTrail = computed<string[]>(() => {
     return [panel, t('header.breadcrumbs.searchVehicles'), vehicleName]
   }
   if (path.startsWith('/concessionaries/') && path !== '/concessionaries' && path !== '/concessionaries/entities') {
-    const entity = partnersStore.financialEntities.find(e => e.id === $route.params.id)
+    const entity = partnersStore.financialEntities.find((e) => e.id === $route.params.id)
     const entityName = entity ? entity.name : t('header.breadcrumbs.partnerDealer')
     return [panel, t('header.breadcrumbs.alliesPortal'), entityName]
   }
@@ -203,7 +132,23 @@ const breadcrumbTrail = computed<string[]>(() => {
   return [panel, currentSectionSubtitle.value]
 })
 
+const entityLogoUrl = computed(() => {
+  if (iamStore.roles.includes('ROLE_DEALER')) {
+    return partnersStore.currentDealership?.logoUrl || null
+  }
+  if (iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION')) {
+    return partnersStore.myFinancialEntity?.logoUrl || null
+  }
+  return null
+})
+
 const userDisplayName = computed(() => {
+  if (iamStore.roles.includes('ROLE_DEALER') && partnersStore.currentDealership?.name) {
+    return partnersStore.currentDealership.name
+  }
+  if (iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION') && partnersStore.myFinancialEntity?.name) {
+    return partnersStore.myFinancialEntity.name
+  }
   if (profilesStore.currentProfile?.fullName) {
     return profilesStore.currentProfile.fullName
   }
@@ -232,7 +177,135 @@ const userRoleSubtitle = computed(() => {
   if (roles.includes('ROLE_FINANCIAL_INSTITUTION')) return t('header.bankRole')
   return t('header.userRole')
 })
+
+const userMenuItems = computed<MenuItem[]>(() => [
+  {
+    label: t('header.myProfile'),
+    icon: 'pi pi-user',
+    command: () => router.push('/user')
+  },
+  {
+    label: t('header.settings'),
+    icon: 'pi pi-cog',
+    command: () => router.push('/settings')
+  },
+  {
+    separator: true
+  },
+  {
+    label: t('iam.signOut'),
+    icon: 'pi pi-sign-out',
+    command: async () => {
+      await iamStore.signOut()
+      router.push('/iam/sign-in')
+    }
+  }
+])
+
+const toggleUserMenu = (event: Event) => {
+  userMenuRef.value?.toggle(event)
+}
 </script>
 
-<style scoped>
-</style>
+<template>
+  <header class="sticky top-3 z-20 mx-3 sm:mx-4 lg:mx-6 mt-3 rounded-2xl bg-surface-0/95 dark:bg-surface-900/95 backdrop-blur-md border border-surface-200/80 dark:border-surface-800 shadow-xs transition-all duration-200">
+    <div class="flex justify-between items-center px-3 sm:px-5 py-2.5 gap-3">
+      <!-- Left side: Sidebar Toggles & Breadcrumbs -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          @click="layoutStore.toggleMobile"
+          class="lg:hidden w-9 h-9 rounded-full flex items-center justify-center text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 active:scale-95 transition-all"
+          aria-label="Menu"
+        >
+          <i class="pi pi-bars text-base" />
+        </button>
+
+        <router-link to="/vehicles" class="lg:hidden flex items-center gap-2 shrink-0">
+          <img src="/logo.svg" alt="SmartFinance" class="h-6 w-auto object-contain dark:hidden" />
+          <img src="/logo-white.svg" alt="SmartFinance" class="h-6 w-auto object-contain hidden dark:block" />
+        </router-link>
+
+        <button
+          type="button"
+          @click="layoutStore.toggleSlim"
+          v-tooltip.bottom="layoutStore.isSlim ? t('sidebar.expand') : t('sidebar.collapse')"
+          class="hidden lg:flex items-center justify-center w-9 h-9 rounded-full text-surface-500 hover:text-surface-900 dark:text-surface-400 dark:hover:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-800 active:scale-95 transition-all cursor-pointer"
+        >
+          <i :class="['pi text-sm transition-transform duration-200', layoutStore.isSlim ? 'pi-align-left' : 'pi-align-justify']" />
+        </button>
+
+        <!-- Breadcrumbs -->
+        <nav aria-label="Breadcrumb" class="hidden sm:flex items-center gap-2 text-xs md:text-sm min-w-0 truncate">
+          <template v-for="(crumb, idx) in breadcrumbTrail" :key="idx">
+            <i v-if="idx > 0" class="pi pi-chevron-right text-[10px] text-surface-400 dark:text-surface-600 shrink-0" />
+            <span
+              class="truncate"
+              :class="
+                idx === breadcrumbTrail.length - 1
+                  ? 'text-primary font-semibold'
+                  : 'text-surface-500 dark:text-surface-400 font-medium'
+              "
+            >
+              {{ crumb }}
+            </span>
+          </template>
+        </nav>
+      </div>
+
+      <!-- Right side: Tools Rail Toggle, Language Switcher, User Menu Pill -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button
+          type="button"
+          @click="layoutStore.toggleContextRail"
+          v-tooltip.bottom="t('header.breadcrumbs.alliesPortal')"
+          class="flex items-center justify-center w-9 h-9 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
+          :class="
+            layoutStore.isContextRailOpen
+              ? 'bg-primary/10 text-primary ring-1 ring-primary/30'
+              : 'text-surface-500 hover:text-surface-900 dark:text-surface-400 dark:hover:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-800'
+          "
+        >
+          <i class="pi pi-compass text-sm" />
+        </button>
+
+        <LanguageSwitcher />
+
+        <!-- Authenticated User Pill with Dropdown Menu -->
+        <template v-if="iamStore.isAuthenticated">
+          <button
+            type="button"
+            @click="toggleUserMenu"
+            class="flex items-center gap-2.5 pl-2.5 pr-1.5 py-1 rounded-full border border-surface-200/80 dark:border-surface-700/80 bg-surface-50/70 dark:bg-surface-800/50 hover:bg-surface-100 dark:hover:bg-surface-800 transition-all duration-200 active:scale-[0.98] cursor-pointer"
+          >
+            <div class="hidden sm:block text-right max-w-[160px] md:max-w-[220px] min-w-0">
+              <div class="text-xs font-semibold text-surface-900 dark:text-surface-100 leading-tight truncate" :title="userDisplayName">
+                {{ userDisplayName }}
+              </div>
+              <div class="text-[10px] text-surface-500 dark:text-surface-400 font-medium truncate">
+                {{ userRoleSubtitle }}
+              </div>
+            </div>
+
+            <div class="w-8 h-8 rounded-full bg-[#09152e] text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+              <img
+                v-if="entityLogoUrl"
+                :src="entityLogoUrl"
+                :alt="userDisplayName"
+                class="w-full h-full object-contain bg-white p-0.5"
+              />
+              <span v-else>{{ userInitials }}</span>
+            </div>
+
+            <i class="pi pi-chevron-down text-[10px] text-surface-400 pr-1 hidden sm:inline" />
+          </button>
+
+          <Menu ref="userMenuRef" :model="userMenuItems" :popup="true" />
+        </template>
+
+        <!-- Guest Actions -->
+        <AuthenticationSection v-else />
+      </div>
+    </div>
+  </header>
+</template>

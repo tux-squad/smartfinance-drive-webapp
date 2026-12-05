@@ -24,10 +24,20 @@
       </button>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="billingStore.isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">{{ t('b2bMembership.loading') }}</p>
+    <!-- Loading State (Subscription Card Skeleton) -->
+    <div v-if="billingStore.isLoading" aria-busy="true" class="bg-surface-0 dark:bg-surface-900 rounded-2xl border border-surface-200 dark:border-surface-800 p-8 sm:p-10 space-y-6">
+      <div class="flex items-center justify-between border-b border-surface-100 dark:border-surface-800 pb-6">
+        <Skeleton width="14rem" height="2rem" />
+        <Skeleton width="8rem" height="1.25rem" />
+      </div>
+      <Skeleton width="100%" height="5.5rem" borderRadius="12px" />
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Skeleton v-for="n in 3" :key="n" height="3.5rem" borderRadius="10px" />
+      </div>
+      <div class="flex gap-3 pt-2">
+        <Skeleton width="12rem" height="2.75rem" borderRadius="10px" />
+        <Skeleton width="12rem" height="2.75rem" borderRadius="10px" />
+      </div>
     </div>
 
     <!-- Main Subscription Card matching Mockup Screenshot 3 -->
@@ -38,7 +48,7 @@
           <h2 class="text-2xl font-extrabold text-gray-950">
             {{ planName }}
           </h2>
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#e6f7f4] text-[#00a887]">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
             {{ subscriptionStatus }}
           </span>
         </div>
@@ -49,9 +59,9 @@
       </div>
 
       <!-- Return on Investment Highlight Box matching Mockup Screenshot 3 & 8.12 Metrics -->
-      <div class="bg-[#e6f7f4]/60 border border-[#00a887]/20 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="bg-blue-50/60 border border-primary/20 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-4">
-          <div class="w-10 h-10 rounded-xl bg-white text-[#00a887] shadow-2xs border border-[#00a887]/20 flex items-center justify-center font-bold text-lg shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-white text-primary shadow-2xs border border-primary/20 flex items-center justify-center font-bold text-lg shrink-0">
             <i class="pi pi-chart-bar"></i>
           </div>
           <div class="space-y-0.5">
@@ -64,7 +74,7 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-4 text-xs font-semibold text-gray-600 self-end md:self-auto shrink-0 bg-white/80 px-4 py-2 rounded-xl border border-[#00a887]/15">
+        <div class="flex items-center gap-4 text-xs font-semibold text-gray-600 self-end md:self-auto shrink-0 bg-white/80 px-4 py-2 rounded-xl border border-primary/15">
           <div class="text-center">
             <span class="block font-black text-gray-900">{{ vehicleViewsCount }}</span>
             <span class="text-[10px] text-gray-400 font-medium">{{ t('b2bMembership.viewsLabel') }}</span>
@@ -87,15 +97,15 @@
 
           <ul class="space-y-2.5 text-xs text-gray-700 font-medium">
             <li class="flex items-center gap-2.5">
-              <i class="pi pi-check text-[#00a887] font-bold text-xs"></i>
+              <i class="pi pi-check text-primary font-bold text-xs"></i>
               <span>{{ t('b2bMembership.featListings', { max: maxListings }) }}</span>
             </li>
             <li class="flex items-center gap-2.5">
-              <i class="pi pi-check text-[#00a887] font-bold text-xs"></i>
+              <i class="pi pi-check text-primary font-bold text-xs"></i>
               <span>{{ t('b2bMembership.featSimulations', { max: maxSimulations }) }}</span>
             </li>
             <li class="flex items-center gap-2.5">
-              <i class="pi pi-check text-[#00a887] font-bold text-xs"></i>
+              <i class="pi pi-check text-primary font-bold text-xs"></i>
               <span>{{ t('b2bMembership.featCrm') }}</span>
             </li>
           </ul>
@@ -118,7 +128,7 @@
         <button
           type="button"
           @click="isChangePlanOpen = true"
-          class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0a1936] hover:bg-blue-900 text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
+          class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#09152e] hover:bg-blue-900 text-white font-semibold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
         >
           <i class="pi pi-sync text-xs"></i>
           <span>Cambiar Plan / Suscripción Directa</span>
@@ -127,7 +137,7 @@
         <button
           type="button"
           @click="handleDownloadInvoice(billingStore.invoices[0]?.id)"
-          class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
+          class="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
         >
           <i class="pi pi-download text-xs"></i>
           <span>{{ t('b2bMembership.downloadPdf') }}</span>
@@ -186,7 +196,7 @@
             :class="[
               'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
               billingStore.currentSubscription?.planId === plan.id
-                ? 'border-[#00a887] bg-emerald-50/30 ring-2 ring-[#00a887]/20'
+                ? 'border-primary bg-blue-50/40 ring-2 ring-primary/20'
                 : 'border-gray-200 bg-white hover:border-gray-300'
             ]"
           >
@@ -195,7 +205,7 @@
                 <h4 class="font-extrabold text-sm text-gray-950">{{ plan.name }}</h4>
                 <span
                   v-if="billingStore.currentSubscription?.planId === plan.id"
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e6f7f4] text-[#00a887]"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-primary"
                 >
                   Plan Actual
                 </span>
@@ -208,11 +218,11 @@
               
               <ul class="space-y-1.5 pt-2 text-xs text-gray-700">
                 <li class="flex items-center gap-2">
-                  <i class="pi pi-check text-[#00a887] text-[10px]"></i>
+                  <i class="pi pi-check text-primary text-[10px]"></i>
                   <span>Hasta {{ plan.maxVehicleListings }} vehículos activos</span>
                 </li>
                 <li class="flex items-center gap-2">
-                  <i class="pi pi-check text-[#00a887] text-[10px]"></i>
+                  <i class="pi pi-check text-primary text-[10px]"></i>
                   <span>Hasta {{ plan.maxSimulationsPerMonth }} simulaciones/mes</span>
                 </li>
               </ul>
@@ -225,7 +235,7 @@
                 :disabled="billingStore.currentSubscription?.planId === plan.id"
                 :loading="subscribingPlanId === plan.id"
                 class="w-full !rounded-xl !text-xs font-semibold !py-2.5"
-                :class="billingStore.currentSubscription?.planId === plan.id ? '!bg-gray-100 !text-gray-500 !border-gray-200' : '!bg-[#eb8f47] !border-[#eb8f47]'"
+                :class="billingStore.currentSubscription?.planId === plan.id ? '!bg-gray-100 !text-gray-500 !border-gray-200' : ''"
                 @click="handleDirectSubscribe(plan.id)"
               />
               <Button
@@ -352,7 +362,7 @@
                   :class="[
                     'inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold',
                     inv.status === 'PAID'
-                      ? 'bg-[#e6f7f4] text-[#00a887]'
+                      ? 'bg-emerald-50 text-emerald-700'
                       : 'bg-amber-50 text-amber-700'
                   ]"
                 >
@@ -388,7 +398,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'

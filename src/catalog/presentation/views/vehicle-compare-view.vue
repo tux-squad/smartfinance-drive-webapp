@@ -1,7 +1,7 @@
 <template>
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Header Banner -->
-    <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-teal-950 to-emerald-950 p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+    <div class="rounded-2xl bg-[#09152e] p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
       <div class="absolute -right-10 -bottom-10 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
       <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div class="max-w-2xl">
@@ -29,10 +29,21 @@
       </div>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="catalogStore.isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-slate-500 font-medium">Cargando vehículos para comparación...</p>
+    <!-- Loading State (Side-by-Side Comparison Skeleton) -->
+    <div v-if="catalogStore.isLoading" aria-busy="true" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div
+        v-for="n in 2"
+        :key="n"
+        class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-6 space-y-4"
+      >
+        <Skeleton height="2.5rem" borderRadius="10px" />
+        <Skeleton height="12rem" borderRadius="12px" />
+        <Skeleton width="60%" height="1.25rem" />
+        <Skeleton width="40%" height="1.5rem" />
+        <div class="space-y-2 pt-2">
+          <Skeleton v-for="r in 4" :key="r" height="2rem" borderRadius="8px" />
+        </div>
+      </div>
     </div>
 
     <!-- Empty / Not Enough Vehicles State -->
@@ -182,7 +193,7 @@
                 <button
                   type="button"
                   @click="goToSimulation(vehicle1?.id)"
-                  class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs text-center shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all"
+                  class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-sm transition-colors"
                 >
                   Simular este Auto
                 </button>
@@ -200,7 +211,7 @@
                 <button
                   type="button"
                   @click="goToSimulation(vehicle2?.id)"
-                  class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs text-center shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all"
+                  class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-sm transition-colors"
                 >
                   Simular este Auto
                 </button>
@@ -223,7 +234,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 
 const router = useRouter()
