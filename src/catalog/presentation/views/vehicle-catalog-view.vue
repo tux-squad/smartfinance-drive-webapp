@@ -1,7 +1,7 @@
 <template>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Header Banner with Search and Compare Quick-Action -->
-    <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-teal-950 to-emerald-950 p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+    <div class="rounded-2xl bg-[#09152e] p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
       <div class="absolute -right-10 -bottom-10 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
       <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div class="max-w-2xl">
@@ -27,7 +27,7 @@
           </router-link>
           <router-link
             to="/simulations"
-            class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs shadow-lg shadow-emerald-500/30 active:scale-[0.98] transition-all"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs shadow-sm transition-colors"
           >
             <i class="pi pi-calculator"></i>
             <span>Simulador Financiero</span>

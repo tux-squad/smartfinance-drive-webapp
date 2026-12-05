@@ -12,7 +12,7 @@
       </div>
       <h2 class="text-lg font-bold text-gray-900">Vehículo no encontrado</h2>
       <p class="text-xs text-gray-500">No se pudo cargar la información del vehículo para la pre-evaluación.</p>
-      <router-link to="/vehicles" class="inline-flex items-center px-4 py-2 rounded-xl bg-[#eb8f47] text-white text-xs font-semibold">
+      <router-link to="/vehicles" class="inline-flex items-center px-4 py-2 rounded-xl bg-primary hover:bg-primary-emphasis text-white text-xs font-semibold">
         Volver al Catálogo
       </router-link>
     </div>
@@ -118,7 +118,7 @@
             v-model="form.consent"
             type="checkbox"
             required
-            class="h-4 w-4 rounded border-gray-300 text-[#eb8f47] focus:ring-[#eb8f47] mt-0.5 cursor-pointer"
+            class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary mt-0.5 cursor-pointer"
           />
           <label for="termsConsent" class="text-xs text-gray-600 select-none cursor-pointer">
             Autorizo el tratamiento de mis datos para evaluación externa.
@@ -130,7 +130,7 @@
           <button
             type="submit"
             :disabled="isSubmitting || !form.consent"
-            class="w-full py-3.5 px-4 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] disabled:opacity-50 text-white font-bold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
+            class="w-full py-3.5 px-4 rounded-xl bg-primary hover:bg-primary-emphasis disabled:opacity-50 text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
           >
             <i v-if="isSubmitting" class="pi pi-spin pi-spinner text-xs"></i>
             <span>Enviar Solicitud a Bancos</span>

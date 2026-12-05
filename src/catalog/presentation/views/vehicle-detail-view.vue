@@ -22,7 +22,7 @@
       </p>
       <router-link
         to="/vehicles"
-        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0a1936] text-white text-xs font-semibold hover:bg-blue-900 transition-colors"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#09152e] text-white text-xs font-semibold hover:bg-blue-900 transition-colors"
       >
         <i class="pi pi-arrow-left text-xs"></i>
         <span>Volver a Vehículos a buscar</span>
@@ -88,7 +88,7 @@
           <!-- Hero Image -->
           <div class="relative rounded-3xl overflow-hidden border border-gray-200 bg-gray-100 h-96 shadow-xs flex items-center justify-center group">
             <!-- Verified Badge -->
-            <span class="absolute top-4 left-4 z-10 inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-[#00a887] text-white shadow-sm">
+            <span class="absolute top-4 left-4 z-10 inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-primary text-white shadow-sm">
               Vehículo Verificado
             </span>
 
@@ -247,15 +247,15 @@
 
             <div class="space-y-3 text-xs text-gray-700">
               <div class="flex items-start gap-2.5">
-                <i class="pi pi-check-circle text-[#00a887] text-base shrink-0 mt-0.5"></i>
+                <i class="pi pi-check-circle text-emerald-600 text-base shrink-0 mt-0.5"></i>
                 <span>Inspección legal y mecánica realizada por SmartFinance.</span>
               </div>
               <div class="flex items-start gap-2.5">
-                <i class="pi pi-check-circle text-[#00a887] text-base shrink-0 mt-0.5"></i>
+                <i class="pi pi-check-circle text-emerald-600 text-base shrink-0 mt-0.5"></i>
                 <span>Documentación y origen del vehículo verificados ante registros públicos.</span>
               </div>
               <div class="flex items-start gap-2.5">
-                <i class="pi pi-check-circle text-[#00a887] text-base shrink-0 mt-0.5"></i>
+                <i class="pi pi-check-circle text-emerald-600 text-base shrink-0 mt-0.5"></i>
                 <span>Soporte financiero y acompañamiento bancario durante todo el proceso.</span>
               </div>
             </div>
@@ -281,7 +281,7 @@
               <div class="text-3xl font-black text-gray-950">
                 {{ vehicle.formattedPrice }}
               </div>
-              <div class="text-xs font-semibold text-[#eb8f47]">
+              <div class="text-xs font-semibold text-primary">
                 Cuota desde ${{ estimatedMonthlyPayment }}/mes
               </div>
             </div>
@@ -329,7 +329,7 @@
               <button
                 type="button"
                 @click="openProspectModal"
-                class="w-full py-3 px-4 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] text-white font-bold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
+                class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
               >
                 <i class="pi pi-heart text-xs"></i>
                 <span>Estoy interesado (Contactar Asesor)</span>
@@ -742,7 +742,7 @@
             label="Registrar Interés"
             icon="pi pi-send"
             :loading="isProspectSubmitting"
-            class="!text-xs !bg-[#eb8f47] !border-[#eb8f47]"
+            class="!text-xs"
           />
         </div>
       </form>
@@ -783,7 +783,7 @@
           </div>
           <div class="flex justify-between">
             <span class="text-gray-500">Estado:</span>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e6f7f4] text-[#00a887]">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
               {{ scheduledConfirmation.status }}
             </span>
           </div>
@@ -793,7 +793,7 @@
         </div>
 
         <div class="flex justify-end pt-2">
-          <Button label="Entendido" @click="isTestDriveOpen = false" class="!text-xs !bg-[#0a1936]" />
+          <Button label="Entendido" @click="isTestDriveOpen = false" class="!text-xs" />
         </div>
       </div>
 

@@ -231,7 +231,7 @@
               <button
                 type="submit"
                 :disabled="isSubmitting"
-                class="px-6 py-2.5 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] disabled:opacity-50 text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-2"
+                class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-emphasis disabled:opacity-50 text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-2"
               >
                 <i v-if="isSubmitting" class="pi pi-spin pi-spinner text-xs"></i>
                 <span>{{ isSubmitting ? t('publishVehicle.publishing') : t('publishVehicle.publishBtn') }}</span>

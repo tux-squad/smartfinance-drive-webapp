@@ -15,7 +15,7 @@
       <div>
         <router-link
           to="/dealer/inventory/new"
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] text-white font-bold text-xs shadow-xs transition-colors"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs shadow-xs transition-colors"
         >
           <i class="pi pi-plus text-xs"></i>
           <span>{{ t('dealerInventory.addBtn') }}</span>
@@ -44,7 +44,7 @@
       <div>
         <router-link
           to="/dealer/inventory/new"
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#eb8f47] text-white font-semibold text-xs transition-colors"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs transition-colors"
         >
           <i class="pi pi-plus text-xs"></i>
           <span>{{ t('dealerInventory.emptyBtn') }}</span>
@@ -469,7 +469,7 @@
 
         <div class="flex justify-end gap-2 pt-4 border-t border-gray-100 dark:border-surface-800">
           <Button label="Cancelar" text severity="secondary" @click="isEditOpen = false" class="!text-xs" />
-          <Button type="submit" label="Guardar Cambios" icon="pi pi-check" :loading="isSaving" class="!text-xs !bg-[#eb8f47] !border-[#eb8f47]" />
+          <Button type="submit" label="Guardar Cambios" icon="pi pi-check" :loading="isSaving" class="!text-xs" />
         </div>
       </form>
     </Dialog>
