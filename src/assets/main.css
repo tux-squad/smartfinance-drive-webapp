@@ -7,6 +7,9 @@
 @theme {
   --font-sans: InterVariable, sans-serif;
   --font-sans--font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  --color-brand-navy: #09152e;
+  --color-brand-primary: #1d4ed8;
+  --color-brand-accent: #0284c7;
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;

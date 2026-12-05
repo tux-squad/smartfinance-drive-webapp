@@ -1,7 +1,7 @@
 <template>
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
     <!-- Header Banner -->
-    <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-teal-950 to-emerald-950 p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+    <div class="rounded-2xl bg-[#09152e] p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
       <div class="absolute -right-10 -bottom-10 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
       <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div class="max-w-2xl">
@@ -182,7 +182,7 @@
                 <button
                   type="button"
                   @click="goToSimulation(vehicle1?.id)"
-                  class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs text-center shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all"
+                  class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-sm transition-colors"
                 >
                   Simular este Auto
                 </button>
@@ -200,7 +200,7 @@
                 <button
                   type="button"
                   @click="goToSimulation(vehicle2?.id)"
-                  class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs text-center shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all"
+                  class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-sm transition-colors"
                 >
                   Simular este Auto
                 </button>

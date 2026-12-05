@@ -35,10 +35,10 @@ const handleApply = async () => {
 </script>
 
 <template>
-  <div class="rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 p-6 sm:p-8 text-white shadow-2xl relative overflow-hidden space-y-6">
+  <div class="rounded-2xl border border-white/10 bg-[#09152e] p-6 sm:p-8 text-white shadow-xl relative overflow-hidden space-y-6">
     <!-- Glowing background accent -->
     <div class="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
-    <div class="absolute -left-20 -bottom-20 h-72 w-72 rounded-full bg-teal-500/10 blur-3xl pointer-events-none"></div>
+    <div class="absolute -left-20 -bottom-20 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
 
     <!-- Title Header -->
     <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-500/20 pb-5">
@@ -67,7 +67,7 @@ const handleApply = async () => {
     <!-- Main Metrics Bento Grid -->
     <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <!-- Monthly Payment (Highlight) -->
-      <div class="rounded-2xl bg-gradient-to-br from-emerald-950/80 to-slate-900/90 p-5 backdrop-blur-md border border-emerald-500/30 shadow-inner">
+      <div class="rounded-xl bg-white/5 p-5 backdrop-blur-md border border-white/15 shadow-inner">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-300/90">
             {{ t('financing.monthlyPaymentLabel') }}
@@ -121,7 +121,7 @@ const handleApply = async () => {
             <span>VAN:</span>
             <span class="font-bold">{{ simulation.currencySymbol }} {{ simulation.npv.toFixed(2) }}</span>
           </div>
-          <div class="flex items-center justify-between text-xs font-mono text-teal-200">
+          <div class="flex items-center justify-between text-xs font-mono text-blue-200">
             <span>TIR:</span>
             <span class="font-bold">{{ simulation.irr.toFixed(2) }}%</span>
           </div>

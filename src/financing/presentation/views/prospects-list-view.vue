@@ -15,7 +15,7 @@
         <Button
           icon="pi pi-users"
           label="Gestionar Asesores de Ventas"
-          class="!rounded-xl !text-xs !bg-[#eb8f47] !border-[#eb8f47] text-white font-bold shadow-xs hover:opacity-95"
+          class="!rounded-xl !text-xs font-semibold"
           @click="showSalesAgentsDialog = true"
         />
       </div>
@@ -82,7 +82,7 @@
                   :class="[
                     'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold',
                     prospect.status === 'Pre-evaluado' || prospect.status === 'Crédito Aprobado'
-                      ? 'bg-[#e6f7f4] text-[#00a887]'
+                      ? 'bg-emerald-50 text-emerald-700'
                       : 'bg-[#ffe8d6] text-[#c96316]'
                   ]"
                 >
