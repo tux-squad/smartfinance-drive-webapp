@@ -434,6 +434,11 @@ const navItems = computed<NavItem[]>(() => {
   // 4. Comprador / Cliente Final (ROLE_USER)
   return [
     {
+      labelKey: 'nav.dashboard',
+      to: '/home',
+      icon: 'pi-th-large'
+    },
+    {
       labelKey: 'nav.buyerVehicles',
       to: '/vehicles',
       icon: 'pi-car'
