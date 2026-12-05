@@ -454,11 +454,6 @@ const navItems = computed<NavItem[]>(() => {
       icon: 'pi-shield'
     },
     {
-      labelKey: 'nav.buyerDepreciation',
-      to: '/reports/depreciation',
-      icon: 'pi-chart-line'
-    },
-    {
       labelKey: 'nav.buyerConcessionaires',
       to: '/concessionaries',
       icon: 'pi-building'
