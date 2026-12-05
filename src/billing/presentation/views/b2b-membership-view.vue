@@ -24,10 +24,20 @@
       </button>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="billingStore.isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">{{ t('b2bMembership.loading') }}</p>
+    <!-- Loading State (Subscription Card Skeleton) -->
+    <div v-if="billingStore.isLoading" aria-busy="true" class="bg-surface-0 dark:bg-surface-900 rounded-2xl border border-surface-200 dark:border-surface-800 p-8 sm:p-10 space-y-6">
+      <div class="flex items-center justify-between border-b border-surface-100 dark:border-surface-800 pb-6">
+        <Skeleton width="14rem" height="2rem" />
+        <Skeleton width="8rem" height="1.25rem" />
+      </div>
+      <Skeleton width="100%" height="5.5rem" borderRadius="12px" />
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Skeleton v-for="n in 3" :key="n" height="3.5rem" borderRadius="10px" />
+      </div>
+      <div class="flex gap-3 pt-2">
+        <Skeleton width="12rem" height="2.75rem" borderRadius="10px" />
+        <Skeleton width="12rem" height="2.75rem" borderRadius="10px" />
+      </div>
     </div>
 
     <!-- Main Subscription Card matching Mockup Screenshot 3 -->
@@ -388,7 +398,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'

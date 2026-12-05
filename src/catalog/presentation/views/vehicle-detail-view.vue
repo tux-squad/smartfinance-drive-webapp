@@ -1,9 +1,22 @@
 <template>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- Loading State -->
-    <div v-if="catalogStore.isLoading" class="flex flex-col items-center justify-center py-24 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">Cargando detalles oficiales del vehículo...</p>
+    <!-- Loading State (2-Column Skeleton) -->
+    <div v-if="catalogStore.isLoading" aria-busy="true" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7 space-y-4">
+        <Skeleton width="100%" height="24rem" borderRadius="16px" />
+        <div class="grid grid-cols-4 gap-3">
+          <Skeleton v-for="n in 4" :key="n" height="5rem" borderRadius="12px" />
+        </div>
+      </div>
+      <div class="lg:col-span-5 rounded-2xl border border-surface-200 dark:border-surface-800 p-6 space-y-5">
+        <Skeleton width="40%" height="1.25rem" />
+        <Skeleton width="75%" height="2rem" />
+        <Skeleton width="50%" height="2.25rem" />
+        <div class="space-y-3 pt-4 border-t border-surface-100 dark:border-surface-800">
+          <Skeleton height="3rem" borderRadius="12px" />
+          <Skeleton height="3rem" borderRadius="12px" />
+        </div>
+      </div>
     </div>
 
     <!-- Error State -->
@@ -841,7 +854,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
