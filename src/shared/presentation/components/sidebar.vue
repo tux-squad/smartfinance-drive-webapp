@@ -43,20 +43,33 @@
         </div>
 
         <!-- Navigation Links (Scrollable if many items) -->
-        <nav class="flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden pr-0.5 custom-scrollbar">
+        <nav class="relative flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden pr-0.5 custom-scrollbar">
+          <!-- Sliding Active Indicator Pill -->
+          <div
+            v-if="activeIndicator.visible"
+            aria-hidden="true"
+            class="absolute rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 shadow-lg shadow-blue-600/30 pointer-events-none z-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            :style="{
+              transform: `translate3d(${activeIndicator.left}px, ${activeIndicator.top}px, 0)`,
+              width: `${activeIndicator.width}px`,
+              height: `${activeIndicator.height}px`
+            }"
+          />
+
           <router-link
             v-for="item in navItems"
             :key="item.to"
+            :ref="(el) => setNavItemRef(item.to, el)"
             :to="item.to"
             @click="layoutStore.closeMobile"
             v-tooltip.right="!isExpanded ? t(item.labelKey) : undefined"
-            class="relative flex items-center rounded-2xl transition-all duration-200 group"
+            class="relative z-10 flex items-center rounded-2xl transition-all duration-200 group"
             :class="[
               !isExpanded
                 ? 'w-11 h-11 mx-auto justify-center'
                 : 'px-3.5 py-2.5 justify-between w-full text-xs font-medium hover:translate-x-1',
               isCurrentRoute(item.to)
-                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white font-semibold shadow-lg shadow-blue-600/30'
+                ? 'text-white font-semibold'
                 : 'text-slate-300 hover:bg-white/10 hover:text-white'
             ]"
           >
@@ -166,7 +179,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useIamStore } from '@/iam/application/iam.store'
@@ -179,6 +192,54 @@ const layoutStore = useLayoutStore()
 
 const isHovered = ref(false)
 const isExpanded = computed(() => !layoutStore.isSlim || isHovered.value || layoutStore.isMobileOpen)
+
+const navItemRefs = new Map<string, HTMLElement>()
+const activeIndicator = reactive({
+  visible: false,
+  top: 0,
+  left: 0,
+  width: 0,
+  height: 0
+})
+
+const setNavItemRef = (key: string, el: any) => {
+  const domEl: HTMLElement | null = el?.$el ?? el ?? null
+  if (domEl) {
+    navItemRefs.set(key, domEl)
+  } else {
+    navItemRefs.delete(key)
+  }
+}
+
+const updateActiveIndicator = async () => {
+  await nextTick()
+  const activeItem = navItems.value.find((item) => isCurrentRoute(item.to))
+  if (!activeItem) {
+    activeIndicator.visible = false
+    return
+  }
+  const el = navItemRefs.get(activeItem.to)
+  if (!el) {
+    activeIndicator.visible = false
+    return
+  }
+  activeIndicator.top = el.offsetTop
+  activeIndicator.left = el.offsetLeft
+  activeIndicator.width = el.offsetWidth
+  activeIndicator.height = el.offsetHeight
+  activeIndicator.visible = true
+}
+
+onMounted(() => {
+  updateActiveIndicator()
+})
+
+watch(
+  () => [$route.path, isExpanded.value, iamStore.roles.join(',')],
+  () => {
+    updateActiveIndicator()
+  }
+)
 
 interface NavItem {
   labelKey: string
