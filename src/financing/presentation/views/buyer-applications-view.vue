@@ -729,6 +729,13 @@ onMounted(async () => {
 
   if (isBankOnly.value) {
     await analyticsStore.fetchFinancialInstitutionAnalytics()
+
+    // Refresh cached applications missing applicantName via GET /api/v1/credit-applications/{id}
+    const appsMissingName = financingStore.creditApplications.filter(app => !app.applicantName && app.id)
+    if (appsMissingName.length > 0) {
+      await Promise.allSettled(appsMissingName.map(app => financingStore.fetchCreditApplicationById(app.id)))
+    }
+
     const uniqueUserIds = Array.from(
       new Set(
         financingStore.creditApplications
