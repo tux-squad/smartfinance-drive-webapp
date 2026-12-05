@@ -49,13 +49,6 @@ const handleSubmit = () => {
     localError.value = 'El RUC corporativo debe tener exactamente 11 dígitos.'
     return
   }
-  if (!resolvedCompanyName.value.trim()) {
-    localError.value =
-      props.accountType === 'dealer'
-        ? 'Ingresa la razón social de la concesionaria.'
-        : 'Ingresa el nombre de la entidad financiera.'
-    return
-  }
 
   emit('submit', {
     ruc: ruc.value,

@@ -11,9 +11,7 @@ import SignUpCredentialsStep, {
 import SignUpIdentityStep, { type IdentityPayload } from '../components/sign-up-identity-step.vue'
 import SignUpBusinessStep, { type BusinessPayload } from '../components/sign-up-business-step.vue'
 import { useIamStore } from '../../application/iam.store'
-import { SignUpCommand } from '../../domain/sign-up.command'
-import { SignInCommand } from '../../domain/sign-in.command'
-import { RoleRequestCommand } from '../../domain/role-request.command'
+import type { OnboardingAccountType } from '../../infrastructure/verification.resource'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -23,20 +21,19 @@ const iamStore = useIamStore()
 const currentStep = ref<number>(1)
 const accountType = ref<AccountType>('buyer')
 const credentials = ref<CredentialsPayload | null>(null)
-const identity = ref<IdentityPayload | null>(null)
 const resumeVerification = ref(false)
-const registrationCreated = ref(false)
 
 onMounted(() => {
   iamStore.error = null
   iamStore.successMessage = null
   iamStore.emailVerified = false
+  iamStore.emailVerificationToken = null
+  iamStore.onboardingToken = null
   iamStore.reniecData = null
   iamStore.sunatData = null
 
   if (route.query.step === 'verify') {
     resumeVerification.value = true
-    registrationCreated.value = true
     const queryEmail = typeof route.query.email === 'string' ? route.query.email : ''
     if (queryEmail) {
       credentials.value = {
@@ -49,34 +46,26 @@ onMounted(() => {
   }
 })
 
-const steps = computed(() => {
-  const base = [
-    { step: 1, title: t('iam.signUpSteps.credentials') },
-    { step: 2, title: t('iam.signUpSteps.identity') }
-  ]
-  if (accountType.value !== 'buyer') {
-    base.push({ step: 3, title: t('iam.signUpSteps.business') })
+const steps = computed(() => [
+  { step: 1, title: t('iam.signUpSteps.credentials') },
+  {
+    step: 2,
+    title:
+      accountType.value === 'buyer'
+        ? t('iam.signUpSteps.identity')
+        : t('iam.signUpSteps.business')
   }
-  return base
-})
+])
+
+const mapAccountType = (type: AccountType): OnboardingAccountType => {
+  if (type === 'dealer') return 'DEALERSHIP'
+  if (type === 'bank') return 'FINANCIAL_INSTITUTION'
+  return 'BUYER'
+}
 
 const handleSendOtp = async (payload: CredentialsPayload) => {
   accountType.value = payload.accountType
   credentials.value = payload
-
-  if (!registrationCreated.value) {
-    const ok = await iamStore.signUp(
-      new SignUpCommand({
-        username: payload.email,
-        email: payload.email,
-        password: payload.password,
-        roles: ['ROLE_USER']
-      })
-    )
-    if (!ok) return
-    registrationCreated.value = true
-  }
-
   await iamStore.sendEmailOtp(payload.email)
 }
 
@@ -100,7 +89,7 @@ const handleLookupRuc = async (ruc: string) => {
   await iamStore.lookupRuc(ruc)
 }
 
-const completeOnboardingAndSignIn = async (identityPayload: IdentityPayload, businessPayload?: BusinessPayload) => {
+const handleIdentitySubmit = async (identityPayload: IdentityPayload) => {
   const email = credentials.value?.email
   if (!email) {
     iamStore.error = 'Falta el correo electrónico de la cuenta.'
@@ -108,10 +97,41 @@ const completeOnboardingAndSignIn = async (identityPayload: IdentityPayload, bus
     return
   }
 
-  const verifiedOk = await iamStore.verifyOnboardingIdentity({
+  // Legacy resume flow when user came from PENDING_VERIFICATION without password
+  if (resumeVerification.value && !credentials.value?.password) {
+    const ok = await iamStore.verifyOnboardingIdentity({
+      email,
+      dni: identityPayload.dni,
+      fullLegalNames: identityPayload.fullLegalNames || undefined,
+      dateOfBirth: identityPayload.dateOfBirth,
+      phoneCountryCode: identityPayload.phoneCountryCode,
+      mobilePhone: identityPayload.mobilePhone,
+      monthlyIncomeAmount: identityPayload.monthlyIncomeAmount,
+      monthlyIncomeCurrency: identityPayload.monthlyIncomeCurrency,
+      employmentStatus: identityPayload.employmentStatus
+    })
+    if (ok) {
+      iamStore.successMessage = t('iam.signUpSuccess')
+      router.push({ name: 'sign-in' })
+    }
+    return
+  }
+
+  const verificationToken = iamStore.emailVerificationToken
+  if (!verificationToken || !credentials.value?.password) {
+    iamStore.error = 'Debes verificar tu correo electrónico antes de completar el registro.'
+    currentStep.value = 1
+    return
+  }
+
+  const ok = await iamStore.completeOnboarding({
+    accountType: 'BUYER',
     email,
+    password: credentials.value.password,
+    termsAccepted: credentials.value.termsAccepted,
+    verificationToken,
     dni: identityPayload.dni,
-    fullLegalNames: identityPayload.fullLegalNames,
+    fullLegalNames: identityPayload.fullLegalNames || undefined,
     dateOfBirth: identityPayload.dateOfBirth,
     phoneCountryCode: identityPayload.phoneCountryCode,
     mobilePhone: identityPayload.mobilePhone,
@@ -119,67 +139,33 @@ const completeOnboardingAndSignIn = async (identityPayload: IdentityPayload, bus
     monthlyIncomeCurrency: identityPayload.monthlyIncomeCurrency,
     employmentStatus: identityPayload.employmentStatus
   })
-  if (!verifiedOk) return
 
-  if (!credentials.value?.password) {
-    iamStore.successMessage = t('iam.signUpSuccess')
-    router.push({ name: 'sign-in' })
-    return
+  if (ok) {
+    router.push('/vehicles')
   }
-
-  const signedIn = await iamStore.signIn(
-    new SignInCommand({
-      username: email,
-      password: credentials.value.password
-    })
-  )
-  if (!signedIn) {
-    router.push({ name: 'sign-in' })
-    return
-  }
-
-  if (businessPayload && accountType.value !== 'buyer') {
-    const userId = iamStore.currentUser?.id || localStorage.getItem('user_id') || ''
-    const roleCmd = new RoleRequestCommand({
-      userId,
-      ruc: businessPayload.ruc,
-      companyName: businessPayload.companyName
-    })
-
-    if (accountType.value === 'dealer') {
-      const ok = await iamStore.requestDealerRole(roleCmd)
-      if (!ok) return
-      router.push('/dealer/inventory')
-      return
-    }
-
-    if (accountType.value === 'bank') {
-      const ok = await iamStore.requestFinancialInstitutionRole(roleCmd)
-      if (!ok) return
-      router.push('/concessionaries/entities')
-      return
-    }
-  }
-
-  router.push('/vehicles')
 }
 
-const handleIdentitySubmit = async (payload: IdentityPayload) => {
-  identity.value = payload
-  if (accountType.value === 'buyer') {
-    await completeOnboardingAndSignIn(payload)
+const handleBusinessSubmit = async (businessPayload: BusinessPayload) => {
+  const email = credentials.value?.email
+  const verificationToken = iamStore.emailVerificationToken
+  if (!email || !verificationToken || !credentials.value?.password) {
+    iamStore.error = 'Debes verificar tu correo electrónico antes de completar el registro.'
+    currentStep.value = 1
     return
   }
-  iamStore.error = null
-  currentStep.value = 3
-}
 
-const handleBusinessSubmit = async (payload: BusinessPayload) => {
-  if (!identity.value) {
-    currentStep.value = 2
-    return
+  const ok = await iamStore.completeOnboarding({
+    accountType: mapAccountType(accountType.value),
+    email,
+    password: credentials.value.password,
+    termsAccepted: credentials.value.termsAccepted,
+    verificationToken,
+    ruc: businessPayload.ruc
+  })
+
+  if (ok) {
+    router.push(accountType.value === 'dealer' ? '/dealer/inventory' : '/concessionaries/entities')
   }
-  await completeOnboardingAndSignIn(identity.value, payload)
 }
 </script>
 
@@ -196,7 +182,7 @@ const handleBusinessSubmit = async (payload: BusinessPayload) => {
         </p>
       </div>
 
-      <!-- Clean Stepper -->
+      <!-- Clean 2-Step Progress -->
       <nav aria-label="Progress" class="flex items-center gap-2">
         <div
           v-for="(item, idx) in steps"
@@ -252,7 +238,7 @@ const handleBusinessSubmit = async (payload: BusinessPayload) => {
         <span class="text-sm">{{ iamStore.error }}</span>
       </Message>
 
-      <!-- Active Step -->
+      <!-- Step 1: Account & Email OTP -->
       <SignUpCredentialsStep
         v-show="currentStep === 1"
         :initial-email="credentials?.email"
@@ -267,26 +253,29 @@ const handleBusinessSubmit = async (payload: BusinessPayload) => {
         @continue="handleCredentialsContinue"
       />
 
+      <!-- Step 2A: Buyer Identity (RENIEC) -->
       <SignUpIdentityStep
+        v-if="accountType === 'buyer'"
         v-show="currentStep === 2"
         :is-looking-up-dni="iamStore.isLookingUpDni"
         :is-submitting="iamStore.isLoading"
-        :is-final-step="accountType === 'buyer'"
+        :is-final-step="true"
         :reniec-full-name="iamStore.reniecData?.fullLegalName"
         @lookup-dni="handleLookupDni"
         @back="currentStep = 1"
         @submit="handleIdentitySubmit"
       />
 
+      <!-- Step 2B: Dealership / Financial Institution (SUNAT) -->
       <SignUpBusinessStep
-        v-if="accountType !== 'buyer'"
-        v-show="currentStep === 3"
+        v-else
+        v-show="currentStep === 2"
         :account-type="accountType"
         :is-looking-up-ruc="iamStore.isLookingUpRuc"
         :is-submitting="iamStore.isLoading"
         :sunat-razon-social="iamStore.sunatData?.razonSocial"
         @lookup-ruc="handleLookupRuc"
-        @back="currentStep = 2"
+        @back="currentStep = 1"
         @submit="handleBusinessSubmit"
       />
 

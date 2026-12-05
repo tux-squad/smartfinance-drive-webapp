@@ -81,10 +81,6 @@ const handleSubmit = () => {
     localError.value = 'El DNI debe tener exactamente 8 dígitos.'
     return
   }
-  if (!cleanName) {
-    localError.value = 'Ingresa tus nombres y apellidos legales.'
-    return
-  }
   if (!dateOfBirth.value) {
     localError.value = 'Ingresa tu fecha de nacimiento.'
     return
