@@ -74,10 +74,9 @@ const routes: Array<RouteRecordRaw> = [
         children: projectionsRoutes
       },
       {
+        // AI Consultation is disabled until the backend endpoint is enabled
         path: 'consultation',
-        name: 'ai-consultation',
-        component: () => import('@/financing/presentation/views/ai-consultation-view.vue'),
-        meta: { title: 'Consulta IA' }
+        redirect: '/home'
       },
       {
         path: 'reports/applications',

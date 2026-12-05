@@ -391,7 +391,7 @@
       </div>
 
       <!-- Quick Action Bento Cards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-surface-0 dark:bg-surface-900 p-6 rounded-3xl border border-surface-200 dark:border-surface-800 shadow-xs hover:shadow-md hover:border-primary/40 dark:hover:border-primary/40 transition-all space-y-4">
           <div class="w-12 h-12 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center text-xl shadow-xs">
             <i class="pi pi-car"></i>
@@ -416,20 +416,6 @@
           </div>
           <router-link to="/simulations/new" class="inline-flex items-center text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline gap-1.5 pt-1">
             <span>{{ t('home.simulationsBtn') }}</span>
-            <i class="pi pi-arrow-right text-[10px]"></i>
-          </router-link>
-        </div>
-
-        <div class="bg-surface-0 dark:bg-surface-900 p-6 rounded-3xl border border-surface-200 dark:border-surface-800 shadow-xs hover:shadow-md hover:border-purple-500/40 dark:hover:border-purple-500/40 transition-all space-y-4">
-          <div class="w-12 h-12 bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center text-xl shadow-xs">
-            <i class="pi pi-sparkles"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-surface-900 dark:text-surface-0 text-base">{{ t('dashboard.buyer.aiTitle') }}</h3>
-            <p class="text-surface-500 dark:text-surface-400 text-xs mt-1 leading-relaxed">{{ t('dashboard.buyer.aiDesc') }}</p>
-          </div>
-          <router-link to="/consultation" class="inline-flex items-center text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline gap-1.5 pt-1">
-            <span>{{ t('dashboard.buyer.aiBtn') }}</span>
             <i class="pi pi-arrow-right text-[10px]"></i>
           </router-link>
         </div>
