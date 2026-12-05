@@ -73,24 +73,24 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <!-- Nombres -->
               <div class="space-y-1.5">
-                <label class="block text-xs font-semibold text-gray-700">Nombres <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.firstNameLabel') }} <span class="text-rose-500">*</span></label>
                 <input
                   v-model="form.firstName"
                   type="text"
                   required
-                  placeholder="Carlos"
+                  :placeholder="t('profileView.firstNamePlaceholder')"
                   class="w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-2xs"
                 />
               </div>
 
               <!-- Apellidos -->
               <div class="space-y-1.5">
-                <label class="block text-xs font-semibold text-gray-700">Apellidos <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.lastNameLabel') }} <span class="text-rose-500">*</span></label>
                 <input
                   v-model="form.lastName"
                   type="text"
                   required
-                  placeholder="Mendoza"
+                  :placeholder="t('profileView.lastNamePlaceholder')"
                   class="w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-2xs"
                 />
               </div>
@@ -99,7 +99,7 @@
             <!-- DNI -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-semibold text-gray-700">DNI / Documento de Identidad (8 dígitos) <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.dniLabel') }} <span class="text-rose-500">*</span></label>
                 <button
                   type="button"
                   :disabled="form.dni.length !== 8 || isQueryingReniec"
@@ -107,7 +107,7 @@
                   class="text-[11px] font-medium text-blue-600 hover:text-blue-700 disabled:text-gray-400 flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
                   <i :class="['pi', isQueryingReniec ? 'pi-spin pi-spinner' : 'pi-search', 'text-[10px]']" />
-                  <span>{{ isQueryingReniec ? 'Consultando...' : 'Consultar RENIEC' }}</span>
+                  <span>{{ isQueryingReniec ? t('profileView.queryingReniec') : t('profileView.queryReniecBtn') }}</span>
                 </button>
               </div>
               <input
@@ -134,8 +134,8 @@
             <!-- Fecha de Nacimiento (Mayor de 18 años) -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-semibold text-gray-700">Fecha de Nacimiento <span class="text-rose-500">*</span></label>
-                <span class="text-[10px] text-gray-400">Mayor de 18 años</span>
+                <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.dobLabel') }} <span class="text-rose-500">*</span></label>
+                <span class="text-[10px] text-gray-400">{{ t('profileView.dobHint') }}</span>
               </div>
               <input
                 v-model="form.dateOfBirth"
@@ -149,7 +149,7 @@
 
             <!-- Correo Electrónico -->
             <div class="space-y-1.5">
-              <label class="block text-xs font-semibold text-gray-700">Correo Electrónico <span class="text-rose-500">*</span></label>
+              <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.emailLabel') }} <span class="text-rose-500">*</span></label>
               <input
                 v-model="form.email"
                 type="email"
@@ -162,12 +162,12 @@
             <!-- Teléfono / Celular -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-semibold text-gray-700">Teléfono / Celular <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.phoneLabel') }} <span class="text-rose-500">*</span></label>
                 <span v-if="phoneValidationStatus === 'valid'" class="text-[10px] font-bold text-emerald-600 flex items-center gap-1">
-                  <i class="pi pi-check-circle"></i> Celular válido
+                  <i class="pi pi-check-circle"></i> {{ t('profileView.phoneValid') }}
                 </span>
                 <span v-else-if="phoneValidationStatus === 'invalid'" class="text-[10px] font-medium text-rose-500 flex items-center gap-1">
-                  <i class="pi pi-exclamation-circle"></i> 9 dígitos (inicia con 9)
+                  <i class="pi pi-exclamation-circle"></i> {{ t('profileView.phoneInvalid') }}
                 </span>
               </div>
               <div class="relative">
@@ -190,7 +190,7 @@
                 />
               </div>
               <p class="text-[10px] text-gray-400">
-                Formato oficial de 9 dígitos para Perú. Ejemplo: 987 654 321.
+                {{ t('profileView.phoneHint') }}
               </p>
             </div>
           </div>
@@ -205,8 +205,8 @@
               <i class="pi pi-wallet text-sm"></i>
             </div>
             <div>
-              <h2 class="text-base font-bold text-gray-900">Perfil Financiero</h2>
-              <p class="text-xs text-gray-500">Datos para evaluar capacidad de pago y tasas preferenciales</p>
+              <h2 class="text-base font-bold text-gray-900">{{ t('profileView.financialProfileTitle') }}</h2>
+              <p class="text-xs text-gray-500">{{ t('profileView.financialProfileSubtitle') }}</p>
             </div>
           </div>
 
@@ -214,7 +214,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <!-- Ingreso Mensual -->
               <div class="space-y-1.5">
-                <label class="block text-xs font-semibold text-gray-700">Ingreso Mensual Neto</label>
+                <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.netMonthlyIncomeLabel') }}</label>
                 <div class="relative">
                   <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs text-gray-400 font-bold">
                     {{ form.currency === 'USD' ? '$' : 'S/' }}
@@ -233,41 +233,41 @@
 
               <!-- Moneda Declarada -->
               <div class="space-y-1.5">
-                <label class="block text-xs font-semibold text-gray-700">Moneda de Ingresos</label>
+                <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.incomeCurrencyLabel') }}</label>
                 <select
                   v-model="form.currency"
                   class="w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-2xs cursor-pointer"
                 >
-                  <option value="PEN">Soles (PEN - S/)</option>
-                  <option value="USD">Dólares (USD - $)</option>
+                  <option value="PEN">{{ t('profileView.currencyPen') }}</option>
+                  <option value="USD">{{ t('profileView.currencyUsd') }}</option>
                 </select>
               </div>
             </div>
 
             <!-- Situación Laboral -->
             <div class="space-y-1.5">
-              <label class="block text-xs font-semibold text-gray-700">Situación Laboral</label>
+              <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.employmentStatusLabel') }}</label>
               <select
                 v-model="form.employmentStatus"
                 class="w-full px-3.5 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-2xs cursor-pointer"
               >
-                <option value="dependent">Dependiente - Tiempo Completo (Planilla)</option>
-                <option value="independent">Independiente con RUC (4ta / 5ta categoría)</option>
-                <option value="business">Empresario / Accionista (3ra categoría)</option>
+                <option value="dependent">{{ t('profileView.empDependent') }}</option>
+                <option value="independent">{{ t('profileView.empIndependent') }}</option>
+                <option value="business">{{ t('profileView.empBusiness') }}</option>
               </select>
             </div>
 
             <!-- Acreditación Crediticia Badge Box -->
             <div class="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-gray-700">Historial Crediticio</span>
+                <span class="text-xs font-bold text-gray-700">{{ t('profileView.creditHistoryLabel') }}</span>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
                   <i class="pi pi-check-circle mr-1 text-[10px]"></i>
-                  Acreditado SBS
+                  {{ t('profileView.sbsAccreditedBadge') }}
                 </span>
               </div>
               <p class="text-[11px] text-gray-500 leading-relaxed">
-                Tus datos financieros te permiten acceder a pre-aprobaciones automáticas en menos de 24 horas a través de nuestras entidades bancarias aliadas.
+                {{ t('profileView.creditHistoryDesc') }}
               </p>
             </div>
           </div>
@@ -281,15 +281,15 @@
                 <i class="pi pi-building text-sm"></i>
               </div>
               <div>
-                <h2 class="text-base font-bold text-gray-900">Datos de la Concesionaria</h2>
-                <p class="text-xs text-gray-500">Identidad comercial y registro oficial de la agencia</p>
+                <h2 class="text-base font-bold text-gray-900">{{ t('profileView.dealerDataTitle') }}</h2>
+                <p class="text-xs text-gray-500">{{ t('profileView.dealerDataSubtitle') }}</p>
               </div>
             </div>
 
             <div class="space-y-4">
               <!-- Razón Social / Nombre Comercial -->
               <div class="space-y-1.5">
-                <label class="block text-xs font-semibold text-gray-700">Nombre Comercial de la Concesionaria</label>
+                <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.dealerBusinessNameLabel') }}</label>
                 <input
                   v-model="dealerBusinessName"
                   type="text"
@@ -300,7 +300,7 @@
 
               <!-- RUC SUNAT -->
               <div class="space-y-1.5">
-                <label class="block text-xs font-semibold text-gray-700">Número de RUC (SUNAT CIIU 451)</label>
+                <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.dealerRucLabel') }}</label>
                 <div class="flex items-center gap-2">
                   <input
                     v-model="dealerRuc"
@@ -309,14 +309,14 @@
                     class="flex-1 px-3.5 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-xs font-mono font-semibold text-gray-700 cursor-not-allowed shadow-2xs"
                   />
                   <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-[10px] font-bold shrink-0">
-                    Verificado
+                    {{ t('profileView.verifiedBadge') }}
                   </span>
                 </div>
               </div>
 
               <!-- Dirección Física -->
               <div class="space-y-1.5">
-                <label class="block text-xs font-semibold text-gray-700">Sede Principal / Showroom</label>
+                <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.dealerAddressLabel') }}</label>
                 <input
                   v-model="dealerAddress"
                   type="text"
@@ -329,17 +329,17 @@
               <div class="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3">
                 <div class="flex items-center justify-between">
                   <div>
-                    <span class="text-xs font-bold text-gray-800">Inventario Activo</span>
-                    <div class="text-[11px] text-gray-500">Unidades publicadas en el catálogo</div>
+                    <span class="text-xs font-bold text-gray-800">{{ t('profileView.activeInventoryTitle') }}</span>
+                    <div class="text-[11px] text-gray-500">{{ t('profileView.activeInventorySubtitle') }}</div>
                   </div>
-                  <span class="text-lg font-black text-gray-900">{{ dealerVehiclesCount }} autos</span>
+                  <span class="text-lg font-black text-gray-900">{{ t('profileView.carsCount', { count: dealerVehiclesCount }) }}</span>
                 </div>
                 <div class="flex items-center gap-2 pt-1">
                   <router-link
                     to="/dealer/inventory"
                     class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800"
                   >
-                    <span>Gestionar inventario</span>
+                    <span>{{ t('profileView.manageInventoryLink') }}</span>
                     <i class="pi pi-arrow-right text-[10px]"></i>
                   </router-link>
                   <span class="text-gray-300">•</span>
@@ -347,7 +347,7 @@
                     to="/dealer/settings/appearance"
                     class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-gray-900"
                   >
-                    <span>Apariencia avanzada</span>
+                    <span>{{ t('profileView.advancedAppearanceLink') }}</span>
                     <i class="pi pi-external-link text-[10px]"></i>
                   </router-link>
                 </div>
@@ -362,8 +362,8 @@
                 <i class="pi pi-image text-sm"></i>
               </div>
               <div>
-                <h2 class="text-base font-bold text-gray-900">Identidad Visual de la Tienda</h2>
-                <p class="text-xs text-gray-500">Logotipo y portada visibles en el directorio de concesionarias</p>
+                <h2 class="text-base font-bold text-gray-900">{{ t('profileView.dealerVisualTitle') }}</h2>
+                <p class="text-xs text-gray-500">{{ t('profileView.dealerVisualSubtitle') }}</p>
               </div>
             </div>
 
@@ -395,10 +395,10 @@
                   >
                     <i v-if="isUploadingDealerLogo" class="pi pi-spin pi-spinner text-xs text-blue-600"></i>
                     <i v-else class="pi pi-upload text-xs text-blue-600"></i>
-                    <span>{{ isUploadingDealerLogo ? 'Subiendo...' : 'Subir Logotipo' }}</span>
+                    <span>{{ isUploadingDealerLogo ? t('profileView.uploading') : t('profileView.uploadLogoBtn') }}</span>
                   </button>
                   <p class="text-[10px] text-slate-400">
-                    PNG, JPG, WebP o SVG. Recomendado 400x400 px.
+                    {{ t('profileView.dealerLogoHint') }}
                   </p>
                 </div>
               </div>
@@ -406,8 +406,8 @@
               <!-- Banner Upload Row -->
               <div class="space-y-1.5 pt-3 border-t border-gray-100">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-gray-700">Banner de Portada</span>
-                  <span class="text-[10px] font-mono text-gray-400">Recomendado 1200x400 px</span>
+                  <span class="text-xs font-semibold text-gray-700">{{ t('profileView.coverBannerLabel') }}</span>
+                  <span class="text-[10px] font-mono text-gray-400">{{ t('profileView.recommendedBannerSize') }}</span>
                 </div>
                 <input
                   ref="dealerBannerInputRef"
@@ -425,16 +425,16 @@
                     <div class="absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1.5">
                       <i v-if="isUploadingDealerBanner" class="pi pi-spin pi-spinner text-xs"></i>
                       <i v-else class="pi pi-image text-xs"></i>
-                      <span>{{ isUploadingDealerBanner ? 'Subiendo banner...' : 'Cambiar Banner' }}</span>
+                      <span>{{ isUploadingDealerBanner ? t('profileView.uploadingBanner') : t('profileView.changeBanner') }}</span>
                     </div>
                   </template>
                   <template v-else>
                     <i v-if="isUploadingDealerBanner" class="pi pi-spin pi-spinner text-blue-600 text-lg mb-1"></i>
                     <i v-else class="pi pi-images text-slate-400 text-xl mb-1 group-hover:text-blue-600 transition-colors"></i>
                     <span class="text-xs font-semibold text-slate-700">
-                      {{ isUploadingDealerBanner ? 'Subiendo banner...' : 'Subir Banner de Portada' }}
+                      {{ isUploadingDealerBanner ? t('profileView.uploadingBanner') : t('profileView.uploadCoverBanner') }}
                     </span>
-                    <span class="text-[10px] text-slate-400">Clic para seleccionar imagen</span>
+                    <span class="text-[10px] text-slate-400">{{ t('profileView.clickToSelectImage') }}</span>
                   </template>
                 </div>
               </div>
@@ -449,8 +449,8 @@
               <i class="pi pi-building-columns text-sm"></i>
             </div>
             <div>
-              <h2 class="text-base font-bold text-gray-900">Identidad Institucional</h2>
-              <p class="text-xs text-gray-500">Entidad bancaria y productos crediticios ofertados</p>
+              <h2 class="text-base font-bold text-gray-900">{{ t('profileView.bankIdentityTitle') }}</h2>
+              <p class="text-xs text-gray-500">{{ t('profileView.bankIdentitySubtitle') }}</p>
             </div>
           </div>
 
@@ -458,7 +458,7 @@
             <!-- Institutional Multimedia (Logo & Banner) -->
             <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-4">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-800">Recursos Multimedia del Banco</span>
+                <span class="text-xs font-bold text-slate-800">{{ t('profileView.bankMediaTitle') }}</span>
               </div>
 
               <!-- Logo Upload Row -->
@@ -488,10 +488,10 @@
                   >
                     <i v-if="isUploadingLogo" class="pi pi-spin pi-spinner text-xs text-blue-600"></i>
                     <i v-else class="pi pi-upload text-xs text-blue-600"></i>
-                    <span>{{ isUploadingLogo ? 'Subiendo...' : 'Subir Logotipo' }}</span>
+                    <span>{{ isUploadingLogo ? t('profileView.uploading') : t('profileView.uploadLogoBtn') }}</span>
                   </button>
                   <p class="text-[10px] text-slate-400">
-                    PNG, JPG, WebP o SVG con fondo transparente.
+                    {{ t('profileView.bankLogoHint') }}
                   </p>
                 </div>
               </div>
@@ -499,8 +499,8 @@
               <!-- Banner Upload Row -->
               <div class="space-y-1.5 pt-2 border-t border-slate-200/60">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold text-slate-700">Banner Promocional</span>
-                  <span class="text-[10px] font-mono text-slate-400">Recomendado 1200x400 px</span>
+                  <span class="text-[11px] font-bold text-slate-700">{{ t('profileView.promoBannerLabel') }}</span>
+                  <span class="text-[10px] font-mono text-slate-400">{{ t('profileView.recommendedBannerSize') }}</span>
                 </div>
                 <input
                   ref="bannerInputRef"
@@ -518,16 +518,16 @@
                     <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1.5 backdrop-blur-2xs">
                       <i v-if="isUploadingBanner" class="pi pi-spin pi-spinner text-xs"></i>
                       <i v-else class="pi pi-image text-xs"></i>
-                      <span>{{ isUploadingBanner ? 'Subiendo banner...' : 'Cambiar Banner' }}</span>
+                      <span>{{ isUploadingBanner ? t('profileView.uploadingBanner') : t('profileView.changeBanner') }}</span>
                     </div>
                   </template>
                   <template v-else>
                     <i v-if="isUploadingBanner" class="pi pi-spin pi-spinner text-blue-600 text-lg mb-0.5"></i>
                     <i v-else class="pi pi-images text-slate-400 text-lg mb-0.5 group-hover:text-blue-500 transition-colors"></i>
                     <span class="text-xs font-bold text-slate-700">
-                      {{ isUploadingBanner ? 'Subiendo banner...' : 'Subir Banner Promocional' }}
+                      {{ isUploadingBanner ? t('profileView.uploadingBanner') : t('profileView.uploadPromoBanner') }}
                     </span>
-                    <span class="text-[10px] text-slate-400">Clic para seleccionar imagen</span>
+                    <span class="text-[10px] text-slate-400">{{ t('profileView.clickToSelectImage') }}</span>
                   </template>
                 </div>
               </div>
@@ -535,7 +535,7 @@
 
             <!-- Razón Social del Banco -->
             <div class="space-y-1.5">
-              <label class="block text-xs font-semibold text-gray-700">Razón Social del Banco</label>
+              <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.bankNameLabel') }}</label>
               <input
                 v-model="bankEntityName"
                 type="text"
@@ -546,7 +546,7 @@
 
             <!-- RUC Institucional -->
             <div class="space-y-1.5">
-              <label class="block text-xs font-semibold text-gray-700">RUC Institucional (SUNAT CIIU 6419)</label>
+              <label class="block text-xs font-semibold text-gray-700">{{ t('profileView.bankRucLabel') }}</label>
               <div class="flex items-center gap-2">
                 <input
                   v-model="bankRuc"
@@ -555,7 +555,7 @@
                   class="flex-1 px-3.5 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-xs font-mono font-semibold text-gray-700 cursor-not-allowed shadow-2xs"
                 />
                 <span class="px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 rounded-lg text-[10px] font-bold shrink-0">
-                  Regulado SBS
+                  {{ t('profileView.sbsRegulatedBadge') }}
                 </span>
               </div>
             </div>
@@ -563,8 +563,8 @@
             <!-- Rate Benchmarks Active Widget -->
             <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-100 space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-blue-950">Tasas de Referencia TEA Activas</span>
-                <span class="text-[10px] font-bold text-blue-700">{{ bankBenchmarks.length }} plazos</span>
+                <span class="text-xs font-bold text-blue-950">{{ t('profileView.activeRatesTitle') }}</span>
+                <span class="text-[10px] font-bold text-blue-700">{{ t('profileView.termsCount', { count: bankBenchmarks.length }) }}</span>
               </div>
 
               <div class="grid grid-cols-2 gap-2 text-xs">
@@ -573,7 +573,7 @@
                   :key="b.loanTermMonths"
                   class="p-2.5 bg-white rounded-xl border border-blue-100 flex items-center justify-between shadow-2xs"
                 >
-                  <span class="text-gray-600 font-medium">{{ b.loanTermMonths }} meses</span>
+                  <span class="text-gray-600 font-medium">{{ t('profileView.monthsLabel', { months: b.loanTermMonths }) }}</span>
                   <span class="font-extrabold text-blue-900">{{ b.annualEffectiveRate }}% TEA</span>
                 </div>
               </div>
@@ -584,7 +584,7 @@
                   class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:text-blue-900"
                 >
                   <i class="pi pi-cog text-xs"></i>
-                  <span>Administrar tasas y productos bancarios</span>
+                  <span>{{ t('profileView.manageRatesLink') }}</span>
                 </router-link>
               </div>
             </div>
@@ -601,7 +601,7 @@
         >
           <i v-if="isSaving" class="pi pi-spin pi-spinner text-xs"></i>
           <i v-else class="pi pi-save text-xs"></i>
-          <span>Guardar cambios</span>
+          <span>{{ t('profileView.saveChangesBtn') }}</span>
         </button>
       </div>
     </form>
@@ -614,9 +614,9 @@
             <i class="pi pi-building"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-gray-900 dark:text-surface-100">¿Deseas acreditar esta cuenta como Concesionaria o Banco?</h3>
+            <h3 class="text-sm font-bold text-gray-900 dark:text-surface-100">{{ t('profileView.elevationQuestion') }}</h3>
             <p class="text-xs text-gray-500 dark:text-surface-400">
-              Si tu cuenta está como Comprador pero deseas acceder al panel y catálogo de Concesionaria o Financiera, valida tu RUC SUNAT para elevar tu rol al instante.
+              {{ t('profileView.elevationDesc') }}
             </p>
           </div>
         </div>
@@ -627,7 +627,7 @@
           class="px-4 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors shrink-0 cursor-pointer"
         >
           <i class="pi pi-verified mr-1.5"></i>
-          <span>{{ showElevation ? 'Ocultar' : 'Acreditar Empresa' }}</span>
+          <span>{{ showElevation ? t('profileView.hideBtn') : t('profileView.accreditCompanyBtn') }}</span>
         </button>
       </div>
 
@@ -635,18 +635,18 @@
       <div v-if="showElevation" class="pt-4 border-t border-gray-100 dark:border-surface-800 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="space-y-1 sm:col-span-1">
-            <label class="block text-xs font-semibold text-gray-700 dark:text-surface-300">Tipo de Empresa</label>
+            <label class="block text-xs font-semibold text-gray-700 dark:text-surface-300">{{ t('profileView.companyTypeLabel') }}</label>
             <select
               v-model="elevationType"
               class="w-full px-3 py-2 bg-gray-50 dark:bg-surface-800 border border-gray-200 dark:border-surface-700 rounded-xl text-xs font-medium text-gray-800 dark:text-surface-200"
             >
-              <option value="dealer">Concesionaria (CIIU 451)</option>
-              <option value="bank">Entidad Financiera (CIIU 64/66)</option>
+              <option value="dealer">{{ t('profileView.companyTypeDealer') }}</option>
+              <option value="bank">{{ t('profileView.companyTypeBank') }}</option>
             </select>
           </div>
 
           <div class="space-y-1 sm:col-span-1">
-            <label class="block text-xs font-semibold text-gray-700 dark:text-surface-300">Número de RUC (11 dígitos)</label>
+            <label class="block text-xs font-semibold text-gray-700 dark:text-surface-300">{{ t('profileView.rucLabel') }}</label>
             <div class="flex items-center gap-1.5">
               <input
                 v-model="elevationRuc"
@@ -667,7 +667,7 @@
           </div>
 
           <div class="space-y-1 sm:col-span-1">
-            <label class="block text-xs font-semibold text-gray-700 dark:text-surface-300">Razón Social</label>
+            <label class="block text-xs font-semibold text-gray-700 dark:text-surface-300">{{ t('profileView.businessNameLabel') }}</label>
             <input
               v-model="elevationCompanyName"
               type="text"
@@ -686,7 +686,7 @@
           >
             <i v-if="isSubmittingElevation" class="pi pi-spin pi-spinner text-xs"></i>
             <i v-else class="pi pi-check text-xs"></i>
-            <span>Confirmar y Acreditar Rol</span>
+            <span>{{ t('profileView.confirmAccreditBtn') }}</span>
           </button>
         </div>
       </div>
@@ -699,14 +699,14 @@
           <i class="pi pi-verified"></i>
         </div>
         <div>
-          <h3 class="text-sm font-bold text-gray-900">Acreditación Oficial de Concesionaria</h3>
+          <h3 class="text-sm font-bold text-gray-900">{{ t('profileView.dealerAccreditationTitle') }}</h3>
           <p class="text-xs text-gray-500">
-            Tu empresa se encuentra registrada y habilitada para publicar vehículos y recibir solicitudes directas.
+            {{ t('profileView.dealerAccreditationDesc') }}
           </p>
         </div>
       </div>
       <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-        Activa y Operativa
+        {{ t('profileView.activeOperativeBadge') }}
       </span>
     </div>
 
@@ -717,14 +717,14 @@
           <i class="pi pi-shield"></i>
         </div>
         <div>
-          <h3 class="text-sm font-bold text-gray-900">Acreditación Regulatoria SBS y SUNAT</h3>
+          <h3 class="text-sm font-bold text-gray-900">{{ t('profileView.bankAccreditationTitle') }}</h3>
           <p class="text-xs text-gray-500">
-            Institución financiera autorizada para ofertar productos de crédito vehicular y recibir simulaciones.
+            {{ t('profileView.bankAccreditationDesc') }}
           </p>
         </div>
       </div>
       <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
-        Supervisada
+        {{ t('profileView.supervisedBadge') }}
       </span>
     </div>
   </div>
@@ -733,6 +733,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useIamStore } from '@/iam/application/iam.store'
 import { useProfilesStore } from '../../application/profiles.store'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
@@ -741,6 +742,7 @@ import { CreateProfileCommand } from '../../domain/create-profile.command'
 import { UpdateProfileCommand } from '../../domain/update-profile.command'
 import { RoleRequestCommand } from '@/iam/domain/role-request.command'
 
+const { t } = useI18n()
 const route = useRoute()
 const iamStore = useIamStore()
 const profilesStore = useProfilesStore()
@@ -793,8 +795,8 @@ const handleExecuteElevation = async () => {
 
     if (ok) {
       saveSuccessMessage.value = elevationType.value === 'dealer'
-        ? '¡Cuenta acreditada con éxito como Concesionaria Oficial!'
-        : '¡Cuenta acreditada con éxito como Entidad Financiera!'
+        ? t('profileView.elevatedDealerSuccess')
+        : t('profileView.elevatedBankSuccess')
       showElevation.value = false
       if (elevationType.value === 'dealer') {
         dealerBusinessName.value = elevationCompanyName.value
@@ -824,21 +826,21 @@ const isBuyer = computed(() => !isDealer.value && !isFinancialInstitution.value)
 
 // Dynamic Titles
 const pageTitle = computed(() => {
-  if (isDealer.value) return 'Perfil de Concesionaria'
-  if (isFinancialInstitution.value) return 'Perfil de Entidad Financiera'
-  return 'Mi Perfil'
+  if (isDealer.value) return t('profileView.dealerProfileTitle')
+  if (isFinancialInstitution.value) return t('profileView.bankProfileTitle')
+  return t('profileView.buyerProfileTitle')
 })
 
 const pageSubtitle = computed(() => {
-  if (isDealer.value) return 'Gestiona los datos de tu concesionaria automotriz, acreditación oficial e inventario.'
-  if (isFinancialInstitution.value) return 'Administra los datos institucionales del banco, acreditación regulatoria SBS y tasas activas.'
-  return 'Gestiona tu información personal y datos financieros para tus pre-evaluaciones de crédito vehicular.'
+  if (isDealer.value) return t('profileView.dealerProfileSubtitle')
+  if (isFinancialInstitution.value) return t('profileView.bankProfileSubtitle')
+  return t('profileView.buyerProfileSubtitle')
 })
 
 const roleBadgeText = computed(() => {
-  if (isDealer.value) return 'Concesionario Oficial Acreditado'
-  if (isFinancialInstitution.value) return 'Entidad Financiera Acreditada SBS'
-  return 'Comprador Pre-aprobado'
+  if (isDealer.value) return t('profileView.dealerRoleBadge')
+  if (isFinancialInstitution.value) return t('profileView.bankRoleBadge')
+  return t('profileView.buyerRoleBadge')
 })
 
 const roleBadgeIcon = computed(() => {
@@ -847,9 +849,9 @@ const roleBadgeIcon = computed(() => {
   return 'pi pi-user'
 })
 
-const personalCardTitle = computed(() => 'Información Personal')
+const personalCardTitle = computed(() => t('profileView.personalCardTitle'))
 
-const personalCardSubtitle = computed(() => 'Datos oficiales de identificación del comprador')
+const personalCardSubtitle = computed(() => t('profileView.personalCardSubtitle'))
 
 // Form Data
 const form = reactive({
@@ -894,9 +896,9 @@ const handleDealerLogoSelected = async (event: Event) => {
   try {
     const ok = await partnersStore.uploadDealershipLogo(file)
     if (ok) {
-      saveSuccessMessage.value = 'Logotipo de la concesionaria actualizado con éxito.'
+      saveSuccessMessage.value = t('profileView.dealerLogoSuccess')
     } else {
-      profilesStore.error = partnersStore.error || 'Error al subir el logotipo.'
+      profilesStore.error = partnersStore.error || t('profileView.dealerLogoError')
     }
   } finally {
     isUploadingDealerLogo.value = false
@@ -912,9 +914,9 @@ const handleDealerBannerSelected = async (event: Event) => {
   try {
     const ok = await partnersStore.uploadDealershipBanner(file)
     if (ok) {
-      saveSuccessMessage.value = 'Banner de la concesionaria actualizado con éxito.'
+      saveSuccessMessage.value = t('profileView.dealerBannerSuccess')
     } else {
-      profilesStore.error = partnersStore.error || 'Error al subir el banner.'
+      profilesStore.error = partnersStore.error || t('profileView.dealerBannerError')
     }
   } finally {
     isUploadingDealerBanner.value = false
@@ -964,10 +966,10 @@ const handleBankLogoSelected = async (event: Event) => {
   try {
     const updated = await partnersStore.uploadMyFinancialEntityLogo(file)
     if (updated) {
-      saveSuccessMessage.value = 'Logo corporativo subido exitosamente.'
+      saveSuccessMessage.value = t('profileView.bankLogoSuccess')
     }
   } catch (err: any) {
-    profilesStore.error = err?.message || 'Error al subir el logo corporativo.'
+    profilesStore.error = err?.message || t('profileView.bankLogoError')
   } finally {
     isUploadingLogo.value = false
     if (target) target.value = ''
@@ -982,10 +984,10 @@ const handleBankBannerSelected = async (event: Event) => {
   try {
     const updated = await partnersStore.uploadMyFinancialEntityBanner(file)
     if (updated) {
-      saveSuccessMessage.value = 'Banner publicitario subido exitosamente.'
+      saveSuccessMessage.value = t('profileView.bankBannerSuccess')
     }
   } catch (err: any) {
-    profilesStore.error = err?.message || 'Error al subir el banner publicitario.'
+    profilesStore.error = err?.message || t('profileView.bankBannerError')
   } finally {
     isUploadingBanner.value = false
     if (target) target.value = ''
@@ -1032,7 +1034,7 @@ const reniecSuccess = ref<boolean | null>(null)
 
 const handleLookupReniec = async () => {
   if (!form.dni || form.dni.length !== 8) {
-    reniecMessage.value = 'El DNI debe tener 8 dígitos numéricos.'
+    reniecMessage.value = t('profileView.dniLengthError')
     reniecSuccess.value = false
     return
   }
@@ -1050,14 +1052,14 @@ const handleLookupReniec = async () => {
         if (!form.firstName) form.firstName = parts[0] || ''
         if (!form.lastName) form.lastName = parts.slice(1).join(' ') || ''
       }
-      reniecMessage.value = `Validado con RENIEC: ${res.fullLegalName || form.firstName}`
+      reniecMessage.value = t('profileView.reniecValidatedMsg', { name: res.fullLegalName || form.firstName })
     } else {
       reniecSuccess.value = false
-      reniecMessage.value = 'No se encontró información para el DNI ingresado.'
+      reniecMessage.value = t('profileView.reniecNotFoundMsg')
     }
   } catch {
     reniecSuccess.value = false
-    reniecMessage.value = 'Error al consultar el servicio de RENIEC.'
+    reniecMessage.value = t('profileView.reniecErrorMsg')
   } finally {
     isQueryingReniec.value = false
   }
@@ -1172,7 +1174,7 @@ const handleSaveProfile = async () => {
   try {
     if (isDealer.value) {
       if (!dealerBusinessName.value.trim() || !dealerAddress.value.trim()) {
-        profilesStore.error = 'Ingresa el nombre comercial y la dirección de la concesionaria.'
+        profilesStore.error = t('profileView.dealerValidationError')
         isSaving.value = false
         return
       }
@@ -1182,15 +1184,15 @@ const handleSaveProfile = async () => {
         ruc: dealerRuc.value.trim()
       })
       if (updated) {
-        saveSuccessMessage.value = 'Datos de la concesionaria actualizados con éxito.'
+        saveSuccessMessage.value = t('profileView.dealerUpdatedSuccess')
       } else {
-        profilesStore.error = partnersStore.error || 'No se pudo actualizar la concesionaria.'
+        profilesStore.error = partnersStore.error || t('profileView.dealerUpdateError')
       }
       return
     }
 
     if (isFinancialInstitution.value) {
-      saveSuccessMessage.value = 'Identidad institucional sincronizada con el servidor.'
+      saveSuccessMessage.value = t('profileView.bankSyncSuccess')
       return
     }
 
@@ -1201,7 +1203,7 @@ const handleSaveProfile = async () => {
     const cleanDob = form.dateOfBirth || '2000-01-01'
     const digits = cleanPhoneDigits.value
     if (!digits || !isPhoneValid.value) {
-      profilesStore.error = 'Por favor ingresa un número de celular válido para Perú (9 dígitos que empiece con 9).'
+      profilesStore.error = t('profileView.phoneValidationError')
       isSaving.value = false
       return
     }
@@ -1222,7 +1224,7 @@ const handleSaveProfile = async () => {
       })
       const success = await profilesStore.updateProfile(command)
       if (success) {
-        saveSuccessMessage.value = 'Información de perfil actualizada con éxito.'
+        saveSuccessMessage.value = t('profileView.profileUpdatedSuccess')
         if (cleanFirst) localStorage.setItem('user_first_name', cleanFirst)
         if (cleanLast) localStorage.setItem('user_last_name', cleanLast)
         if (isDealer.value && (dealerBusinessName.value || dealerAddress.value)) {
@@ -1248,7 +1250,7 @@ const handleSaveProfile = async () => {
       })
       const success = await profilesStore.createProfile(command)
       if (success) {
-        saveSuccessMessage.value = 'Perfil guardado con éxito.'
+        saveSuccessMessage.value = t('profileView.profileSavedSuccess')
         if (cleanFirst) localStorage.setItem('user_first_name', cleanFirst)
         if (cleanLast) localStorage.setItem('user_last_name', cleanLast)
         const full = `${cleanFirst} ${cleanLast}`.trim()

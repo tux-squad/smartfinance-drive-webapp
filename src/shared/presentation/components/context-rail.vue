@@ -23,10 +23,10 @@
           </div>
           <div>
             <h3 class="text-xs font-bold text-surface-900 dark:text-surface-0 uppercase tracking-wider">
-              Acciones Rápidas
+              {{ t('contextRail.title') }}
             </h3>
             <p class="text-[11px] text-surface-500 dark:text-surface-400 font-medium">
-              Multi-Column Panel
+              {{ t('contextRail.subtitle') }}
             </p>
           </div>
         </div>
@@ -35,7 +35,7 @@
           type="button"
           @click="layoutStore.toggleContextRail"
           class="w-8 h-8 rounded-xl flex items-center justify-center text-surface-400 hover:text-surface-600 dark:hover:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
-          v-tooltip.left="'Cerrar panel'"
+          v-tooltip.left="t('contextRail.closeTooltip')"
         >
           <i class="pi pi-times text-xs" />
         </button>
@@ -46,7 +46,7 @@
         <!-- Financial Tools Shortcuts -->
         <div class="space-y-2.5">
           <span class="text-[11px] font-bold text-surface-400 dark:text-surface-500 uppercase tracking-wider">
-            Herramientas Directas
+            {{ t('contextRail.directTools') }}
           </span>
 
           <div class="space-y-2">
@@ -59,10 +59,10 @@
               </div>
               <div class="flex-1 min-w-0">
                 <div class="text-xs font-bold text-surface-900 dark:text-surface-0 truncate">
-                  Simulación de Crédito
+                  {{ t('contextRail.simTitle') }}
                 </div>
                 <div class="text-[10px] text-surface-500 dark:text-surface-400 truncate">
-                  Cálculo de cuotas y cronogramas
+                  {{ t('contextRail.simDesc') }}
                 </div>
               </div>
               <i class="pi pi-chevron-right text-[10px] text-surface-400 group-hover:translate-x-0.5 transition-transform" />
@@ -77,10 +77,10 @@
               </div>
               <div class="flex-1 min-w-0">
                 <div class="text-xs font-bold text-surface-900 dark:text-surface-0 truncate">
-                  Scoring de Riesgo
+                  {{ t('contextRail.scoringTitle') }}
                 </div>
                 <div class="text-[10px] text-surface-500 dark:text-surface-400 truncate">
-                  Evaluación crediticia de 300 a 850
+                  {{ t('contextRail.scoringDesc') }}
                 </div>
               </div>
               <i class="pi pi-chevron-right text-[10px] text-surface-400 group-hover:translate-x-0.5 transition-transform" />
@@ -93,28 +93,28 @@
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-surface-800 dark:text-surface-100 flex items-center gap-1.5">
               <i class="pi pi-chart-bar text-blue-500" />
-              Tasas Referenciales
+              {{ t('contextRail.benchmarksTitle') }}
             </span>
             <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full">
-              SBS / Mercado
+              {{ t('contextRail.benchmarksBadge') }}
             </span>
           </div>
 
           <div class="space-y-2 text-xs">
             <div class="flex justify-between items-center py-1 border-b border-surface-100 dark:border-surface-800">
-              <span class="text-surface-500 dark:text-surface-400">TCEA Promedio Soles:</span>
+              <span class="text-surface-500 dark:text-surface-400">{{ t('contextRail.avgTeaPen') }}</span>
               <span class="font-bold text-surface-900 dark:text-surface-0 font-mono">14.85%</span>
             </div>
             <div class="flex justify-between items-center py-1 border-b border-surface-100 dark:border-surface-800">
-              <span class="text-surface-500 dark:text-surface-400">TCEA Promedio Dólares:</span>
+              <span class="text-surface-500 dark:text-surface-400">{{ t('contextRail.avgTeaUsd') }}</span>
               <span class="font-bold text-surface-900 dark:text-surface-0 font-mono">10.20%</span>
             </div>
             <div class="flex justify-between items-center py-1 border-b border-surface-100 dark:border-surface-800">
-              <span class="text-surface-500 dark:text-surface-400">Cuota Inicial Sugerida:</span>
+              <span class="text-surface-500 dark:text-surface-400">{{ t('contextRail.suggestedDown') }}</span>
               <span class="font-bold text-surface-900 dark:text-surface-0 font-mono">20%</span>
             </div>
             <div v-if="analyticsStore.exchangeRate" class="flex justify-between items-center py-1">
-              <span class="text-surface-500 dark:text-surface-400">Tipo de Cambio (USD/PEN):</span>
+              <span class="text-surface-500 dark:text-surface-400">{{ t('contextRail.fxRate') }}</span>
               <span class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                 S/ {{ Number(analyticsStore.exchangeRate.effectiveRate).toFixed(3) }}
               </span>
@@ -130,10 +130,10 @@
           </div>
           <div class="flex-1 min-w-0">
             <div class="text-xs font-semibold text-surface-800 dark:text-surface-200 truncate">
-              Servicios Conectados
+              {{ t('contextRail.servicesTitle') }}
             </div>
             <div class="text-[10px] text-surface-400 truncate">
-              Scoring API & Catálogo Online
+              {{ t('contextRail.servicesDesc') }}
             </div>
           </div>
         </div>
@@ -146,7 +146,7 @@
           class="flex items-center justify-center space-x-2 w-full py-2 px-3 rounded-xl bg-surface-200/70 hover:bg-surface-200 dark:bg-surface-800 dark:hover:bg-surface-700 text-surface-700 dark:text-surface-200 text-xs font-semibold transition-colors"
         >
           <i class="pi pi-sliders-h text-xs" />
-          <span>Preferencias de Layout</span>
+          <span>{{ t('contextRail.layoutPrefs') }}</span>
         </router-link>
       </div>
     </aside>
@@ -155,9 +155,11 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useLayoutStore } from '@/shared/application/layout.store'
 import { useAnalyticsStore } from '@/analytics/application/analytics.store'
 
+const { t } = useI18n()
 const layoutStore = useLayoutStore()
 const analyticsStore = useAnalyticsStore()
 

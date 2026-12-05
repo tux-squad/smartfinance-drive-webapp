@@ -19,10 +19,10 @@
       <div class="w-14 h-14 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
         <i class="pi pi-car text-2xl"></i>
       </div>
-      <h2 class="text-lg font-bold text-gray-900">Vehículo no encontrado</h2>
-      <p class="text-xs text-gray-500">No se pudo cargar la información del vehículo para la pre-evaluación.</p>
+      <h2 class="text-lg font-bold text-gray-900">{{ t('preEvaluation.notFoundTitle') }}</h2>
+      <p class="text-xs text-gray-500">{{ t('preEvaluation.notFoundDesc') }}</p>
       <router-link to="/vehicles" class="inline-flex items-center px-4 py-2 rounded-xl bg-primary hover:bg-primary-emphasis text-white text-xs font-semibold">
-        Volver al Catálogo
+        {{ t('preEvaluation.backToCatalog') }}
       </router-link>
     </div>
 
@@ -31,10 +31,10 @@
       <!-- Title & Subtitle -->
       <div class="space-y-1.5 text-left">
         <h1 class="text-2xl font-extrabold tracking-tight text-gray-950">
-          Solicitud de Pre-evaluación Crediticia
+          {{ t('preEvaluation.title') }}
         </h1>
         <p class="text-xs text-gray-500 leading-relaxed">
-          Tus datos serán enviados a entidades bancarias externas de forma segura.
+          {{ t('preEvaluation.subtitle') }}
         </p>
       </div>
 
@@ -67,7 +67,7 @@
         <!-- DNI -->
         <div class="space-y-1.5">
           <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider">
-            Número de Documento (DNI)
+            {{ t('preEvaluation.dniLabel') }}
           </label>
           <input
             v-model="form.dni"
@@ -82,7 +82,7 @@
         <!-- Ingreso Mensual -->
         <div class="space-y-1.5">
           <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider">
-            Ingreso Mensual (USD)
+            {{ t('preEvaluation.monthlyIncomeLabel') }}
           </label>
           <input
             v-model.number="form.monthlyIncome"
@@ -97,7 +97,7 @@
         <!-- Banco de Preferencia -->
         <div class="space-y-1.5">
           <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider">
-            Banco de Preferencia
+            {{ t('preEvaluation.preferredBankLabel') }}
           </label>
           <div class="relative">
             <select
@@ -105,7 +105,7 @@
               required
               class="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all appearance-none cursor-pointer"
             >
-              <option value="" disabled>Selecciona una entidad financiera aliada</option>
+              <option value="" disabled>{{ t('preEvaluation.selectBankPlaceholder') }}</option>
               <option
                 v-for="bank in availableBanks"
                 :key="bank.id"
@@ -130,7 +130,7 @@
             class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary mt-0.5 cursor-pointer"
           />
           <label for="termsConsent" class="text-xs text-gray-600 select-none cursor-pointer">
-            Autorizo el tratamiento de mis datos para evaluación externa.
+            {{ t('preEvaluation.consentLabel') }}
           </label>
         </div>
 
@@ -142,7 +142,7 @@
             class="w-full py-3.5 px-4 rounded-xl bg-primary hover:bg-primary-emphasis disabled:opacity-50 text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
           >
             <i v-if="isSubmitting" class="pi pi-spin pi-spinner text-xs"></i>
-            <span>Enviar Solicitud a Bancos</span>
+            <span>{{ t('preEvaluation.submitBtn') }}</span>
           </button>
         </div>
       </form>
@@ -153,6 +153,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import Skeleton from 'primevue/skeleton'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import { usePartnersStore } from '@/partners/application/partners.store'
@@ -160,6 +161,7 @@ import { useProfilesStore } from '@/profiles/application/profiles.store'
 import { useFinancingStore } from '@/financing/application/financing.store'
 import { useIamStore } from '@/iam/application/iam.store'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const catalogStore = useCatalogStore()
@@ -222,7 +224,7 @@ const availableBanks = computed(() => {
 const handleSubmit = async () => {
   if (!vehicle.value) return
   if (!form.selectedBankId) {
-    errorMessage.value = 'Por favor selecciona un banco de preferencia.'
+    errorMessage.value = t('preEvaluation.selectBankError')
     return
   }
 
@@ -234,7 +236,7 @@ const handleSubmit = async () => {
     const userId = String(iamStore.currentUser?.id || localStorage.getItem('user_id') || '1')
 
     const success = await financingStore.createSimulation({
-      title: `Pre-evaluación ${vehicle.value.brand} ${vehicle.value.model}`,
+      title: t('preEvaluation.simulationTitlePrefix', { brand: vehicle.value.brand, model: vehicle.value.model }),
       userId,
       vehicleId: vehicle.value.id,
       financialEntityId: form.selectedBankId,
@@ -274,10 +276,10 @@ const handleSubmit = async () => {
       // Navigate directly to applications report where the real application appears!
       router.push('/reports/applications')
     } else {
-      errorMessage.value = financingStore.error || 'Ocurrió un error al procesar la solicitud con el banco.'
+      errorMessage.value = financingStore.error || t('preEvaluation.processError')
     }
   } catch (err: any) {
-    errorMessage.value = err.message || 'Error al conectar con la entidad bancaria.'
+    errorMessage.value = err.message || t('preEvaluation.connectionError')
   } finally {
     isSubmitting.value = false
   }

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   score: number
@@ -25,10 +28,10 @@ const gaugeColorClass = computed(() => {
 })
 
 const scoreCategory = computed(() => {
-  if (props.score >= 750) return 'Excelente'
-  if (props.score >= 700) return 'Bueno'
-  if (props.score >= 580) return 'Regular'
-  return 'Riesgo Alto'
+  if (props.score >= 750) return t('scoringGauge.excellent')
+  if (props.score >= 700) return t('scoringGauge.good')
+  if (props.score >= 580) return t('scoringGauge.regular')
+  return t('scoringGauge.highRisk')
 })
 </script>
 
@@ -77,7 +80,7 @@ const scoreCategory = computed(() => {
       </div>
       <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
         <i class="pi pi-shield"></i>
-        <span>Nivel: {{ scoreCategory }}</span>
+        <span>{{ t('scoringGauge.levelLabel') }}: {{ scoreCategory }}</span>
       </div>
     </div>
   </div>

@@ -3,10 +3,10 @@
     <!-- Header matching Mockup Image 5 -->
     <div class="border-b border-gray-100 pb-6 space-y-1">
       <h1 class="text-3xl font-extrabold tracking-tight text-gray-950">
-        Configuración
+        {{ t('settings.title') }}
       </h1>
       <p class="text-sm text-gray-500">
-        Personaliza tus preferencias de cuenta, seguridad y notificaciones.
+        {{ t('settings.subtitle') }}
       </p>
     </div>
 
@@ -44,8 +44,8 @@
           <i class="pi pi-bell text-sm"></i>
         </div>
         <div>
-          <h2 class="text-base font-bold text-gray-900">Notificaciones</h2>
-          <p class="text-xs text-gray-500">Configura los avisos y alertas sobre tus créditos y compras</p>
+          <h2 class="text-base font-bold text-gray-900">{{ t('settings.notificationsTitle') }}</h2>
+          <p class="text-xs text-gray-500">{{ t('settings.notificationsSubtitle') }}</p>
         </div>
       </div>
 
@@ -53,8 +53,8 @@
         <!-- Item 1 -->
         <div class="py-4 flex items-center justify-between gap-4">
           <div class="space-y-0.5">
-            <h3 class="text-xs font-bold text-gray-900">Notificaciones por correo</h3>
-            <p class="text-xs text-gray-500">Recibe actualizaciones sobre el estado de tus solicitudes de pre-evaluación en tiempo real.</p>
+            <h3 class="text-xs font-bold text-gray-900">{{ t('settings.emailNotifTitle') }}</h3>
+            <p class="text-xs text-gray-500">{{ t('settings.emailNotifDesc') }}</p>
           </div>
           <button
             type="button"
@@ -76,8 +76,8 @@
         <!-- Item 2 -->
         <div class="py-4 flex items-center justify-between gap-4">
           <div class="space-y-0.5">
-            <h3 class="text-xs font-bold text-gray-900">Alertas de ofertas vehiculares</h3>
-            <p class="text-xs text-gray-500">Avisos cuando un vehículo en tu radar baje de precio o haya promociones de tasas de bancos aliados.</p>
+            <h3 class="text-xs font-bold text-gray-900">{{ t('settings.offersNotifTitle') }}</h3>
+            <p class="text-xs text-gray-500">{{ t('settings.offersNotifDesc') }}</p>
           </div>
           <button
             type="button"
@@ -99,8 +99,8 @@
         <!-- Item 3 -->
         <div class="py-4 flex items-center justify-between gap-4">
           <div class="space-y-0.5">
-            <h3 class="text-xs font-bold text-gray-900">Resumen mensual de simulaciones</h3>
-            <p class="text-xs text-gray-500">Reporte mensual comparativo con las mejores tasas TEA del mercado financiero automotriz.</p>
+            <h3 class="text-xs font-bold text-gray-900">{{ t('settings.summaryNotifTitle') }}</h3>
+            <p class="text-xs text-gray-500">{{ t('settings.summaryNotifDesc') }}</p>
           </div>
           <button
             type="button"
@@ -128,8 +128,8 @@
           <i class="pi pi-shield text-sm"></i>
         </div>
         <div>
-          <h2 class="text-base font-bold text-gray-900">Seguridad de la Cuenta</h2>
-          <p class="text-xs text-gray-500">Gestión de credenciales y restablecimiento seguro de contraseña</p>
+          <h2 class="text-base font-bold text-gray-900">{{ t('settings.securityTitle') }}</h2>
+          <p class="text-xs text-gray-500">{{ t('settings.securitySubtitle') }}</p>
         </div>
       </div>
 
@@ -138,10 +138,10 @@
           <div class="flex items-start gap-3">
             <i class="pi pi-info-circle text-blue-600 mt-0.5" />
             <div class="space-y-1 text-xs text-gray-600">
-              <p class="font-semibold text-gray-800">Flujo de cambio de contraseña seguro</p>
+              <p class="font-semibold text-gray-800">{{ t('settings.passwordFlowTitle') }}</p>
               <p>
-                Por políticas de seguridad bancaria, el cambio de contraseña se realiza mediante un token de verificación seguro enviado a tu correo registrado:
-                <strong class="font-mono text-gray-900">{{ currentAccountEmail || 'tu correo registrado' }}</strong>.
+                {{ t('settings.passwordFlowDesc') }}
+                <strong class="font-mono text-gray-900">{{ currentAccountEmail || t('settings.yourEmailFallback') }}</strong>.
               </p>
             </div>
           </div>
@@ -171,7 +171,7 @@
             >
               <i v-if="isSendingRecovery" class="pi pi-spin pi-spinner text-xs" />
               <i v-else class="pi pi-envelope text-xs" />
-              <span>{{ isSendingRecovery ? 'Enviando solicitud...' : 'Enviar enlace de restablecimiento' }}</span>
+              <span>{{ isSendingRecovery ? t('settings.sendingRecovery') : t('settings.sendRecoveryBtn') }}</span>
             </button>
 
             <router-link
@@ -179,7 +179,7 @@
               class="px-4 py-2.5 rounded-xl border border-gray-300 hover:bg-gray-100 text-gray-700 font-medium text-xs text-center transition-colors flex items-center gap-1.5"
             >
               <i class="pi pi-key text-xs" />
-              <span>Ingresar token y nueva contraseña</span>
+              <span>{{ t('settings.enterTokenBtn') }}</span>
             </router-link>
           </div>
         </div>
@@ -193,16 +193,16 @@
           <i class="pi pi-exclamation-triangle text-sm"></i>
         </div>
         <div>
-          <h2 class="text-base font-bold text-red-950">Zona de peligro</h2>
-          <p class="text-xs text-red-500">Acciones sobre tu perfil y sesión</p>
+          <h2 class="text-base font-bold text-red-950">{{ t('settings.dangerTitle') }}</h2>
+          <p class="text-xs text-red-500">{{ t('settings.dangerSubtitle') }}</p>
         </div>
       </div>
 
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-2">
         <div class="space-y-1">
-          <h3 class="text-xs font-bold text-gray-900">Eliminar perfil y cerrar sesión</h3>
+          <h3 class="text-xs font-bold text-gray-900">{{ t('settings.deleteProfileTitle') }}</h3>
           <p class="text-xs text-gray-500">
-            Se eliminarán tus datos de perfil registrados y se cerrará tu sesión activa de forma irrevocable.
+            {{ t('settings.deleteProfileDesc') }}
           </p>
         </div>
 
@@ -211,7 +211,7 @@
           @click="showDeleteConfirm = true"
           class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs text-center shadow-xs transition-colors shrink-0 cursor-pointer"
         >
-          Eliminar perfil
+          {{ t('settings.deleteProfileBtn') }}
         </button>
       </div>
     </div>
@@ -226,9 +226,9 @@
           <i class="pi pi-exclamation-triangle text-xl"></i>
         </div>
         <div class="text-center space-y-2">
-          <h3 class="text-lg font-bold text-gray-900">¿Estás seguro de eliminar tu perfil?</h3>
+          <h3 class="text-lg font-bold text-gray-900">{{ t('settings.deleteConfirmTitle') }}</h3>
           <p class="text-xs text-gray-500">
-            Esta acción no se puede deshacer. Se eliminarán los datos personales del perfil y se revocará tu sesión activa de forma definitiva.
+            {{ t('settings.deleteConfirmDesc') }}
           </p>
         </div>
         <div class="flex gap-3 pt-2">
@@ -237,14 +237,14 @@
             @click="showDeleteConfirm = false"
             class="flex-1 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50"
           >
-            Cancelar
+            {{ t('shared.cancel') }}
           </button>
           <button
             type="button"
             @click="handleConfirmDelete"
             class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-semibold text-white"
           >
-            Confirmar y salir
+            {{ t('settings.confirmExitBtn') }}
           </button>
         </div>
       </div>
@@ -258,8 +258,8 @@
             <i class="pi pi-users text-sm"></i>
           </div>
           <div>
-            <h2 class="text-base font-bold text-gray-900">Gestión de Usuarios y Roles (Admin)</h2>
-            <p class="text-xs text-gray-500">Administra los accesos globales y asignación de roles de la plataforma.</p>
+            <h2 class="text-base font-bold text-gray-900">{{ t('settings.adminTitle') }}</h2>
+            <p class="text-xs text-gray-500">{{ t('settings.adminSubtitle') }}</p>
           </div>
         </div>
         <button
@@ -269,7 +269,7 @@
           class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold flex items-center gap-1.5 transition-colors"
         >
           <i :class="isLoadingUsers ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'" class="text-xs"></i>
-          <span>{{ iamStore.userList.length > 0 ? 'Actualizar Lista' : 'Cargar Usuarios' }}</span>
+          <span>{{ iamStore.userList.length > 0 ? t('settings.refreshUsers') : t('settings.loadUsers') }}</span>
         </button>
       </div>
 
@@ -282,11 +282,11 @@
         <table class="w-full text-xs text-left">
           <thead class="text-[11px] uppercase tracking-wider text-gray-500 bg-gray-50 rounded-xl">
             <tr>
-              <th class="py-2.5 px-3 font-semibold">ID</th>
-              <th class="py-2.5 px-3 font-semibold">Usuario</th>
-              <th class="py-2.5 px-3 font-semibold">Roles Actuales</th>
-              <th class="py-2.5 px-3 font-semibold">Asignar Nuevo Rol</th>
-              <th class="py-2.5 px-3 font-semibold text-right">Acciones</th>
+              <th class="py-2.5 px-3 font-semibold">{{ t('settings.colId') }}</th>
+              <th class="py-2.5 px-3 font-semibold">{{ t('settings.colUser') }}</th>
+              <th class="py-2.5 px-3 font-semibold">{{ t('settings.colCurrentRoles') }}</th>
+              <th class="py-2.5 px-3 font-semibold">{{ t('settings.colAssignRole') }}</th>
+              <th class="py-2.5 px-3 font-semibold text-right">{{ t('settings.colActions') }}</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100">
@@ -324,13 +324,13 @@
                     class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-colors flex items-center gap-1"
                   >
                     <i v-if="isUpdatingRole === user.id" class="pi pi-spin pi-spinner text-[10px]"></i>
-                    <span>Guardar Rol</span>
+                    <span>{{ t('settings.saveRoleBtn') }}</span>
                   </button>
                   <button
                     type="button"
                     @click="router.push(`/user/profile?profileId=${user.id}`)"
                     class="px-2.5 py-1 rounded-lg border border-gray-200 hover:bg-gray-100 text-gray-700 text-xs font-medium"
-                    title="Ver perfil por ID"
+                    :title="t('settings.viewProfileTitle')"
                   >
                     <i class="pi pi-user text-xs"></i>
                   </button>
@@ -341,7 +341,7 @@
         </table>
       </div>
       <div v-else class="text-xs text-gray-400 py-3 text-center">
-        Haz clic en "Cargar Usuarios" para consultar el listado institucional de cuentas registradas.
+        {{ t('settings.emptyUsers') }}
       </div>
     </div>
   </div>
@@ -350,8 +350,11 @@
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useIamStore } from '@/iam/application/iam.store'
 import { PasswordRecoveryCommand } from '@/iam/domain/password-recovery.command'
+
+const { t } = useI18n()
 
 const router = useRouter()
 const iamStore = useIamStore()
