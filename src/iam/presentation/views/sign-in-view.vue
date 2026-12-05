@@ -210,7 +210,7 @@ const goToPendingVerification = () => {
       <p class="text-center text-sm text-surface-500 dark:text-surface-400 pt-4 border-t border-surface-200 dark:border-surface-800">
         {{ t('iam.noAccount') }}
         <router-link
-          to="/iam/sign-up"
+          :to="{ name: 'sign-up', query: route.query.redirect ? { redirect: route.query.redirect } : undefined }"
           class="font-semibold text-primary hover:underline ml-1"
         >
           {{ t('iam.signUpLink') }}
