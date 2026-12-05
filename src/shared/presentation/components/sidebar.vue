@@ -43,15 +43,17 @@
         </div>
 
         <!-- Navigation Links (Scrollable if many items) -->
-        <nav class="relative flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden pr-0.5 custom-scrollbar">
+        <nav
+          ref="navRef"
+          class="relative flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden pr-0.5 custom-scrollbar"
+        >
           <!-- Sliding Active Indicator Pill -->
           <div
             v-if="activeIndicator.visible"
             aria-hidden="true"
-            class="absolute rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 shadow-lg shadow-blue-600/30 pointer-events-none z-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            class="absolute left-0 right-0 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 shadow-lg shadow-blue-600/30 pointer-events-none z-0 transition-[transform,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
             :style="{
-              transform: `translate3d(${activeIndicator.left}px, ${activeIndicator.top}px, 0)`,
-              width: `${activeIndicator.width}px`,
+              transform: `translate3d(0, ${activeIndicator.top}px, 0)`,
               height: `${activeIndicator.height}px`
             }"
           />
@@ -63,30 +65,30 @@
             :to="item.to"
             @click="layoutStore.closeMobile"
             v-tooltip.right="!isExpanded ? t(item.labelKey) : undefined"
-            class="relative z-10 flex items-center rounded-2xl transition-all duration-200 group"
+            class="relative z-10 flex items-center w-full h-11 px-3.5 rounded-2xl transition-colors duration-200 group"
             :class="[
-              !isExpanded
-                ? 'w-11 h-11 mx-auto justify-center'
-                : 'px-3.5 py-2.5 justify-between w-full text-xs font-medium hover:translate-x-1',
+              isExpanded ? 'justify-between text-xs font-medium' : 'justify-start',
               isCurrentRoute(item.to)
                 ? 'text-white font-semibold'
                 : 'text-slate-300 hover:bg-white/10 hover:text-white'
             ]"
           >
             <!-- Icon + Label (Slim vs Expanded) -->
-            <div
-              class="flex items-center min-w-0"
-              :class="[!isExpanded ? 'justify-center' : 'space-x-3 truncate']"
-            >
-              <i
-                :class="[
-                  'pi',
-                  item.icon,
-                  'text-base shrink-0 group-hover:scale-110 transition-transform',
-                  isCurrentRoute(item.to) ? 'text-white' : 'text-slate-300 group-hover:text-white'
-                ]"
-              />
-              <span v-if="isExpanded" class="truncate whitespace-nowrap text-xs font-medium">
+            <div class="flex items-center min-w-0 flex-1 space-x-3 overflow-hidden">
+              <div class="w-6 flex items-center justify-center shrink-0">
+                <i
+                  :class="[
+                    'pi',
+                    item.icon,
+                    'text-base group-hover:scale-110 transition-transform',
+                    isCurrentRoute(item.to) ? 'text-white' : 'text-slate-300 group-hover:text-white'
+                  ]"
+                />
+              </div>
+              <span
+                class="truncate whitespace-nowrap text-xs font-medium transition-opacity duration-200"
+                :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'"
+              >
                 {{ t(item.labelKey) }}
               </span>
             </div>
@@ -179,7 +181,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch, nextTick, onMounted } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useIamStore } from '@/iam/application/iam.store'
@@ -193,14 +195,14 @@ const layoutStore = useLayoutStore()
 const isHovered = ref(false)
 const isExpanded = computed(() => !layoutStore.isSlim || isHovered.value || layoutStore.isMobileOpen)
 
+const navRef = ref<HTMLElement | null>(null)
 const navItemRefs = new Map<string, HTMLElement>()
 const activeIndicator = reactive({
   visible: false,
   top: 0,
-  left: 0,
-  width: 0,
   height: 0
 })
+let navResizeObserver: ResizeObserver | null = null
 
 const setNavItemRef = (key: string, el: any) => {
   const domEl: HTMLElement | null = el?.$el ?? el ?? null
@@ -224,14 +226,23 @@ const updateActiveIndicator = async () => {
     return
   }
   activeIndicator.top = el.offsetTop
-  activeIndicator.left = el.offsetLeft
-  activeIndicator.width = el.offsetWidth
   activeIndicator.height = el.offsetHeight
   activeIndicator.visible = true
 }
 
 onMounted(() => {
   updateActiveIndicator()
+  if (typeof ResizeObserver !== 'undefined' && navRef.value) {
+    navResizeObserver = new ResizeObserver(() => {
+      updateActiveIndicator()
+    })
+    navResizeObserver.observe(navRef.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  navResizeObserver?.disconnect()
+  navResizeObserver = null
 })
 
 watch(
