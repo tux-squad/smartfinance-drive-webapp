@@ -70,9 +70,9 @@ export class CreditScoreAssembler {
     return {
       profileId: command.profileId,
       simulationId: command.simulationId || '',
-      monthlyIncomeAmount: Number(command.monthlyIncomeAmount) || 3000,
-      projectedMonthlyInstallmentAmount: Number(command.projectedMonthlyInstallmentAmount) || 500,
-      currency: command.currency || 'USD'
+      monthlyIncomeAmount: Number(command.monthlyIncomeAmount),
+      projectedMonthlyInstallmentAmount: Number(command.projectedMonthlyInstallmentAmount),
+      currency: command.currency || 'PEN'
     }
   }
 }
