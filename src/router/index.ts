@@ -25,7 +25,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     component: AppLayout,
-    redirect: '/home',
+    redirect: () => (localStorage.getItem('access_token') ? '/home' : '/vehicles'),
     children: [
       {
         path: 'home',
@@ -104,7 +104,7 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('@/billing/presentation/views/b2b-membership-view.vue'),
         meta: {
           title: 'Membresía B2B',
-          roles: ['ROLE_DEALER', 'ROLE_FINANCIAL_INSTITUTION', 'ROLE_FINANCIAL_ANALYST', 'ROLE_ADMIN']
+          public: true
         }
       },
       {

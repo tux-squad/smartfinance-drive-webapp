@@ -229,6 +229,7 @@ const toggleUserMenu = (event: Event) => {
         <button
           type="button"
           @click="layoutStore.toggleSlim"
+          :aria-label="layoutStore.isSlim ? t('sidebar.expand') : t('sidebar.collapse')"
           v-tooltip.bottom="layoutStore.isSlim ? t('sidebar.expand') : t('sidebar.collapse')"
           class="hidden lg:flex items-center justify-center w-9 h-9 rounded-full text-surface-500 hover:text-surface-900 dark:text-surface-400 dark:hover:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-800 active:scale-95 transition-all cursor-pointer"
         >
@@ -258,6 +259,7 @@ const toggleUserMenu = (event: Event) => {
         <button
           type="button"
           @click="layoutStore.toggleContextRail"
+          :aria-label="t('header.breadcrumbs.alliesPortal')"
           v-tooltip.bottom="t('header.breadcrumbs.alliesPortal')"
           class="flex items-center justify-center w-9 h-9 rounded-full transition-all duration-200 active:scale-95 cursor-pointer"
           :class="

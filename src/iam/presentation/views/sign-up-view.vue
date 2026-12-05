@@ -141,7 +141,8 @@ const handleIdentitySubmit = async (identityPayload: IdentityPayload) => {
   })
 
   if (ok) {
-    router.push('/vehicles')
+    const queryRedirect = route.query.redirect as string | undefined
+    router.push(queryRedirect || '/vehicles')
   }
 }
 
@@ -164,7 +165,8 @@ const handleBusinessSubmit = async (businessPayload: BusinessPayload) => {
   })
 
   if (ok) {
-    router.push(accountType.value === 'dealer' ? '/dealer/inventory' : '/concessionaries/entities')
+    const queryRedirect = route.query.redirect as string | undefined
+    router.push(queryRedirect || (accountType.value === 'dealer' ? '/dealer/inventory' : '/concessionaries/entities'))
   }
 }
 </script>

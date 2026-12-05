@@ -11,6 +11,7 @@ export const useCrmStore = defineStore('crm', () => {
   const currentProspect = ref<Prospect | null>(null)
   const timelineNotes = ref<ProspectNote[]>([])
   const testDrives = ref<TestDrive[]>([])
+  const suggestedSlots = ref<string[]>([])
 
   const isLoading = ref<boolean>(false)
   const error = ref<string | null>(null)
@@ -223,11 +224,26 @@ export const useCrmStore = defineStore('crm', () => {
     }
   }
 
+  /**
+   * Lists available 1-hour test drive slots for a dealership (11.12).
+   */
+  const fetchSuggestedSlots = async (dealershipId: string, date?: string): Promise<string[]> => {
+    try {
+      const slots = await crmApi.getSuggestedTestDriveSlots(dealershipId, date)
+      suggestedSlots.value = slots
+      return slots
+    } catch {
+      suggestedSlots.value = []
+      return []
+    }
+  }
+
   return {
     prospects,
     currentProspect,
     timelineNotes,
     testDrives,
+    suggestedSlots,
     isLoading,
     error,
     hasProspects,
@@ -241,6 +257,7 @@ export const useCrmStore = defineStore('crm', () => {
     scheduleTestDrive,
     fetchMyTestDrives,
     fetchTestDriveById,
+    fetchSuggestedSlots,
     updateTestDriveStatus,
     cancelTestDrive
   }

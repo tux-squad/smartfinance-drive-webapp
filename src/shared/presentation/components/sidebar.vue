@@ -9,6 +9,9 @@
 
     <!-- Floating Slim Sidebar Capsule (expands smoothly on hover in Slim mode) -->
     <aside
+      :role="layoutStore.isMobileOpen ? 'dialog' : undefined"
+      :aria-modal="layoutStore.isMobileOpen ? 'true' : undefined"
+      aria-label="Navigation"
       @mouseenter="isHovered = true"
       @mouseleave="isHovered = false"
       class="fixed top-3 bottom-3 left-3 z-50 flex flex-col justify-between rounded-3xl bg-[#09152e]/95 dark:bg-[#071124]/95 text-white backdrop-blur-xl border border-white/10 shadow-2xl shadow-slate-950/20 transition-all duration-300 ease-out select-none overflow-hidden"

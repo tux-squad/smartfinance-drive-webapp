@@ -3,11 +3,13 @@ import { ref, computed } from 'vue'
 import { DepreciationProjection } from '../domain/depreciation-projection.entity'
 import type { CalculateDepreciationCommand } from '../domain/calculate-depreciation.command'
 import { ProjectionsApi } from '../infrastructure/projections-api'
+import type { VehicleDepreciationSummaryResource } from '../infrastructure/depreciation-projection.resource'
 
 const projectionsApi = new ProjectionsApi()
 
 export const useProjectionsStore = defineStore('projections', () => {
   const currentProjection = ref<DepreciationProjection | null>(null)
+  const publicSummary = ref<VehicleDepreciationSummaryResource | null>(null)
   const history = ref<DepreciationProjection[]>([])
   const isLoading = ref<boolean>(false)
   const error = ref<string | null>(null)
@@ -115,13 +117,29 @@ export const useProjectionsStore = defineStore('projections', () => {
     }
   }
 
+  /**
+   * 7.6 Public vehicle depreciation summary for buyers and visitors.
+   */
+  const fetchPublicVehicleSummary = async (vehicleId: string): Promise<VehicleDepreciationSummaryResource | null> => {
+    try {
+      const summary = await projectionsApi.getPublicDepreciationByVehicle(vehicleId)
+      publicSummary.value = summary
+      return summary
+    } catch {
+      publicSummary.value = null
+      return null
+    }
+  }
+
   const clearCurrentProjection = () => {
     currentProjection.value = null
+    publicSummary.value = null
     error.value = null
   }
 
   return {
     currentProjection,
+    publicSummary,
     history,
     isLoading,
     error,
@@ -130,6 +148,7 @@ export const useProjectionsStore = defineStore('projections', () => {
     fetchHistory,
     fetchProjectionById,
     fetchDepreciationByVehicleId,
+    fetchPublicVehicleSummary,
     deleteProjection,
     clearCurrentProjection
   }

@@ -275,63 +275,6 @@ export const useIamStore = defineStore('iam', () => {
   }
 
   /**
-   * Fast demo sign-in simulation for multiple roles (Buyer, Dealer, Bank, Admin).
-   */
-  const signInDemo = async (demoRole: 'ROLE_USER' | 'ROLE_DEALER' | 'ROLE_FINANCIAL_INSTITUTION' | 'ROLE_ADMIN' = 'ROLE_USER'): Promise<boolean> => {
-    isLoading.value = true
-    error.value = null
-    try {
-      const demoToken = 'demo_access_token_' + Date.now()
-      const demoRefreshToken = 'demo_refresh_token_' + Date.now()
-      token.value = demoToken
-      refreshTokenValue.value = demoRefreshToken
-
-      let demoUsername = 'comprador.demo@smartfinance.com'
-      let demoDisplayName = 'Juan Carlos Pérez'
-      let demoRoles = [demoRole]
-
-      if (demoRole === 'ROLE_DEALER') {
-        demoUsername = 'concesionaria.toyota@smartfinance.com'
-        demoDisplayName = 'Carlos Alberto Gómez (Toyota del Perú)'
-        demoRoles = ['ROLE_USER', 'ROLE_DEALER']
-        localStorage.setItem('user_first_name', 'Carlos Alberto')
-        localStorage.setItem('user_last_name', 'Gómez Salazar')
-      } else if (demoRole === 'ROLE_FINANCIAL_INSTITUTION') {
-        demoUsername = 'banco.bcp@smartfinance.com'
-        demoDisplayName = 'Ana María Torres (BCP Créditos)'
-        demoRoles = ['ROLE_USER', 'ROLE_FINANCIAL_INSTITUTION']
-        localStorage.setItem('user_first_name', 'Ana María')
-        localStorage.setItem('user_last_name', 'Torres Mendoza')
-      } else if (demoRole === 'ROLE_ADMIN') {
-        demoUsername = 'admin.sistema@smartfinance.com'
-        demoDisplayName = 'Administrador Global'
-        demoRoles = ['ROLE_ADMIN']
-      } else {
-        localStorage.setItem('user_first_name', 'Juan Carlos')
-        localStorage.setItem('user_last_name', 'Pérez García')
-      }
-
-      localStorage.setItem('access_token', demoToken)
-      localStorage.setItem('refresh_token', demoRefreshToken)
-      localStorage.setItem('user_name', demoDisplayName)
-      localStorage.setItem('user_id', '1')
-      localStorage.setItem('user_roles', JSON.stringify(demoRoles))
-
-      currentUser.value = new User({
-        id: '1',
-        username: demoUsername,
-        roles: demoRoles,
-        token: demoToken,
-        refreshToken: demoRefreshToken
-      })
-
-      return true
-    } finally {
-      isLoading.value = false
-    }
-  }
-
-  /**
    * Executes sign-up use case (1.1) and returns the created user DTO (with real ID).
    */
   const signUp = async (command: SignUpCommand): Promise<SignUpResponseResource | null> => {
@@ -863,7 +806,6 @@ export const useIamStore = defineStore('iam', () => {
     sunatData,
     restoreSession,
     signIn,
-    signInDemo,
     signUp,
     signInWithGoogle,
     requestPasswordRecovery,

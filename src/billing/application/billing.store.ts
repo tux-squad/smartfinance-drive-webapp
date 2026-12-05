@@ -25,20 +25,25 @@ export const useBillingStore = defineStore('billing', () => {
     isLoading.value = true
     error.value = null
     try {
+      const hasToken = !!localStorage.getItem('access_token')
       const [plansData, subData, invoicesData] = await Promise.all([
         billingApi.getPlans(),
-        billingApi.getCurrentSubscription(),
-        billingApi.getInvoices()
+        hasToken ? billingApi.getCurrentSubscription().catch(() => null) : Promise.resolve(null),
+        hasToken ? billingApi.getInvoices().catch(() => []) : Promise.resolve([])
       ])
 
       plans.value = plansData || []
       currentSubscription.value = subData
       invoices.value = invoicesData || []
 
-      // Fetch dealer ROI metrics directly from API
-      try {
-        dealerMetrics.value = await billingApi.getDealerMetrics()
-      } catch {
+      // Fetch dealer ROI metrics directly from API only when authenticated
+      if (hasToken) {
+        try {
+          dealerMetrics.value = await billingApi.getDealerMetrics()
+        } catch {
+          dealerMetrics.value = null
+        }
+      } else {
         dealerMetrics.value = null
       }
     } catch (err: any) {

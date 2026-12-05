@@ -1186,6 +1186,11 @@
     "emptyDesc": "No vehicles match the selected search filters. Try adjusting the price range or brands.",
     "resetFiltersBtn": "Reset filters"
   },
+  "vehicleCard": {
+    "monthlyPrefix": "Est. {amount}/mo",
+    "cashPriceLabel": "Cash Price",
+    "verifiedInspection": "Official warranty and inspection verified"
+  },
   "vehicleCompare": {
     "badge": "Smart Model Comparator",
     "title": "Compare Vehicles Side by Side",
@@ -1357,7 +1362,23 @@
     "prospectSuccessMsg": "Your interest request for {brand} {model} has been successfully registered! An advisor will contact you.",
     "prospectErrorMsg": "Could not submit interest request.",
     "testDriveSuccessMsg": "Test Drive appointment #{id} confirmed successfully.",
-    "testDriveErrorMsg": "Could not schedule test drive appointment."
+    "testDriveErrorMsg": "Could not schedule test drive appointment.",
+    "simulateLoanBtn": "Simulate Loan for this Vehicle",
+    "depreciationSummaryTitle": "Depreciation Summary",
+    "depreciationSummarySubtitle": "3-year referential estimate",
+    "annualRateLabel": "Estimated Annual Rate",
+    "projected3YearsLabel": "Projected Value (3 years)",
+    "viewFullProjectionLink": "View full projection",
+    "depreciationUnavailable": "Referential summary unavailable for this unit.",
+    "actionLogTitle": "Action History (Audit Log)",
+    "actionLogSubtitle": "Record of changes made by the dealership",
+    "actionLogEmpty": "No actions recorded for this vehicle yet.",
+    "daysOnLotLabel": "{days} days on lot",
+    "suggestedSlotsLabel": "Available Suggested Slots",
+    "loadingSlots": "Loading suggested slots...",
+    "noSuggestedSlots": "No suggested slots for this date; you can pick manually below.",
+    "reminderConsentLabel": "I want to receive a reminder before my test drive.",
+    "authRequiredForAction": "Sign in or sign up to continue without losing your selected vehicle."
   },
   "profileView": {
     "firstNameLabel": "First Name",
