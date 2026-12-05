@@ -40,3 +40,13 @@ export interface CalculateDepreciationResource {
   motorizationType: string
   balloonPaymentAmount: number
 }
+
+export interface VehicleDepreciationSummaryResource {
+  vehicleId: string
+  available: boolean
+  currency?: string
+  initialVehiclePriceAmount?: number
+  annualDepreciationRate?: number
+  projectedValue3YearsAmount?: number
+  unavailableReason?: string
+}
