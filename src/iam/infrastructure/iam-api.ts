@@ -132,5 +132,12 @@ export class IamApi extends BaseApi {
   ): Promise<AxiosResponse<UserResource>> {
     return this.http.post<UserResource>('/api/v1/auth/onboarding/verify-identity', resource)
   }
+
+  /** 1.23 Registro Atómico Todo-o-Nada (Usuario + Perfil/Empresa + JWT) */
+  public completeOnboardingRegistration(
+    resource: import('./verification.resource').CompleteOnboardingRegistrationRequest
+  ): Promise<AxiosResponse<SignInResponseResource>> {
+    return this.http.post<SignInResponseResource>('/api/v1/auth/onboarding/complete', resource)
+  }
 }
 

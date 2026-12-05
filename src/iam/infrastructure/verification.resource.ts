@@ -51,6 +51,29 @@ export interface VerifyOnboardingIdentityRequest {
   employmentStatus: string
 }
 
+export type OnboardingAccountType = 'BUYER' | 'DEALERSHIP' | 'FINANCIAL_INSTITUTION'
+
+export interface CompleteOnboardingRegistrationRequest {
+  accountType: OnboardingAccountType
+  email: string
+  password: string
+  termsAccepted?: boolean
+  verificationToken: string
+  // BUYER fields
+  dni?: string
+  fullLegalNames?: string
+  dateOfBirth?: string
+  phoneCountryCode?: string
+  mobilePhone?: string
+  monthlyIncomeAmount?: number
+  monthlyIncomeCurrency?: string
+  employmentStatus?: string
+  // DEALERSHIP / FINANCIAL_INSTITUTION fields
+  ruc?: string
+  corporateEmail?: string
+  corporateVerificationToken?: string
+}
+
 export interface SunatRucResponse {
   ruc: string
   razonSocial: string
