@@ -94,7 +94,10 @@ const routes: Array<RouteRecordRaw> = [
         path: 'billing',
         name: 'billing',
         component: () => import('@/billing/presentation/views/b2b-membership-view.vue'),
-        meta: { title: 'Membresía B2B' }
+        meta: {
+          title: 'Membresía B2B',
+          roles: ['ROLE_DEALER', 'ROLE_FINANCIAL_INSTITUTION', 'ROLE_FINANCIAL_ANALYST', 'ROLE_ADMIN']
+        }
       },
       {
         path: 'dealer/inventory',
