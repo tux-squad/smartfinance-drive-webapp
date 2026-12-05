@@ -13,7 +13,7 @@
               <i class="pi pi-building"></i>
               <span>{{ t('dashboard.dealer.badge') }}</span>
             </div>
-            <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
               {{ t('dashboard.dealer.title') }}
             </h1>
             <p class="text-xs sm:text-sm text-blue-100/80 leading-relaxed">
@@ -52,7 +52,7 @@
             </div>
           </div>
           <div>
-            <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ dealerLeadsCount }}</div>
+            <div class="text-3xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ dealerLeadsCount }}</div>
             <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 mt-1">
               <i class="pi pi-arrow-up-right text-[10px]"></i>
               <span>{{ funnelNew }} {{ t('dashboard.dealer.kpi.leadsNew') }}</span>
@@ -73,7 +73,7 @@
             </div>
           </div>
           <div>
-            <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ dealerConversionRate }}%</div>
+            <div class="text-3xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ dealerConversionRate }}%</div>
             <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 mt-1">
               <i class="pi pi-check text-[10px]"></i>
               <span>{{ t('dashboard.dealer.kpi.conversionClosed', { count: funnelClosedWon }) }}</span>
@@ -93,7 +93,7 @@
             </div>
           </div>
           <div>
-            <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ dealerViewsCount.toLocaleString() }}</div>
+            <div class="text-3xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ dealerViewsCount.toLocaleString() }}</div>
             <p class="text-xs text-purple-600 dark:text-purple-400 font-semibold flex items-center gap-1 mt-1">
               <i class="pi pi-car text-[10px]"></i>
               <span>{{ t('dashboard.dealer.kpi.viewsSub') }}</span>
@@ -113,7 +113,7 @@
             </div>
           </div>
           <div>
-            <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ dealerListingsCount }} {{ t('dashboard.dealer.kpi.listingsUnits') }}</div>
+            <div class="text-3xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ dealerListingsCount }} {{ t('dashboard.dealer.kpi.listingsUnits') }}</div>
             <p class="text-xs text-surface-600 dark:text-surface-300 font-medium mt-1">
               <span class="font-bold text-emerald-600 dark:text-emerald-400">{{ t('dashboard.dealer.kpi.listingsAvailableCount', { count: dealerAvailableCount }) }}</span>
               · {{ t('dashboard.dealer.kpi.listingsReservedCount', { count: dealerReservedCount }) }}
@@ -134,7 +134,7 @@
             </div>
           </div>
           <div>
-            <div class="text-3xl font-black text-emerald-600 font-mono">{{ dealerRoiValue }} ROI</div>
+            <div class="text-3xl font-extrabold text-emerald-600 tabular-nums">{{ dealerRoiValue }} ROI</div>
             <p class="text-xs text-emerald-600 font-semibold flex items-center gap-1 mt-1">
               <i class="pi pi-verified text-[10px]"></i>
               <span>{{ dealerPlanName }}</span>
@@ -154,7 +154,7 @@
             </div>
           </div>
           <div>
-            <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ dealerInventoryValueUsd }}</div>
+            <div class="text-3xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ dealerInventoryValueUsd }}</div>
             <p class="text-xs text-sky-600 dark:text-sky-400 font-semibold flex items-center gap-1 mt-1">
               <i class="pi pi-check-circle text-[10px]"></i>
               <span>{{ t('dashboard.dealer.kpi.financingAppsCount', { count: dealerFinancingApplicationsCount }) }}</span>
@@ -185,7 +185,7 @@
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs font-bold">
                 <span class="text-surface-800 dark:text-surface-200">{{ t('dashboard.dealer.funnel.stage1') }}</span>
-                <span class="text-primary font-black font-mono">{{ funnelNew }}</span>
+                <span class="text-primary font-extrabold tabular-nums">{{ funnelNew }}</span>
               </div>
               <div class="h-3 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden">
                 <div class="h-full bg-blue-600 rounded-full w-full"></div>
@@ -196,7 +196,7 @@
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs font-bold">
                 <span class="text-surface-800 dark:text-surface-200">{{ t('dashboard.dealer.funnel.stage2') }}</span>
-                <span class="text-primary font-black font-mono">{{ funnelContacted }}</span>
+                <span class="text-primary font-extrabold tabular-nums">{{ funnelContacted }}</span>
               </div>
               <div class="h-3 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden">
                 <div class="h-full bg-sky-500 rounded-full" :style="{ width: funnelPercentage(funnelContacted) }"></div>
@@ -207,7 +207,7 @@
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs font-bold">
                 <span class="text-surface-800 dark:text-surface-200">{{ t('dashboard.dealer.funnel.stage3') }}</span>
-                <span class="text-primary font-black font-mono">{{ funnelQualified }}</span>
+                <span class="text-primary font-extrabold tabular-nums">{{ funnelQualified }}</span>
               </div>
               <div class="h-3 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden">
                 <div class="h-full bg-amber-500 rounded-full" :style="{ width: funnelPercentage(funnelQualified) }"></div>
@@ -218,7 +218,7 @@
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs font-bold">
                 <span class="text-surface-800 dark:text-surface-200">{{ t('dashboard.dealer.funnel.stage4') }}</span>
-                <span class="text-emerald-600 dark:text-emerald-400 font-black font-mono">{{ funnelClosedWon }}</span>
+                <span class="text-emerald-600 dark:text-emerald-400 font-extrabold tabular-nums">{{ funnelClosedWon }}</span>
               </div>
               <div class="h-3 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden">
                 <div class="h-full bg-emerald-600 rounded-full" :style="{ width: funnelPercentage(funnelClosedWon) }"></div>
@@ -263,7 +263,7 @@
                 </p>
               </div>
               <span
-                class="text-xs font-extrabold shrink-0 font-mono"
+                class="text-xs font-extrabold shrink-0 tabular-nums"
                 :class="car.status === 'ACTIVE' || car.status === 'AVAILABLE'
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : (car.status === 'RESERVED' ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500')"
@@ -290,7 +290,7 @@
               <i class="pi pi-sparkles text-[10px]"></i>
               {{ t('home.tag') }}
             </span>
-            <h1 class="text-3xl md:text-4xl font-black tracking-tight text-white">
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
               {{ t('home.welcomeTitle') }}
             </h1>
             <p class="text-blue-100/80 text-xs md:text-sm leading-relaxed max-w-2xl">
@@ -314,7 +314,7 @@
             </div>
           </div>
           <div>
-            <div class="text-2xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ buyerScore }}</div>
+            <div class="text-2xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ buyerScore }}</div>
             <!-- Progress bar -->
             <div class="w-full bg-surface-100 dark:bg-surface-800 h-2 rounded-full mt-2 overflow-hidden">
               <div class="bg-primary h-full rounded-full transition-all duration-500" :style="{ width: `${buyerScorePercent}%` }"></div>
@@ -325,7 +325,7 @@
               <i class="pi pi-check text-[9px]"></i>
               {{ buyerScoreLevel }}
             </span>
-            <span class="text-[10px] text-surface-400 font-mono">300 - 850</span>
+            <span class="text-[10px] text-surface-400 tabular-nums">300 - 850</span>
           </div>
         </div>
 
@@ -338,7 +338,7 @@
             </div>
           </div>
           <div>
-            <div class="text-2xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ buyerCapacity }}</div>
+            <div class="text-2xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ buyerCapacity }}</div>
             <p class="text-[11px] text-surface-500 dark:text-surface-400 mt-1">
               {{ t('dashboard.buyer.capacitySub') }}
             </p>
@@ -358,7 +358,7 @@
             </div>
           </div>
           <div>
-            <div class="text-2xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ buyerSimulationsCount }}</div>
+            <div class="text-2xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ buyerSimulationsCount }}</div>
             <p class="text-[11px] text-surface-500 dark:text-surface-400 mt-1">
               {{ t('dashboard.buyer.simulationsSub') }}
             </p>
@@ -378,7 +378,7 @@
             </div>
           </div>
           <div>
-            <div class="text-2xl font-black text-surface-900 dark:text-surface-0">{{ buyerApplicationsStatus }}</div>
+            <div class="text-2xl font-extrabold text-surface-900 dark:text-surface-0">{{ buyerApplicationsStatus }}</div>
             <p class="text-[11px] text-surface-500 dark:text-surface-400 mt-1">
               {{ t('dashboard.buyer.applicationsSub') }}
             </p>
@@ -431,29 +431,29 @@
           <i class="pi pi-building-columns text-[10px]"></i>
           {{ t('dashboard.bank.badge') }}
         </span>
-        <h1 class="text-3xl font-black">{{ bankEntityName }}</h1>
+        <h1 class="text-3xl font-extrabold">{{ bankEntityName }}</h1>
         <p class="text-emerald-100/80 text-xs sm:text-sm">{{ t('dashboard.bank.subtitle') }}</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.bank.receivedTitle') }}</span>
-          <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ bankReceivedCount }}</div>
+          <div class="text-3xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ bankReceivedCount }}</div>
           <span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{{ t('dashboard.bank.underReviewCount', { count: bankUnderReviewCount }) }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.bank.approvedTitle') }}</span>
-          <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{{ bankApprovedCount }}</div>
+          <div class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">{{ bankApprovedCount }}</div>
           <span class="text-xs text-surface-500 dark:text-surface-400 font-medium">{{ t('dashboard.bank.approvalRateLabel', { rate: bankApprovalRate }) }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.bank.rateTitle') }}</span>
-          <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ bankAvgRate }}</div>
+          <div class="text-3xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ bankAvgRate }}</div>
           <span class="text-xs text-surface-500 dark:text-surface-400 font-medium">{{ t('dashboard.bank.activeBenchmarksCount', { count: bankBenchmarksCount }) }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.bank.disbursedVolumeTitle') }}</span>
-          <div class="text-2xl font-black text-primary font-mono">{{ bankDisbursedVolume }}</div>
+          <div class="text-2xl font-extrabold text-primary tabular-nums">{{ bankDisbursedVolume }}</div>
           <span class="text-xs text-primary font-medium">{{ t('dashboard.bank.disbursedCreditsCount', { count: bankDisbursedCount }) }}</span>
         </div>
       </div>
@@ -468,29 +468,29 @@
           <i class="pi pi-lock text-[10px]"></i>
           {{ t('dashboard.admin.badge') }}
         </span>
-        <h1 class="text-3xl font-black">{{ t('dashboard.admin.title') }}</h1>
+        <h1 class="text-3xl font-extrabold">{{ t('dashboard.admin.title') }}</h1>
         <p class="text-indigo-100/80 text-xs sm:text-sm">{{ t('dashboard.admin.subtitle') }}</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.admin.dealersTitle') }}</span>
-          <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ adminDealersCount }}</div>
+          <div class="text-3xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ adminDealersCount }}</div>
           <span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{{ t('dashboard.admin.activeDealersCount', { count: adminActiveDealersCount }) }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.admin.banksTitle') }}</span>
-          <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ adminBanksCount }}</div>
+          <div class="text-3xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ adminBanksCount }}</div>
           <span class="text-xs text-surface-500 dark:text-surface-400">{{ t('dashboard.admin.partnerBanksSub') }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.admin.vehiclesTitle') }}</span>
-          <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ adminVehiclesCount }}</div>
+          <div class="text-3xl font-extrabold text-surface-900 dark:text-surface-0 tabular-nums">{{ adminVehiclesCount }}</div>
           <span class="text-xs text-surface-500 dark:text-surface-400">{{ t('dashboard.admin.catalogVehiclesSub') }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.admin.mrrTitle') }}</span>
-          <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{{ adminMrrUsd }}</div>
+          <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">{{ adminMrrUsd }}</div>
           <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">{{ t('dashboard.admin.activePlansSub') }}</span>
         </div>
       </div>
