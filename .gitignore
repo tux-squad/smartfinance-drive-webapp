@@ -44,6 +44,7 @@ __screenshots__/
 .opencode/
 skills-lock.json
 
-# Local-only documentation
+# Local-only documentation and references
 docs/
+references-code/
 
