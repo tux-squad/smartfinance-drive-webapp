@@ -548,16 +548,13 @@
         <form @submit.prevent="submitDictamen" class="space-y-4">
           <div class="space-y-1.5">
             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">{{ t('applications.resolutionLabel') }}</label>
-            <select
+            <Select
               v-model="evalStatus"
-              class="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-            >
-              <option value="PRE_APPROVED">PRE_APPROVED (Pre-Aprobado)</option>
-              <option value="IN_REVIEW">IN_REVIEW (En Evaluación de Riesgos)</option>
-              <option value="DISBURSED">DISBURSED (Crédito Desembolsado)</option>
-              <option value="REJECTED">REJECTED (Rechazado)</option>
-              <option value="PENDING">PENDING (Pendiente de Documentos)</option>
-            </select>
+              :options="evalStatusOptions"
+              optionLabel="label"
+              optionValue="value"
+              class="w-full !rounded-2xl !text-xs font-semibold"
+            />
           </div>
 
           <div class="space-y-1.5">
@@ -659,6 +656,7 @@ import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
+import Select from 'primevue/select'
 import { useFinancingStore } from '@/financing/application/financing.store'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
@@ -701,6 +699,13 @@ const bankStatusTabs = computed(() => [
 const showDictamenDialog = ref(false)
 const dictamenApp = ref<any | null>(null)
 const evalStatus = ref<'PENDING' | 'IN_REVIEW' | 'PRE_APPROVED' | 'REJECTED' | 'DISBURSED'>('PRE_APPROVED')
+const evalStatusOptions = [
+  { label: 'Pendiente de Documentos', value: 'PENDING' },
+  { label: 'En Evaluación de Riesgos', value: 'IN_REVIEW' },
+  { label: 'Pre-Aprobado', value: 'PRE_APPROVED' },
+  { label: 'Crédito Desembolsado', value: 'DISBURSED' },
+  { label: 'Rechazado', value: 'REJECTED' }
+]
 const evalNotes = ref('')
 const isUpdatingStatus = ref(false)
 const dialogSuccess = ref<string | null>(null)
