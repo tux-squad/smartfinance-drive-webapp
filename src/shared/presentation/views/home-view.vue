@@ -261,6 +261,14 @@
                 <p class="text-[11px] text-surface-500 dark:text-surface-400 font-medium">
                   {{ car.formattedPrice }} · {{ car.condition === 'NEW' ? t('dashboard.dealer.topVehicles.conditionNew') : t('dashboard.dealer.topVehicles.conditionUsed') }}
                 </p>
+                <p
+                  v-if="vehicleMetricsMap.get(car.id)"
+                  class="text-[10px] text-blue-600 dark:text-blue-400 font-semibold mt-0.5 tabular-nums"
+                >
+                  {{ vehicleMetricsMap.get(car.id)?.simulationsCount ?? 0 }} sim. ·
+                  {{ vehicleMetricsMap.get(car.id)?.leadsCount ?? 0 }} leads ·
+                  {{ vehicleMetricsMap.get(car.id)?.creditApplicationsCount ?? 0 }} solic.
+                </p>
               </div>
               <span
                 class="text-xs font-extrabold shrink-0 tabular-nums"
@@ -524,6 +532,13 @@ const isBank = computed(() => iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTIO
 const isAdmin = computed(() => iamStore.roles.includes('ROLE_ADMIN'))
 
 const dealerVehicles = ref<Vehicle[]>([])
+const vehicleMetricsMap = computed(() => {
+  const map = new Map<string, (typeof analyticsStore.dealerVehicleMetrics)[number]>()
+  analyticsStore.dealerVehicleMetrics.forEach((m) => {
+    map.set(m.vehicleId, m)
+  })
+  return map
+})
 
 // Dealer Metrics directly from real analytics store (GET /api/v1/analytics/dealer) or dealer's inventory
 const dealerLeadsCount = computed(() => analyticsStore.dealerAnalytics?.crm.totalLeads ?? billingStore.dealerMetrics?.totalLeadsGenerated ?? 0)
@@ -605,6 +620,7 @@ onMounted(async () => {
   if (isDealer.value) {
     await Promise.all([
       analyticsStore.fetchDealerAnalytics(),
+      analyticsStore.fetchDealerVehicleMetrics(),
       billingStore.fetchBillingData(),
       (async () => {
         try {

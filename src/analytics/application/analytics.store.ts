@@ -1,6 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { AnalyticsApi } from '../infrastructure/analytics-api'
+import {
+  AnalyticsApi,
+  type DealerVehicleMetricResource,
+  type ExchangeRateResource
+} from '../infrastructure/analytics-api'
 import {
   DealerAnalytics,
   FinancialInstitutionAnalytics,
@@ -11,8 +15,10 @@ const analyticsApi = new AnalyticsApi()
 
 export const useAnalyticsStore = defineStore('analytics', () => {
   const dealerAnalytics = ref<DealerAnalytics | null>(null)
+  const dealerVehicleMetrics = ref<DealerVehicleMetricResource[]>([])
   const financialInstitutionAnalytics = ref<FinancialInstitutionAnalytics | null>(null)
   const adminAnalytics = ref<AdminAnalytics | null>(null)
+  const exchangeRate = ref<ExchangeRateResource | null>(null)
 
   const isLoading = ref<boolean>(false)
   const error = ref<string | null>(null)
@@ -62,14 +68,37 @@ export const useAnalyticsStore = defineStore('analytics', () => {
     }
   }
 
+  const fetchDealerVehicleMetrics = async (dealerUserId?: string): Promise<DealerVehicleMetricResource[]> => {
+    try {
+      dealerVehicleMetrics.value = await analyticsApi.getDealerVehicleMetrics(dealerUserId)
+      return dealerVehicleMetrics.value
+    } catch {
+      dealerVehicleMetrics.value = []
+      return []
+    }
+  }
+
+  const fetchExchangeRate = async (): Promise<ExchangeRateResource | null> => {
+    try {
+      exchangeRate.value = await analyticsApi.getExchangeRate()
+      return exchangeRate.value
+    } catch {
+      return null
+    }
+  }
+
   return {
     dealerAnalytics,
+    dealerVehicleMetrics,
     financialInstitutionAnalytics,
     adminAnalytics,
+    exchangeRate,
     isLoading,
     error,
     fetchDealerAnalytics,
+    fetchDealerVehicleMetrics,
     fetchFinancialInstitutionAnalytics,
-    fetchAdminAnalytics
+    fetchAdminAnalytics,
+    fetchExchangeRate
   }
 })

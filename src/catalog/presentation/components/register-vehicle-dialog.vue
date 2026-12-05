@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
@@ -79,6 +79,13 @@ const handleClose = () => {
   emit('update:visible', false)
 }
 
+const minVehiclePrice = computed(() => {
+  if (currency.value === 'PEN') {
+    return condition.value === 'NEW' ? 30000 : 12000
+  }
+  return condition.value === 'NEW' ? 8000 : 3000
+})
+
 const handleSubmit = async () => {
   validationError.value = null
 
@@ -86,8 +93,9 @@ const handleSubmit = async () => {
     validationError.value = t('catalog.register.errorRequiredFields')
     return
   }
-  if (!priceAmount.value || priceAmount.value <= 0) {
-    validationError.value = t('catalog.register.errorInvalidPrice')
+  if (!priceAmount.value || priceAmount.value < minVehiclePrice.value) {
+    const symbol = currency.value === 'PEN' ? 'S/' : '$'
+    validationError.value = `El precio mínimo coherente para un vehículo ${condition.value === 'NEW' ? 'nuevo' : 'seminuevo'} es ${symbol} ${minVehiclePrice.value.toLocaleString('en-US')}.`
     return
   }
 

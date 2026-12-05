@@ -109,9 +109,15 @@
               <span class="text-surface-500 dark:text-surface-400">TCEA Promedio Dólares:</span>
               <span class="font-bold text-surface-900 dark:text-surface-0 font-mono">10.20%</span>
             </div>
-            <div class="flex justify-between items-center py-1">
+            <div class="flex justify-between items-center py-1 border-b border-surface-100 dark:border-surface-800">
               <span class="text-surface-500 dark:text-surface-400">Cuota Inicial Sugerida:</span>
               <span class="font-bold text-surface-900 dark:text-surface-0 font-mono">20%</span>
+            </div>
+            <div v-if="analyticsStore.exchangeRate" class="flex justify-between items-center py-1">
+              <span class="text-surface-500 dark:text-surface-400">Tipo de Cambio (USD/PEN):</span>
+              <span class="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                S/ {{ Number(analyticsStore.exchangeRate.effectiveRate).toFixed(3) }}
+              </span>
             </div>
           </div>
         </div>
@@ -148,9 +154,18 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { useLayoutStore } from '@/shared/application/layout.store'
+import { useAnalyticsStore } from '@/analytics/application/analytics.store'
 
 const layoutStore = useLayoutStore()
+const analyticsStore = useAnalyticsStore()
+
+onMounted(() => {
+  if (!analyticsStore.exchangeRate) {
+    analyticsStore.fetchExchangeRate()
+  }
+})
 </script>
 
 <style scoped>
