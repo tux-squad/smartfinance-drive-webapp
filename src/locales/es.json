@@ -1378,6 +1378,10 @@
     "loadingSlots": "Cargando horarios sugeridos...",
     "noSuggestedSlots": "No hay horarios sugeridos para esta fecha; puedes elegir manualmente abajo.",
     "reminderConsentLabel": "Quiero recibir un recordatorio antes de mi prueba de manejo.",
+    "reminderColonLabel": "Recordatorio:",
+    "reminderSentBadge": "Recordatorio enviado",
+    "reminderScheduledBadge": "Recordatorio programado",
+    "reminderDisabledBadge": "Sin recordatorio",
     "authRequiredForAction": "Inicia sesión o regístrate para continuar sin perder tu vehículo seleccionado."
   },
   "profileView": {

@@ -14,7 +14,9 @@ export class TestDrive {
     public readonly notes: string | null = null,
     public readonly createdAt: string = new Date().toISOString(),
     public readonly vehicleTitle?: string,
-    public readonly dealershipName?: string
+    public readonly dealershipName?: string,
+    public readonly reminderConsent: boolean = false,
+    public readonly reminderSent: boolean = false
   ) {}
 
   get formattedDateTime(): string {

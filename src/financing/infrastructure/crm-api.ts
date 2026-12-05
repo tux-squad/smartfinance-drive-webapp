@@ -55,14 +55,18 @@ function mapProspect(p: any, fallbackStatus = 'CONTACTED'): Prospect {
     p.interestedVehicleId || null,
     p.salesAgentId || null,
     p.status || fallbackStatus,
-    Number(p.monthlyIncome) || 0,
+    Number(p.estimatedMonthlyIncome ?? p.monthlyIncome) || 0,
     Number(p.downPayment) || 0,
     summaryNote,
     p.createdAt,
     p.updatedAt,
     p.vehicleName,
     p.buyerUserId || null,
-    timelineNotes
+    timelineNotes,
+    p.estimatedMonthlyIncome !== undefined && p.estimatedMonthlyIncome !== null ? Number(p.estimatedMonthlyIncome) : undefined,
+    p.incomeCurrency || undefined,
+    p.creditRiskTier || undefined,
+    p.preferredFinancialEntityName || undefined
   )
 }
 
@@ -77,7 +81,9 @@ function mapTestDrive(t: any, fallbackStatus = 'SCHEDULED'): TestDrive {
     t.notes || null,
     t.createdAt,
     t.vehicleTitle,
-    t.dealershipName
+    t.dealershipName,
+    Boolean(t.reminderConsent),
+    Boolean(t.reminderSent)
   )
 }
 

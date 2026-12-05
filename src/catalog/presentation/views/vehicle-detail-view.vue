@@ -772,6 +772,15 @@
               {{ scheduledConfirmation.status }}
             </span>
           </div>
+          <div class="flex justify-between">
+            <span class="text-gray-500">{{ t('vehicleDetail.reminderColonLabel') }}</span>
+            <span
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+              :class="scheduledConfirmation.reminderSent ? 'bg-emerald-50 text-emerald-700' : (scheduledConfirmation.reminderConsent ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600')"
+            >
+              {{ scheduledConfirmation.reminderSent ? t('vehicleDetail.reminderSentBadge') : (scheduledConfirmation.reminderConsent ? t('vehicleDetail.reminderScheduledBadge') : t('vehicleDetail.reminderDisabledBadge')) }}
+            </span>
+          </div>
           <div v-if="scheduledConfirmation.notes" class="pt-1 text-gray-600 border-t border-gray-200">
             <span class="font-medium text-gray-700">{{ t('vehicleDetail.noteColonLabel') }}</span> {{ scheduledConfirmation.notes }}
           </div>
