@@ -168,6 +168,8 @@
       "confirmPassword": "Confirm password",
       "confirmPasswordPlaceholder": "Repeat your password",
       "acceptTerms": "I accept the terms and conditions of service",
+      "acceptTermsPrefix": "I accept the",
+      "acceptTermsLink": "Terms and Conditions of Service",
       "sendOtp": "Send code",
       "resendOtp": "Resend code",
       "otpLabel": "Verification code (6 digits)",
@@ -1000,5 +1002,138 @@
     "cancelBtn": "Cancel",
     "saveDictamenBtn": "Submit Bank Resolution",
     "closeBtn": "Close"
+  },
+  "terms": {
+    "badge": "SmartFinance Drive Policies",
+    "title": "Terms and Conditions",
+    "lastUpdated": "Last updated: November 25, 2026 · Adapted for SmartFinance Drive",
+    "backToApp": "Back to Sign Up",
+    "contentsTitle": "Contents",
+    "intro": "Please read these Terms and Conditions carefully before using our platform.",
+    "sections": [
+      {
+        "id": "interpretation-definitions",
+        "title": "1. Interpretation and Definitions",
+        "paragraphs": [
+          "The words whose initial letters are capitalized have meanings defined under the following conditions, regardless of whether they appear in singular or in plural."
+        ],
+        "bullets": [
+          "Platform / Service: refers to the SmartFinance Drive web application for automotive credit simulation, referential credit scoring, depreciation projection, and commercial intermediation in Peru.",
+          "Company (\"We\", \"Us\" or \"Our\"): refers to the operating team of SmartFinance Drive.",
+          "Country: refers to the Republic of Peru.",
+          "Device: any computer, mobile phone, or tablet capable of accessing the web Service.",
+          "User (\"You\"): the individual (Buyer) or legal entity (Dealership or Financial Institution) accessing or using the Service.",
+          "Feedback: innovations, improvements, or suggestions sent by You regarding the Service."
+        ]
+      },
+      {
+        "id": "acknowledgment",
+        "title": "2. Acknowledgment and Financial Scope",
+        "paragraphs": [
+          "These Terms and Conditions govern Your use of SmartFinance Drive and form the entire agreement between You and the Company. By accessing or registering, You agree to be bound by these Terms. If You disagree with any part, You may not access the Service.",
+          "You represent that You are over 18 years of age. SmartFinance Drive does not permit individuals under 18 to use the Service.",
+          "SmartFinance Drive acts strictly as a technology platform for intermediation, financial simulation, and commercial management. We are not a bank and do not grant loans directly: simulations (TEA, TCEA, NPV, IRR), depreciation projections, and credit scores are referential. Final credit approval, rates, and disbursement depend exclusively on the selected partner financial institution."
+        ]
+      },
+      {
+        "id": "intellectual-property",
+        "title": "3. Intellectual Property",
+        "paragraphs": [
+          "The Service, source code, design, financial calculations, trademarks, and original content (excluding inventory or content provided by users or dealerships) remain the exclusive property of SmartFinance Drive and its licensors, protected under the laws of Peru and international treaties."
+        ]
+      },
+      {
+        "id": "feedback",
+        "title": "4. Your Feedback to Us",
+        "paragraphs": [
+          "Any feedback or suggestions You provide regarding the platform may be freely used by SmartFinance Drive on a non-exclusive, perpetual, royalty-free basis to improve the Service without compensation."
+        ]
+      },
+      {
+        "id": "third-party-links",
+        "title": "5. Links to Other Websites and Third-Party Services",
+        "paragraphs": [
+          "The platform may link to or integrate external services (such as Stripe payment checkout, media storage, or RENIEC and SUNAT lookups). SmartFinance Drive has no control over and assumes no responsibility for the content, availability, or privacy practices of third-party services."
+        ]
+      },
+      {
+        "id": "prohibited-uses",
+        "title": "6. Prohibited Uses and Identity Verification",
+        "paragraphs": [
+          "You may use the Service only for lawful purposes. By registering, You authorize identity validation (DNI via RENIEC for buyers, or RUC and corporate email via SUNAT for dealerships and banks). You agree not to:"
+        ],
+        "bullets": [
+          "Use the Service in violation of any applicable local, national, or international law or regulation.",
+          "Impersonate any person, dealership, or financial institution, or submit false information.",
+          "Use any robot, spider, scraper, or automated means to extract catalog data or rates without prior written permission.",
+          "Attempt unauthorized access, reverse engineer, overload (DoS), or introduce malicious code into our servers.",
+          "Copy, resell, or sublicense access to the Service to build a competing product."
+        ]
+      },
+      {
+        "id": "termination",
+        "title": "7. Suspension and Termination",
+        "paragraphs": [
+          "We may terminate or suspend Your access immediately, without prior notice, if You breach these Terms, if identity verification fraud is detected, or for misuse of B2B subscriptions. Upon termination, Your right to use the Service ceases immediately."
+        ]
+      },
+      {
+        "id": "limitation-of-liability",
+        "title": "8. Limitation of Liability",
+        "paragraphs": [
+          "To the maximum extent permitted by applicable law, the entire liability of SmartFinance Drive and its suppliers under these Terms shall be limited to the amount actually paid by You in B2B subscriptions over the past twelve months, or 100 USD if You use the Service free of charge.",
+          "In no event shall We be liable for indirect damages, loss of profits, loss of data, or financial decisions made solely based on referential simulations."
+        ]
+      },
+      {
+        "id": "disclaimer",
+        "title": "9. \"AS IS\" and \"AS AVAILABLE\" Disclaimer",
+        "paragraphs": [
+          "The Service is provided \"AS IS\" and \"AS AVAILABLE\" without warranties of any kind, including uninterrupted availability or guaranteed loan approval from partner financial institutions."
+        ]
+      },
+      {
+        "id": "governing-law",
+        "title": "10. Governing Law",
+        "paragraphs": [
+          "These Terms and Your use of SmartFinance Drive are governed by the laws of the Republic of Peru, without prejudice to applicable statutory consumer protection rights."
+        ]
+      },
+      {
+        "id": "disputes-resolution",
+        "title": "11. Disputes Resolution",
+        "paragraphs": [
+          "If You have any concern or dispute about the Service, You agree to first try to resolve it informally by contacting our support team. If unresolved, the courts of Lima, Peru shall have jurisdiction."
+        ]
+      },
+      {
+        "id": "severability-waiver",
+        "title": "12. Severability and Waiver",
+        "paragraphs": [
+          "If any provision of these Terms is held invalid or unenforceable, it shall be interpreted to accomplish its objectives to the greatest extent possible under applicable law, and the remaining provisions will remain in full force. Failure to exercise a right does not constitute a waiver."
+        ]
+      },
+      {
+        "id": "translation",
+        "title": "13. Translation Interpretation",
+        "paragraphs": [
+          "These Terms are provided in Spanish and English for Your convenience. In the event of any interpretive discrepancy under Peruvian law, the Spanish version shall prevail."
+        ]
+      },
+      {
+        "id": "changes",
+        "title": "14. Changes to These Terms",
+        "paragraphs": [
+          "We reserve the right to modify or replace these Terms at any time. If a revision is material, We will make reasonable efforts to provide at least 30 days' notice. Continued use after revisions become effective constitutes acceptance of the new Terms."
+        ]
+      },
+      {
+        "id": "contact",
+        "title": "15. Contact Us",
+        "paragraphs": [
+          "If You have any questions about these Terms and Conditions, please contact us at soporte@smartfinancedrive.com."
+        ]
+      }
+    ]
   }
 }
