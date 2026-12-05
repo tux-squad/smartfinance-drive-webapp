@@ -557,113 +557,6 @@
       </div>
     </template>
 
-    <!-- Modal Editar Vehículo (Dealer Action) -->
-    <Dialog
-      v-model:visible="isEditOpen"
-      modal
-      header="Editar Especificaciones de Vehículo"
-      :style="{ width: '520px', maxWidth: '95vw' }"
-      :dismissableMask="true"
-    >
-      <form @submit.prevent="handleSaveEdit" class="space-y-4 pt-2">
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Marca</label>
-          <InputText v-model="editForm.brand" class="w-full text-xs" required />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Modelo</label>
-          <InputText v-model="editForm.model" class="w-full text-xs" required />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Año de Fabricación</label>
-            <InputNumber v-model="editForm.manufactureYear" class="w-full text-xs" :useGrouping="false" :min="1990" :max="2030" required />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Condición</label>
-            <Select
-              v-model="editForm.condition"
-              :options="[{ label: 'Nuevo (0 km)', value: 'NEW' }, { label: 'Seminuevo', value: 'USED' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Precio</label>
-            <InputNumber v-model="editForm.priceAmount" class="w-full text-xs" :min="0" mode="currency" currency="USD" locale="en-US" required />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Moneda</label>
-            <Select
-              v-model="editForm.currency"
-              :options="[{ label: 'USD ($)', value: 'USD' }, { label: 'PEN (S/)', value: 'PEN' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Kilometraje (km)</label>
-            <InputNumber v-model="editForm.mileage" class="w-full text-xs" :min="0" :useGrouping="false" placeholder="0" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Transmisión</label>
-            <Select
-              v-model="editForm.transmission"
-              :options="[{ label: 'Automática', value: 'AUTOMATIC' }, { label: 'Manual/Mecánica', value: 'MANUAL' }, { label: 'CVT', value: 'CVT' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Motor</label>
-            <InputText v-model="editForm.engine" placeholder="Ej. 2.0L, 2.5L Hybrid" class="w-full text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Tracción</label>
-            <Select
-              v-model="editForm.traction"
-              :options="[{ label: 'Delantera (FWD)', value: 'FWD' }, { label: 'Integral (AWD)', value: 'AWD' }, { label: 'Trasera (RWD)', value: 'RWD' }, { label: '4x4 (4WD)', value: '4WD' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div v-if="partnersStore.financialEntities.length > 0">
-          <label class="block text-xs font-bold text-gray-700 mb-1">Entidad Financiera Aliada</label>
-          <Select
-            v-model="editForm.financialEntityId"
-            :options="partnersStore.financialEntities"
-            optionLabel="name"
-            optionValue="id"
-            placeholder="Seleccionar banco o financiera"
-            class="w-full text-xs"
-            required
-          />
-        </div>
-
-        <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
-          <Button label="Cancelar" text severity="secondary" @click="isEditOpen = false" class="!text-xs" />
-          <Button
-            type="submit"
-            label="Guardar Cambios"
-            icon="pi pi-check"
-            :loading="isSavingEdit"
-            class="!text-xs !bg-blue-600 !border-blue-600"
-          />
-        </div>
-      </form>
-    </Dialog>
-
     <!-- Modal Eliminar Vehículo (Dealer Action) -->
     <Dialog
       v-model:visible="isDeleteOpen"
@@ -954,75 +847,12 @@ const isDealerOrOwner = computed(() => {
 })
 
 // Dealer Management State & Handlers
-const isEditOpen = ref(false)
 const isDeleteOpen = ref(false)
-const isSavingEdit = ref(false)
 const isDeleting = ref(false)
 
-const editForm = reactive({
-  id: '',
-  brand: '',
-  model: '',
-  manufactureYear: new Date().getFullYear(),
-  condition: 'NEW' as 'NEW' | 'USED',
-  priceAmount: 0,
-  currency: 'USD',
-  mileage: 0,
-  transmission: 'AUTOMATIC',
-  engine: '',
-  traction: 'FWD',
-  financialEntityId: ''
-})
-
 const openEditModal = () => {
-  if (!vehicle.value) return
-  editForm.id = vehicle.value.id
-  editForm.brand = vehicle.value.brand
-  editForm.model = vehicle.value.model
-  editForm.manufactureYear = vehicle.value.manufactureYear
-  editForm.condition = (vehicle.value.condition as 'NEW' | 'USED') || 'NEW'
-  editForm.priceAmount = vehicle.value.priceAmount
-  editForm.currency = vehicle.value.currency || 'USD'
-  editForm.mileage = vehicle.value.mileage || 0
-  editForm.transmission = vehicle.value.transmission || 'AUTOMATIC'
-  editForm.engine = vehicle.value.engine || ''
-  editForm.traction = vehicle.value.traction || 'FWD'
-  editForm.financialEntityId = vehicle.value.financialEntityId || (partnersStore.financialEntities[0]?.id || '')
-  isEditOpen.value = true
-}
-
-const handleSaveEdit = async () => {
-  if (!editForm.id) return
-  isSavingEdit.value = true
-  bannerFeedback.value = null
-  try {
-    const updated = await catalogStore.updateVehicle(editForm.id, {
-      financialEntityId: editForm.financialEntityId,
-      brand: editForm.brand,
-      model: editForm.model,
-      manufactureYear: editForm.manufactureYear,
-      condition: editForm.condition,
-      priceAmount: editForm.priceAmount,
-      currency: editForm.currency,
-      mileage: editForm.mileage,
-      transmission: editForm.transmission,
-      engine: editForm.engine,
-      traction: editForm.traction,
-      imagePath: vehicle.value?.imagePath,
-      images: vehicle.value?.images
-    })
-    if (updated) {
-      bannerFeedback.value = 'Especificaciones del vehículo actualizadas exitosamente.'
-      isEditOpen.value = false
-      await catalogStore.fetchVehicleById(editForm.id)
-    } else {
-      bannerFeedback.value = catalogStore.error || 'Error al actualizar el vehículo.'
-    }
-  } catch (err: any) {
-    bannerFeedback.value = err.message || 'Error al actualizar el vehículo.'
-  } finally {
-    isSavingEdit.value = false
-  }
+  if (!vehicle.value?.id) return
+  router.push(`/dealer/inventory/${vehicle.value.id}/edit`)
 }
 
 const handleStatusChange = async (newStatus: string) => {

@@ -109,6 +109,12 @@ const routes: Array<RouteRecordRaw> = [
         meta: { title: 'Publicar Nuevo Vehículo', roles: ['ROLE_DEALER', 'ROLE_ADMIN'] }
       },
       {
+        path: 'dealer/inventory/:id/edit',
+        name: 'dealer-inventory-edit',
+        component: () => import('@/catalog/presentation/views/publish-vehicle-view.vue'),
+        meta: { title: 'Editar Vehículo', roles: ['ROLE_DEALER', 'ROLE_ADMIN'] }
+      },
+      {
         path: 'dealer/prospects',
         name: 'dealer-prospects',
         component: () => import('@/financing/presentation/views/prospects-list-view.vue'),
