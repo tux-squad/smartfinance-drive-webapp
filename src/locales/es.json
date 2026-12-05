@@ -1186,6 +1186,11 @@
     "emptyDesc": "No hay vehículos que cumplan con los filtros de búsqueda seleccionados. Intenta ajustar el rango de precios o marcas.",
     "resetFiltersBtn": "Restablecer filtros"
   },
+  "vehicleCard": {
+    "monthlyPrefix": "Cuota ~{amount}/m",
+    "cashPriceLabel": "Precio Contado",
+    "verifiedInspection": "Garantía y peritaje oficial verificado"
+  },
   "vehicleCompare": {
     "badge": "Comparador Inteligente de Modelos",
     "title": "Comparar Vehículos Lado a Lado",
@@ -1357,7 +1362,27 @@
     "prospectSuccessMsg": "¡Tu solicitud de interés para {brand} {model} ha sido registrada con éxito! Un asesor se pondrá en contacto.",
     "prospectErrorMsg": "No se pudo enviar la solicitud de interés.",
     "testDriveSuccessMsg": "Cita de Test Drive #{id} confirmada exitosamente.",
-    "testDriveErrorMsg": "No se pudo agendar la cita de prueba de manejo."
+    "testDriveErrorMsg": "No se pudo agendar la cita de prueba de manejo.",
+    "simulateLoanBtn": "Simular Crédito de este Vehículo",
+    "depreciationSummaryTitle": "Resumen de Depreciación",
+    "depreciationSummarySubtitle": "Estimación referencial a 3 años",
+    "annualRateLabel": "Tasa Anual Estimada",
+    "projected3YearsLabel": "Valor Proyectado (3 años)",
+    "viewFullProjectionLink": "Ver proyección completa",
+    "depreciationUnavailable": "Resumen referencial no disponible para esta unidad.",
+    "actionLogTitle": "Historial de Acciones (Auditoría)",
+    "actionLogSubtitle": "Registro de cambios realizados por la concesionaria",
+    "actionLogEmpty": "Aún no hay acciones registradas para este vehículo.",
+    "daysOnLotLabel": "{days} días en inventario",
+    "suggestedSlotsLabel": "Horarios Sugeridos Disponibles",
+    "loadingSlots": "Cargando horarios sugeridos...",
+    "noSuggestedSlots": "No hay horarios sugeridos para esta fecha; puedes elegir manualmente abajo.",
+    "reminderConsentLabel": "Quiero recibir un recordatorio antes de mi prueba de manejo.",
+    "reminderColonLabel": "Recordatorio:",
+    "reminderSentBadge": "Recordatorio enviado",
+    "reminderScheduledBadge": "Recordatorio programado",
+    "reminderDisabledBadge": "Sin recordatorio",
+    "authRequiredForAction": "Inicia sesión o regístrate para continuar sin perder tu vehículo seleccionado."
   },
   "profileView": {
     "firstNameLabel": "Nombres",

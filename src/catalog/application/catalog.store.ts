@@ -5,12 +5,14 @@ import type { SearchVehiclesQuery } from '../domain/search-vehicles.query'
 import type { CreateVehicleCommand } from '../domain/create-vehicle.command'
 import type { UploadVehicleImageCommand } from '../domain/upload-vehicle-image.command'
 import { CatalogApi } from '../infrastructure/catalog-api'
+import type { VehicleActionLogResource } from '../infrastructure/vehicle.resource'
 
 const catalogApi = new CatalogApi()
 
 export const useCatalogStore = defineStore('catalog', () => {
   const vehicles = ref<Vehicle[]>([])
   const selectedVehicle = ref<Vehicle | null>(null)
+  const vehicleActions = ref<VehicleActionLogResource[]>([])
   const totalElements = ref<number>(0)
   const totalPages = ref<number>(0)
   const currentPage = ref<number>(0)
@@ -422,8 +424,20 @@ export const useCatalogStore = defineStore('catalog', () => {
     }
   }
 
+  const fetchVehicleActions = async (vehicleId: string): Promise<VehicleActionLogResource[]> => {
+    try {
+      const logs = await catalogApi.getVehicleActions(vehicleId)
+      vehicleActions.value = logs
+      return logs
+    } catch {
+      vehicleActions.value = []
+      return []
+    }
+  }
+
   const clearSelectedVehicle = () => {
     selectedVehicle.value = null
+    vehicleActions.value = []
   }
 
   const resetFilters = () => {
@@ -444,6 +458,7 @@ export const useCatalogStore = defineStore('catalog', () => {
   return {
     vehicles,
     selectedVehicle,
+    vehicleActions,
     brands,
     totalElements,
     totalPages,
@@ -461,6 +476,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     updateVehicle,
     deleteVehicle,
     fetchVehicleById,
+    fetchVehicleActions,
     updateVehicleStatus,
     uploadVehicleImage,
     uploadGalleryImage,

@@ -69,13 +69,13 @@ const goToSimulation = () => {
         </div>
 
         <span class="rounded-full bg-[#09152e]/85 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-mono font-bold text-blue-200 border border-white/15">
-          Cuota ~{{ estimatedMonthly }}/m
+          {{ t('vehicleCard.monthlyPrefix', { amount: estimatedMonthly }) }}
         </span>
       </div>
 
       <!-- Price Overlay at Bottom of Image -->
       <div class="absolute bottom-3 left-4 right-4 flex items-baseline justify-between text-white">
-        <span class="text-[11px] text-slate-300 uppercase tracking-wider font-semibold">Precio Contado</span>
+        <span class="text-[11px] text-slate-300 uppercase tracking-wider font-semibold">{{ t('vehicleCard.cashPriceLabel') }}</span>
         <span class="text-2xl font-black font-mono text-white drop-shadow-md">
           {{ vehicle.formattedPrice }}
         </span>
@@ -91,7 +91,7 @@ const goToSimulation = () => {
         </h3>
         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
           <i class="pi pi-check-circle text-emerald-500 text-xs"></i>
-          <span>Garantía y peritaje oficial verificado</span>
+          <span>{{ t('vehicleCard.verifiedInspection') }}</span>
         </p>
       </div>
 

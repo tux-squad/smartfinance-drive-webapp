@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
@@ -12,9 +12,12 @@ import { useFinancingStore } from '../../application/financing.store'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useIamStore } from '@/iam/application/iam.store'
+import { useAppToast } from '@/shared/application/use-app-toast'
 
 const { t } = useI18n()
+const toast = useAppToast()
 const route = useRoute()
+const router = useRouter()
 const financingStore = useFinancingStore()
 const catalogStore = useCatalogStore()
 const partnersStore = usePartnersStore()
@@ -121,6 +124,28 @@ onMounted(async () => {
   } else if (partnersStore.financialEntities.length > 0) {
     financialEntityId.value = partnersStore.financialEntities[0]?.id || ''
   }
+
+  // US-35: Restore pending simulation draft if visitor just signed in/up
+  const draftRaw = sessionStorage.getItem('pending_simulation_draft')
+  if (iamStore.isAuthenticated && draftRaw) {
+    try {
+      const draft = JSON.parse(draftRaw)
+      if (draft.vehicleId) vehicleId.value = draft.vehicleId
+      if (draft.financialEntityId) financialEntityId.value = draft.financialEntityId
+      if (draft.title) title.value = draft.title
+      if (draft.currency) currency.value = draft.currency
+      if (draft.vehiclePriceAmount) vehiclePriceAmount.value = draft.vehiclePriceAmount
+      if (draft.downPaymentPercentage !== undefined) downPaymentPercentage.value = draft.downPaymentPercentage
+      if (draft.loanTermMonths) loanTermMonths.value = draft.loanTermMonths
+      if (draft.annualEffectiveRate !== undefined) annualEffectiveRate.value = draft.annualEffectiveRate
+      if (draft.gracePeriodType) gracePeriodType.value = draft.gracePeriodType
+      if (draft.gracePeriodMonths !== undefined) gracePeriodMonths.value = draft.gracePeriodMonths
+    } catch {
+      // Ignore malformed draft
+    } finally {
+      sessionStorage.removeItem('pending_simulation_draft')
+    }
+  }
 })
 
 // Sync form values when vehicle selection changes
@@ -171,6 +196,27 @@ const resolveCurrentUserId = (): string => {
 }
 
 const handleSubmit = async () => {
+  if (!iamStore.isAuthenticated) {
+    sessionStorage.setItem(
+      'pending_simulation_draft',
+      JSON.stringify({
+        vehicleId: vehicleId.value,
+        financialEntityId: financialEntityId.value,
+        title: title.value,
+        currency: currency.value,
+        vehiclePriceAmount: vehiclePriceAmount.value,
+        downPaymentPercentage: downPaymentPercentage.value,
+        loanTermMonths: loanTermMonths.value,
+        annualEffectiveRate: annualEffectiveRate.value,
+        gracePeriodType: gracePeriodType.value,
+        gracePeriodMonths: gracePeriodMonths.value
+      })
+    )
+    toast.info(t('vehicleDetail.authRequiredForAction'))
+    router.push({ name: 'sign-in', query: { redirect: route.fullPath } })
+    return
+  }
+
   const currentUserId = resolveCurrentUserId()
 
   const selectedVehicleId = vehicleId.value || (catalogStore.vehicles[0]?.id || '')

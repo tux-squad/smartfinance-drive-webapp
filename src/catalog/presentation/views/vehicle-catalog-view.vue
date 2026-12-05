@@ -67,6 +67,7 @@
           <div class="grid grid-cols-2 gap-2">
             <button
               type="button"
+              :aria-pressed="filterConditionNew"
               @click="filterConditionNew = !filterConditionNew"
               :class="[
                 'px-3 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5',
@@ -81,6 +82,7 @@
 
             <button
               type="button"
+              :aria-pressed="filterConditionUsed"
               @click="filterConditionUsed = !filterConditionUsed"
               :class="[
                 'px-3 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-1.5',
@@ -105,6 +107,7 @@
               v-for="brand in availableBrands"
               :key="brand"
               type="button"
+              :aria-pressed="selectedBrands.includes(brand)"
               @click="toggleBrand(brand)"
               :class="[
                 'px-2.5 py-1 rounded-xl text-xs font-medium border transition-all',
@@ -131,6 +134,7 @@
               max="90000"
               step="2500"
               v-model.number="maxPrice"
+              :aria-label="t('vehicleCatalog.maxPriceLabel')"
               class="w-full accent-emerald-600 cursor-pointer"
             />
             <div class="flex justify-between text-[10px] text-slate-400 font-mono">
@@ -153,6 +157,7 @@
               max="2026"
               step="1"
               v-model.number="minYear"
+              :aria-label="t('vehicleCatalog.yearLabel')"
               class="w-full accent-emerald-600 cursor-pointer"
             />
             <div class="flex justify-between text-[10px] text-slate-400 font-mono">
@@ -178,6 +183,7 @@
             <div class="relative">
               <select
                 v-model="sortCriteria"
+                :aria-label="t('vehicleCatalog.sortByLabel')"
                 class="pl-3 pr-8 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 appearance-none cursor-pointer shadow-sm"
               >
                 <option value="recommended">{{ t('vehicleCatalog.sortRecommended') }}</option>
@@ -261,7 +267,7 @@ const { t } = useI18n()
 const catalogStore = useCatalogStore()
 
 const filterConditionNew = ref(true)
-const filterConditionUsed = ref(false)
+const filterConditionUsed = ref(true)
 const selectedBrands = ref<string[]>([])
 const minPrice = ref(5000)
 const maxPrice = ref(60000)

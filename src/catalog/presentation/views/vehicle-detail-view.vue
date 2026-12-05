@@ -273,6 +273,76 @@
               </div>
             </div>
           </div>
+
+          <!-- US-30: Public Depreciation Summary Card -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-gray-950">{{ t('vehicleDetail.depreciationSummaryTitle') }}</h2>
+                <p class="text-xs text-gray-500">{{ t('vehicleDetail.depreciationSummarySubtitle') }}</p>
+              </div>
+              <router-link
+                :to="`/projections?vehicleId=${vehicleId}`"
+                class="text-xs font-bold text-blue-600 hover:underline shrink-0"
+              >
+                {{ t('vehicleDetail.viewFullProjectionLink') }}
+              </router-link>
+            </div>
+
+            <div v-if="publicDepSummary?.available" class="grid grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-gray-50/70 border border-gray-100">
+                <div class="text-[11px] text-gray-500 font-medium">{{ t('vehicleDetail.annualRateLabel') }}</div>
+                <div class="text-lg font-extrabold text-amber-600 font-mono mt-0.5">
+                  {{ publicDepSummary.annualDepreciationRate }}%
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-gray-50/70 border border-gray-100">
+                <div class="text-[11px] text-gray-500 font-medium">{{ t('vehicleDetail.projected3YearsLabel') }}</div>
+                <div class="text-lg font-extrabold text-gray-950 font-mono mt-0.5">
+                  {{ publicDepSummary.currency === 'PEN' ? 'S/' : '$' }}{{ Number(publicDepSummary.projectedValue3YearsAmount || 0).toLocaleString('en-US') }}
+                </div>
+              </div>
+            </div>
+
+            <p v-else class="text-xs text-gray-500">
+              {{ publicDepSummary?.unavailableReason || t('vehicleDetail.depreciationUnavailable') }}
+            </p>
+          </div>
+
+          <!-- US-26: Dealer Vehicle Action Audit Log -->
+          <div v-if="isDealerOrOwner" class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-gray-950">{{ t('vehicleDetail.actionLogTitle') }}</h2>
+              <p class="text-xs text-gray-500">{{ t('vehicleDetail.actionLogSubtitle') }}</p>
+            </div>
+
+            <div v-if="catalogStore.vehicleActions.length === 0" class="text-xs text-gray-400 py-2">
+              {{ t('vehicleDetail.actionLogEmpty') }}
+            </div>
+
+            <div v-else class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+              <div
+                v-for="(log, idx) in catalogStore.vehicleActions"
+                :key="idx"
+                class="p-3 rounded-xl bg-gray-50/70 border border-gray-100 text-xs flex items-start justify-between gap-3"
+              >
+                <div class="space-y-0.5">
+                  <div class="font-bold text-gray-900">{{ log.actionType }}</div>
+                  <div v-if="log.previousValue || log.newValue" class="text-[11px] text-gray-600 font-mono">
+                    {{ log.previousValue || '—' }} → {{ log.newValue || '—' }}
+                  </div>
+                </div>
+                <div class="text-right shrink-0 space-y-0.5">
+                  <div class="text-[10px] text-gray-400 font-mono">
+                    {{ new Date(log.occurredAt).toLocaleString() }}
+                  </div>
+                  <div v-if="log.daysOnLot !== undefined" class="text-[10px] font-semibold text-blue-600">
+                    {{ t('vehicleDetail.daysOnLotLabel', { days: log.daysOnLot }) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Right Column: Pricing, Loan Simulation & Concessionaire (approx 5 cols) -->
@@ -339,6 +409,15 @@
 
             <!-- Action Buttons for Buyer matching Mockup Image 2 & CRM integration -->
             <div class="space-y-2.5 pt-2">
+              <button
+                type="button"
+                @click="router.push(`/simulations?vehicleId=${vehicleId}`)"
+                class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs text-center shadow-xs transition-colors flex items-center justify-center gap-2"
+              >
+                <i class="pi pi-calculator text-xs"></i>
+                <span>{{ t('vehicleDetail.simulateLoanBtn') }}</span>
+              </button>
+
               <button
                 type="button"
                 @click="openProspectModal"
@@ -693,6 +772,15 @@
               {{ scheduledConfirmation.status }}
             </span>
           </div>
+          <div class="flex justify-between">
+            <span class="text-gray-500">{{ t('vehicleDetail.reminderColonLabel') }}</span>
+            <span
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+              :class="scheduledConfirmation.reminderSent ? 'bg-emerald-50 text-emerald-700' : (scheduledConfirmation.reminderConsent ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600')"
+            >
+              {{ scheduledConfirmation.reminderSent ? t('vehicleDetail.reminderSentBadge') : (scheduledConfirmation.reminderConsent ? t('vehicleDetail.reminderScheduledBadge') : t('vehicleDetail.reminderDisabledBadge')) }}
+            </span>
+          </div>
           <div v-if="scheduledConfirmation.notes" class="pt-1 text-gray-600 border-t border-gray-200">
             <span class="font-medium text-gray-700">{{ t('vehicleDetail.noteColonLabel') }}</span> {{ scheduledConfirmation.notes }}
           </div>
@@ -708,6 +796,34 @@
         <p class="text-xs text-gray-500">
           {{ t('vehicleDetail.testDrivePromptPrefix') }} <strong>{{ vehicle?.brand }} {{ vehicle?.model }}</strong> {{ t('vehicleDetail.testDrivePromptSuffix') }}
         </p>
+
+        <!-- US-32: Suggested Slots -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-gray-700">{{ t('vehicleDetail.suggestedSlotsLabel') }}</label>
+          <div v-if="isLoadingSlots" class="text-[11px] text-gray-400 flex items-center gap-1.5">
+            <i class="pi pi-spin pi-spinner text-xs"></i>
+            <span>{{ t('vehicleDetail.loadingSlots') }}</span>
+          </div>
+          <div v-else-if="crmStore.suggestedSlots.length > 0" class="flex flex-wrap gap-1.5">
+            <button
+              v-for="slot in crmStore.suggestedSlots"
+              :key="slot"
+              type="button"
+              @click="selectSuggestedSlot(slot)"
+              :class="[
+                'px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold border transition-all cursor-pointer',
+                testDriveForm.scheduledDateTime === slot.slice(0, 16)
+                  ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                  : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-blue-50 hover:border-blue-300'
+              ]"
+            >
+              {{ formatSlotLabel(slot) }}
+            </button>
+          </div>
+          <p v-else class="text-[11px] text-gray-400">
+            {{ t('vehicleDetail.noSuggestedSlots') }}
+          </p>
+        </div>
 
         <div>
           <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('vehicleDetail.desiredDateTimeLabel') }}</label>
@@ -727,6 +843,19 @@
             class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600 resize-none"
             :placeholder="t('vehicleDetail.instructionsPlaceholder')"
           ></textarea>
+        </div>
+
+        <!-- US-33: Reminder Consent -->
+        <div class="flex items-start gap-2 pt-1">
+          <input
+            id="testDriveReminderConsent"
+            v-model="testDriveForm.reminderConsent"
+            type="checkbox"
+            class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-600 mt-0.5 cursor-pointer"
+          />
+          <label for="testDriveReminderConsent" class="text-xs text-gray-600 select-none cursor-pointer">
+            {{ t('vehicleDetail.reminderConsentLabel') }}
+          </label>
         </div>
 
         <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
@@ -759,6 +888,7 @@ import { UploadVehicleImageCommand } from '../../domain/upload-vehicle-image.com
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useCrmStore } from '@/financing/application/crm.store'
 import { useIamStore } from '@/iam/application/iam.store'
+import { useProjectionsStore } from '@/projections/application/projections.store'
 import { useAppToast } from '@/shared/application/use-app-toast'
 import type { TestDrive } from '@/financing/domain/test-drive.entity'
 
@@ -770,6 +900,9 @@ const catalogStore = useCatalogStore()
 const partnersStore = usePartnersStore()
 const crmStore = useCrmStore()
 const iamStore = useIamStore()
+const projectionsStore = useProjectionsStore()
+
+const publicDepSummary = computed(() => projectionsStore.publicSummary)
 
 const vehicleId = computed(() => route.params.id as string)
 const vehicle = computed(() => catalogStore.selectedVehicle)
@@ -873,6 +1006,7 @@ const handleStatusChange = async (newStatus: string) => {
     const statusLabel = newStatus === 'ACTIVE' ? t('vehicleDetail.active') : (newStatus === 'RESERVED' ? t('vehicleDetail.reserved') : t('vehicleDetail.sold'))
     bannerFeedback.value = t('vehicleDetail.statusUpdatedMsg', { status: statusLabel })
     toast.success(bannerFeedback.value)
+    await catalogStore.fetchVehicleActions(vehicle.value.id)
   } else {
     bannerFeedback.value = catalogStore.error || t('vehicleDetail.statusUpdateError')
     toast.error(bannerFeedback.value)
@@ -940,12 +1074,25 @@ const prospectForm = reactive({
 // 2.44 getTestDriveById & scheduleTestDrive state
 const isTestDriveOpen = ref(false)
 const isTestDriveSubmitting = ref(false)
+const isLoadingSlots = ref(false)
 const scheduledConfirmation = ref<TestDrive | null>(null)
 const defaultDate = new Date(Date.now() + 86400000).toISOString().slice(0, 16)
 const testDriveForm = reactive({
   scheduledDateTime: defaultDate,
-  notes: ''
+  notes: '',
+  reminderConsent: true
 })
+
+const selectSuggestedSlot = (slotIso: string) => {
+  testDriveForm.scheduledDateTime = slotIso.slice(0, 16)
+}
+
+const formatSlotLabel = (slotIso: string) => {
+  const d = new Date(slotIso)
+  return Number.isNaN(d.getTime())
+    ? slotIso.slice(0, 16).replace('T', ' ')
+    : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
 
 const defaultVehicleFallback = 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'
 
@@ -984,8 +1131,28 @@ onMounted(async () => {
   if (vehicleId.value) {
     await Promise.all([
       catalogStore.fetchVehicleById(vehicleId.value),
-      partnersStore.fetchFinancialEntities()
+      partnersStore.fetchFinancialEntities(),
+      projectionsStore.fetchPublicVehicleSummary(vehicleId.value)
     ])
+    if (isDealerOrOwner.value) {
+      await catalogStore.fetchVehicleActions(vehicleId.value)
+    }
+    // US-35: Resume pending buyer action after login/register redirect
+    if (iamStore.isAuthenticated) {
+      const pendingRaw = sessionStorage.getItem('pending_vehicle_action')
+      if (pendingRaw) {
+        try {
+          const pending = JSON.parse(pendingRaw)
+          if (pending?.vehicleId === vehicleId.value) {
+            sessionStorage.removeItem('pending_vehicle_action')
+            if (pending.action === 'prospect') openProspectModal()
+            else if (pending.action === 'test-drive') openTestDriveModal()
+          }
+        } catch {
+          sessionStorage.removeItem('pending_vehicle_action')
+        }
+      }
+    }
   }
 })
 
@@ -1030,6 +1197,12 @@ const goToPreEvaluation = () => {
 }
 
 const openProspectModal = () => {
+  if (!iamStore.isAuthenticated) {
+    sessionStorage.setItem('pending_vehicle_action', JSON.stringify({ vehicleId: vehicleId.value, action: 'prospect' }))
+    toast.info(t('vehicleDetail.authRequiredForAction'))
+    router.push({ name: 'sign-in', query: { redirect: `/vehicles/${vehicleId.value}` } })
+    return
+  }
   if (iamStore.currentUser) {
     prospectForm.fullName = iamStore.currentUser.username || ''
     prospectForm.email = iamStore.currentUser.username.includes('@') ? iamStore.currentUser.username : ''
@@ -1063,9 +1236,25 @@ const handleSubmitProspect = async () => {
   }
 }
 
-const openTestDriveModal = () => {
+const openTestDriveModal = async () => {
+  if (!iamStore.isAuthenticated) {
+    sessionStorage.setItem('pending_vehicle_action', JSON.stringify({ vehicleId: vehicleId.value, action: 'test-drive' }))
+    toast.info(t('vehicleDetail.authRequiredForAction'))
+    router.push({ name: 'sign-in', query: { redirect: `/vehicles/${vehicleId.value}` } })
+    return
+  }
   scheduledConfirmation.value = null
   isTestDriveOpen.value = true
+  const dealerId = vehicle.value?.financialEntityId
+  if (dealerId) {
+    isLoadingSlots.value = true
+    try {
+      const dateStr = testDriveForm.scheduledDateTime ? testDriveForm.scheduledDateTime.slice(0, 10) : undefined
+      await crmStore.fetchSuggestedSlots(dealerId, dateStr)
+    } finally {
+      isLoadingSlots.value = false
+    }
+  }
 }
 
 const handleSubmitTestDrive = async () => {
@@ -1076,7 +1265,8 @@ const handleSubmitTestDrive = async () => {
       vehicleId: vehicle.value.id,
       dealershipId: vehicle.value.financialEntityId || '',
       scheduledDateTime: new Date(testDriveForm.scheduledDateTime).toISOString(),
-      notes: testDriveForm.notes
+      notes: testDriveForm.notes,
+      reminderConsent: testDriveForm.reminderConsent
     })
 
     if (scheduled) {
