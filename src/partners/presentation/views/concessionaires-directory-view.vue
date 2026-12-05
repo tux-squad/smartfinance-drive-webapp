@@ -6,13 +6,13 @@
       <div class="relative z-10 max-w-2xl">
         <div class="inline-flex items-center gap-2 rounded-full bg-amber-500/20 px-3.5 py-1 text-xs font-semibold text-amber-300 backdrop-blur-md mb-3 border border-amber-500/30">
           <i class="pi pi-car"></i>
-          Red Oficial de Distribución
+          {{ t('dealershipDirectory.badge') }}
         </div>
         <h1 class="text-3xl font-black tracking-tight sm:text-4xl text-white">
-          Concesionarias Aliadas
+          {{ t('dealershipDirectory.title') }}
         </h1>
         <p class="mt-2 text-sm text-amber-100/80 leading-relaxed">
-          Explora inventarios certificados de las mejores agencias con planes de financiamiento integrados en Lima y provincias.
+          {{ t('dealershipDirectory.subtitle') }}
         </p>
       </div>
     </div>
@@ -24,10 +24,10 @@
         <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
           <i class="pi pi-search text-sm"></i>
         </span>
-        <input
+          <input
           v-model="searchQuery"
           type="text"
-          placeholder="Buscar concesionaria por nombre o RUC..."
+          :placeholder="t('dealershipDirectory.searchPlaceholder')"
           class="w-full pl-10 pr-4 py-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm transition-all"
         />
       </div>
@@ -41,9 +41,9 @@
           v-model="selectedLocation"
           class="w-full pl-9 pr-8 py-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm transition-all appearance-none cursor-pointer"
         >
-          <option value="">Todas las ubicaciones</option>
-          <option value="Perú">Perú</option>
-          <option value="Lima">Lima</option>
+          <option value="">{{ t('dealershipDirectory.allLocations') }}</option>
+          <option value="Perú">{{ t('dealershipDirectory.peru') }}</option>
+          <option value="Lima">{{ t('dealershipDirectory.lima') }}</option>
         </select>
         <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
           <i class="pi pi-chevron-down text-xs"></i>
@@ -62,10 +62,10 @@
         </div>
         <div>
           <h3 class="text-base font-bold text-slate-900 dark:text-white">
-            Acceso exclusivo a Concesionarias Oficiales
+            {{ t('dealershipDirectory.authNoticeTitle') }}
           </h3>
           <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-xl leading-relaxed">
-            El directorio oficial y la consulta de inventarios B2B en tiempo real requieren una cuenta activa en la plataforma SmartFinance Drive.
+            {{ t('dealershipDirectory.authNoticeDesc') }}
           </p>
         </div>
       </div>
@@ -74,7 +74,7 @@
         class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-md shadow-amber-600/20 active:scale-[0.98] transition-all shrink-0"
       >
         <i class="pi pi-sign-in"></i>
-        Iniciar Sesión
+        {{ t('dealershipDirectory.signInBtn') }}
       </router-link>
     </div>
 
@@ -103,10 +103,10 @@
         <i class="pi pi-building text-2xl"></i>
       </div>
       <h3 class="text-base font-bold text-slate-900 dark:text-white">
-        No se encontraron concesionarias
+        {{ t('dealershipDirectory.emptyTitle') }}
       </h3>
       <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-md">
-        Actualmente no hay concesionarias o entidades aliadas registradas en el sistema que coincidan con tu búsqueda.
+        {{ t('dealershipDirectory.emptyDesc') }}
       </p>
     </div>
 
@@ -154,7 +154,7 @@
               @click="handleViewInventory(dealer)"
               class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-xs text-center shadow-md shadow-amber-500/20 active:scale-[0.98] transition-all"
             >
-              Ver inventario
+              {{ t('dealershipDirectory.viewInventoryBtn') }}
             </button>
           </div>
         </div>
@@ -166,10 +166,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import Skeleton from 'primevue/skeleton'
 import { usePartnersStore } from '../../application/partners.store'
 import { useIamStore } from '@/iam/application/iam.store'
 
+const { t } = useI18n()
 const router = useRouter()
 const iamStore = useIamStore()
 const partnersStore = usePartnersStore()
@@ -197,7 +199,7 @@ const filteredDealers = computed<ConcessionaireCard[]>(() => {
       id: dealer.id,
       name: dealer.name,
       location: dealer.formattedLocation,
-      tag: dealer.vehicleCount > 0 ? `${dealer.vehicleCount} Vehículos en stock` : 'Concesionaria Oficial Certificada'
+      tag: dealer.vehicleCount > 0 ? t('dealershipDirectory.stockTag', { count: dealer.vehicleCount }) : t('dealershipDirectory.certifiedTag')
     })).filter(d => {
       const q = searchQuery.value.toLowerCase().trim()
       const matchesSearch = !q ||

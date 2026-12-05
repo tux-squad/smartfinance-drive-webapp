@@ -3,10 +3,10 @@
     <!-- Header matching Mockup Screenshot 5 -->
     <div class="border-b border-gray-100 pb-6 space-y-1">
       <h1 class="text-3xl font-extrabold tracking-tight text-gray-950">
-        Apariencia de la Tienda
+        {{ t('storeAppearance.title') }}
       </h1>
       <p class="text-sm text-gray-500">
-        Personaliza cómo se ve tu concesionaria en SmartFinance Drive.
+        {{ t('storeAppearance.subtitle') }}
       </p>
     </div>
 
@@ -44,13 +44,13 @@
       <div class="lg:col-span-5 space-y-6">
         <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-7 shadow-xs space-y-6">
           <div class="border-b border-gray-100 pb-3">
-            <h2 class="text-sm font-bold text-gray-900">Identidad Visual</h2>
-            <p class="text-[11px] text-gray-400 mt-0.5">Elementos gráficos principales de tu concesionaria</p>
+            <h2 class="text-sm font-bold text-gray-900">{{ t('storeAppearance.visualIdentityTitle') }}</h2>
+            <p class="text-[11px] text-gray-400 mt-0.5">{{ t('storeAppearance.visualIdentitySubtitle') }}</p>
           </div>
 
           <!-- Logo de la Concesionaria -->
           <div class="space-y-3">
-            <label class="block text-xs font-bold text-gray-800">Logo de la Concesionaria</label>
+            <label class="block text-xs font-bold text-gray-800">{{ t('storeAppearance.logoLabel') }}</label>
             <div class="flex items-center gap-4">
               <!-- Logo Box -->
               <div class="w-20 h-20 rounded-2xl bg-gray-100 border border-gray-200 overflow-hidden shrink-0 flex items-center justify-center relative">
@@ -78,10 +78,10 @@
                   class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors shadow-2xs"
                 >
                   <i class="pi pi-upload text-xs text-blue-600"></i>
-                  <span>Subir Logo</span>
+                  <span>{{ t('storeAppearance.uploadLogoBtn') }}</span>
                 </button>
                 <p class="text-[10px] text-gray-400 leading-tight">
-                  PNG o JPG transparente. Mínimo 200x200 px.
+                  {{ t('storeAppearance.logoHint') }}
                 </p>
               </div>
             </div>
@@ -90,7 +90,7 @@
           <!-- Banner de Portada (1200 x 400) -->
           <div class="space-y-3 pt-2 border-t border-gray-100">
             <div class="flex items-center justify-between">
-              <label class="block text-xs font-bold text-gray-800">Banner de Portada</label>
+              <label class="block text-xs font-bold text-gray-800">{{ t('storeAppearance.bannerLabel') }}</label>
               <span class="text-[10px] font-mono text-gray-400">1200 x 400 px</span>
             </div>
 
@@ -110,14 +110,14 @@
               <template v-if="bannerPreview">
                 <img :src="bannerPreview" alt="Banner de Portada" class="absolute inset-0 w-full h-full object-cover" />
                 <div class="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-xs font-semibold">
-                  Cambiar Banner
+                  {{ t('storeAppearance.changeBanner') }}
                 </div>
               </template>
 
               <template v-else>
                 <i class="pi pi-image text-gray-400 text-xl mb-1"></i>
-                <span class="text-xs font-bold text-gray-800">Subir Banner</span>
-                <span class="text-[10px] text-gray-400 mt-0.5">Recomendado 1200x400 px (JPG, PNG)</span>
+                <span class="text-xs font-bold text-gray-800">{{ t('storeAppearance.uploadBanner') }}</span>
+                <span class="text-[10px] text-gray-400 mt-0.5">{{ t('storeAppearance.bannerHint') }}</span>
               </template>
             </div>
           </div>
@@ -128,55 +128,55 @@
       <div class="lg:col-span-7 space-y-6">
         <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-7 shadow-xs space-y-5">
           <div class="border-b border-gray-100 pb-3">
-            <h2 class="text-sm font-bold text-gray-900">Información del Establecimiento</h2>
-            <p class="text-[11px] text-gray-400 mt-0.5">Datos visibles para compradores en el directorio y fichas de vehículos</p>
+            <h2 class="text-sm font-bold text-gray-900">{{ t('storeAppearance.establishmentTitle') }}</h2>
+            <p class="text-[11px] text-gray-400 mt-0.5">{{ t('storeAppearance.establishmentSubtitle') }}</p>
           </div>
 
           <div class="space-y-4">
             <!-- Nombre Público -->
             <div class="space-y-1.5">
-              <label class="block text-xs font-bold text-gray-700">Nombre Público de la Concesionaria</label>
+              <label class="block text-xs font-bold text-gray-700">{{ t('storeAppearance.publicNameLabel') }}</label>
               <input
                 v-model="storeData.name"
                 type="text"
                 required
-                placeholder="Ej. AutoSur Motors SAC"
+                :placeholder="t('storeAppearance.publicNamePlaceholder')"
                 class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all shadow-2xs"
               />
             </div>
 
             <!-- Dirección Física -->
             <div class="space-y-1.5">
-              <label class="block text-xs font-bold text-gray-700">Dirección Física</label>
+              <label class="block text-xs font-bold text-gray-700">{{ t('storeAppearance.addressLabel') }}</label>
               <input
                 v-model="storeData.address"
                 type="text"
                 required
-                placeholder="Av. Javier Prado Este 4520, Surco, Lima"
+                :placeholder="t('storeAppearance.addressPlaceholder')"
                 class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all shadow-2xs"
               />
             </div>
 
             <!-- Horarios de Atención -->
             <div class="space-y-1.5">
-              <label class="block text-xs font-bold text-gray-700">Horarios de Atención</label>
+              <label class="block text-xs font-bold text-gray-700">{{ t('storeAppearance.hoursLabel') }}</label>
               <input
                 v-model="storeData.hours"
                 type="text"
                 required
-                placeholder="Lunes a Sábado: 9:00 AM - 7:00 PM | Domingos: 10:00 AM - 2:00 PM"
+                :placeholder="t('storeAppearance.hoursPlaceholder')"
                 class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all shadow-2xs"
               />
             </div>
 
             <!-- Descripción de la tienda -->
             <div class="space-y-1.5">
-              <label class="block text-xs font-bold text-gray-700">Descripción de la tienda</label>
+              <label class="block text-xs font-bold text-gray-700">{{ t('storeAppearance.descriptionLabel') }}</label>
               <textarea
                 v-model="storeData.description"
                 rows="4"
                 required
-                placeholder="Escribe una breve presentación de los servicios y ventajas de tu concesionaria..."
+                :placeholder="t('storeAppearance.descriptionPlaceholder')"
                 class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all shadow-2xs resize-none"
               ></textarea>
             </div>
@@ -190,7 +190,7 @@
               class="px-6 py-3 rounded-xl bg-primary hover:bg-primary-emphasis disabled:opacity-50 text-white font-semibold text-xs shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
             >
               <i v-if="isSaving" class="pi pi-spin pi-spinner text-xs"></i>
-              <span>{{ isSaving ? 'Guardando...' : 'Guardar Apariencia' }}</span>
+              <span>{{ isSaving ? t('storeAppearance.savingBtn') : t('storeAppearance.saveBtn') }}</span>
             </button>
           </div>
         </div>
@@ -201,9 +201,11 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useIamStore } from '@/iam/application/iam.store'
 
+const { t } = useI18n()
 const partnersStore = usePartnersStore()
 const iamStore = useIamStore()
 
@@ -308,7 +310,7 @@ const handleSaveAppearance = async () => {
     })
 
     if (!success) {
-      errorMessage.value = partnersStore.error || 'No se pudieron guardar los cambios en el servidor.'
+      errorMessage.value = partnersStore.error || t('storeAppearance.saveErrorDefault')
       return
     }
 
@@ -332,9 +334,9 @@ const handleSaveAppearance = async () => {
       if (refreshed.bannerUrl) bannerPreview.value = refreshed.bannerUrl
     }
 
-    savedMessage.value = '¡Configuración de apariencia guardada exitosamente! Los cambios ya son visibles en tu tienda pública.'
+    savedMessage.value = t('storeAppearance.saveSuccess')
   } catch (err: any) {
-    errorMessage.value = err?.response?.data?.message || 'Error al guardar la apariencia de la concesionaria.'
+    errorMessage.value = err?.response?.data?.message || t('storeAppearance.saveError')
   } finally {
     isSaving.value = false
   }

@@ -7,13 +7,13 @@
         <div class="max-w-2xl">
           <div class="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3.5 py-1 text-xs font-semibold text-emerald-300 backdrop-blur-md mb-3 border border-emerald-500/30">
             <i class="pi pi-shield-check"></i>
-            Canal Virtual Directo · Concesionarias Verificadas
+            {{ t('vehicleCatalog.badge') }}
           </div>
           <h1 class="text-3xl font-black tracking-tight sm:text-4xl text-white">
-            Catálogo Oficial de Vehículos
+            {{ t('vehicleCatalog.title') }}
           </h1>
           <p class="mt-2 text-sm text-emerald-100/80 leading-relaxed">
-            Explora autos nuevos y seminuevos certificados en el Perú, con simulación de cuotas bancarias en tiempo real.
+            {{ t('vehicleCatalog.subtitle') }}
           </p>
         </div>
 
@@ -23,14 +23,14 @@
             class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs backdrop-blur-md border border-white/20 shadow-lg active:scale-[0.98] transition-all"
           >
             <i class="pi pi-arrows-h text-emerald-300"></i>
-            <span>Comparar Modelos</span>
+            <span>{{ t('vehicleCatalog.compareBtn') }}</span>
           </router-link>
           <router-link
             to="/simulations"
             class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs shadow-sm transition-colors"
           >
             <i class="pi pi-calculator"></i>
-            <span>Simulador Financiero</span>
+            <span>{{ t('vehicleCatalog.simulatorBtn') }}</span>
           </router-link>
         </div>
       </div>
@@ -46,7 +46,7 @@
               <i class="pi pi-filter text-sm"></i>
             </div>
             <h2 class="text-sm font-bold text-slate-900 dark:text-white">
-              Filtros de Búsqueda
+              {{ t('vehicleCatalog.filtersTitle') }}
             </h2>
           </div>
           <button
@@ -55,14 +55,14 @@
             @click="resetFilters"
             class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
           >
-            Limpiar
+            {{ t('vehicleCatalog.clearBtn') }}
           </button>
         </div>
 
         <!-- Filter 1: Condición (Nuevo/Usado) -->
         <div class="space-y-3">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Condición del Vehículo
+            {{ t('vehicleCatalog.conditionLabel') }}
           </label>
           <div class="grid grid-cols-2 gap-2">
             <button
@@ -76,7 +76,7 @@
               ]"
             >
               <i v-if="filterConditionNew" class="pi pi-check text-[10px]"></i>
-              <span>Nuevos (0 km)</span>
+              <span>{{ t('vehicleCatalog.conditionNew') }}</span>
             </button>
 
             <button
@@ -90,7 +90,7 @@
               ]"
             >
               <i v-if="filterConditionUsed" class="pi pi-check text-[10px]"></i>
-              <span>Seminuevos</span>
+              <span>{{ t('vehicleCatalog.conditionUsed') }}</span>
             </button>
           </div>
         </div>
@@ -98,7 +98,7 @@
         <!-- Filter 2: Marca -->
         <div class="space-y-3">
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Marca
+            {{ t('vehicleCatalog.brandLabel') }}
           </label>
           <div class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1">
             <button
@@ -121,7 +121,7 @@
         <!-- Filter 3: Rango de Precio -->
         <div class="space-y-3">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Precio Máximo</span>
+            <span class="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ t('vehicleCatalog.maxPriceLabel') }}</span>
             <span class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">${{ maxPrice.toLocaleString() }} USD</span>
           </div>
           <div class="space-y-2">
@@ -143,8 +143,8 @@
         <!-- Filter 4: Año Mínimo -->
         <div class="space-y-3">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Año de Fabricación</span>
-            <span class="font-mono text-slate-700 dark:text-slate-300 font-bold">Desde {{ minYear }}</span>
+            <span class="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ t('vehicleCatalog.yearLabel') }}</span>
+            <span class="font-mono text-slate-700 dark:text-slate-300 font-bold">{{ t('vehicleCatalog.fromYear', { year: minYear }) }}</span>
           </div>
           <div class="space-y-2">
             <input
@@ -169,21 +169,21 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
           <div class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
             <span class="flex h-2 w-2 rounded-full bg-emerald-500"></span>
-            <span>{{ filteredVehicles.length }} vehículos disponibles</span>
+            <span>{{ t('vehicleCatalog.availableCount', { count: filteredVehicles.length }) }}</span>
           </div>
 
           <!-- Sort Selector -->
           <div class="flex items-center gap-2">
-            <label class="text-xs text-slate-500 dark:text-slate-400 font-medium">Ordenar por:</label>
+            <label class="text-xs text-slate-500 dark:text-slate-400 font-medium">{{ t('vehicleCatalog.sortByLabel') }}</label>
             <div class="relative">
               <select
                 v-model="sortCriteria"
                 class="pl-3 pr-8 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 appearance-none cursor-pointer shadow-sm"
               >
-                <option value="recommended">Recomendados</option>
-                <option value="price_asc">Menor precio</option>
-                <option value="price_desc">Mayor precio</option>
-                <option value="year_desc">Más recientes</option>
+                <option value="recommended">{{ t('vehicleCatalog.sortRecommended') }}</option>
+                <option value="price_asc">{{ t('vehicleCatalog.sortPriceAsc') }}</option>
+                <option value="price_desc">{{ t('vehicleCatalog.sortPriceDesc') }}</option>
+                <option value="year_desc">{{ t('vehicleCatalog.sortYearDesc') }}</option>
               </select>
               <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-slate-400">
                 <i class="pi pi-chevron-down text-[10px]"></i>
@@ -221,9 +221,9 @@
           <div class="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
             <i class="pi pi-car text-3xl"></i>
           </div>
-          <h3 class="text-lg font-bold text-slate-900 dark:text-white">No se encontraron vehículos</h3>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">{{ t('vehicleCatalog.emptyTitle') }}</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            No hay vehículos que cumplan con los filtros de búsqueda seleccionados. Intenta ajustar el rango de precios o marcas.
+            {{ t('vehicleCatalog.emptyDesc') }}
           </p>
           <div>
             <button
@@ -231,7 +231,7 @@
               @click="resetFilters"
               class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20"
             >
-              Restablecer filtros
+              {{ t('vehicleCatalog.resetFiltersBtn') }}
             </button>
           </div>
         </div>
@@ -251,11 +251,13 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import Skeleton from 'primevue/skeleton'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import type { Vehicle } from '@/catalog/domain/vehicle.entity'
 import VehicleCard from '../components/vehicle-card.vue'
 
+const { t } = useI18n()
 const catalogStore = useCatalogStore()
 
 const filterConditionNew = ref(true)

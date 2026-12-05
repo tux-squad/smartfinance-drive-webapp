@@ -7,13 +7,13 @@
         <div class="max-w-2xl">
           <div class="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-3.5 py-1 text-xs font-semibold text-emerald-300 backdrop-blur-md mb-3 border border-emerald-500/30">
             <i class="pi pi-arrows-h"></i>
-            Comparador Inteligente de Modelos
+            {{ t('vehicleCompare.badge') }}
           </div>
           <h1 class="text-3xl font-black tracking-tight sm:text-4xl text-white">
-            Comparar Vehículos Lado a Lado
+            {{ t('vehicleCompare.title') }}
           </h1>
           <p class="mt-2 text-sm text-emerald-100/80 leading-relaxed">
-            Analiza especificaciones, precios al contado y cuotas bancarias estimadas para tomar la mejor decisión de financiamiento.
+            {{ t('vehicleCompare.subtitle') }}
           </p>
         </div>
 
@@ -23,7 +23,7 @@
             class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs backdrop-blur-md border border-white/20 shadow-lg active:scale-[0.98] transition-all"
           >
             <i class="pi pi-car"></i>
-            <span>Ver Catálogo Completo</span>
+            <span>{{ t('vehicleCompare.viewFullCatalogBtn') }}</span>
           </router-link>
         </div>
       </div>
@@ -54,13 +54,13 @@
       <div class="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
         <i class="pi pi-car text-3xl"></i>
       </div>
-      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Se requieren al menos 2 vehículos</h3>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">{{ t('vehicleCompare.emptyTitle') }}</h3>
       <p class="text-xs text-slate-500 dark:text-slate-400">
-        Actualmente no hay suficientes unidades registradas en el catálogo para realizar una comparación lado a lado.
+        {{ t('vehicleCompare.emptyDesc') }}
       </p>
       <div>
         <router-link to="/vehicles" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20">
-          Explorar Catálogo
+          {{ t('vehicleCompare.exploreCatalogBtn') }}
         </router-link>
       </div>
     </div>
@@ -73,7 +73,7 @@
             <tr class="border-b border-slate-200 dark:border-slate-800">
               <!-- Column Header 1: Label -->
               <th scope="col" class="w-1/4 p-6 text-left text-xs font-extrabold text-slate-400 uppercase tracking-wider bg-slate-50/50 dark:bg-slate-800/30">
-                ESPECIFICACIÓN
+                {{ t('vehicleCompare.specHeader') }}
               </th>
 
               <!-- Column Header 2: Vehicle 1 Selector & Title -->
@@ -139,7 +139,7 @@
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
             <!-- Row: Precio Contado -->
             <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-              <td class="p-6 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50/30 dark:bg-slate-800/20">Precio Contado</td>
+              <td class="p-6 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50/30 dark:bg-slate-800/20">{{ t('vehicleCompare.cashPriceLabel') }}</td>
               <td class="p-6 border-l border-slate-100 dark:border-slate-800 font-mono font-black text-slate-900 dark:text-white text-lg">
                 {{ vehicle1?.formattedPrice }}
               </td>
@@ -150,22 +150,22 @@
 
             <!-- Row: Condición -->
             <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-              <td class="p-6 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50/30 dark:bg-slate-800/20">Condición</td>
+              <td class="p-6 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50/30 dark:bg-slate-800/20">{{ t('vehicleCompare.conditionLabel') }}</td>
               <td class="p-6 border-l border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200">
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold" :class="vehicle1?.condition === 'NEW' ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300'">
-                  {{ vehicle1?.condition === 'NEW' ? 'Nuevo (0 km)' : 'Seminuevo certificado' }}
+                  {{ vehicle1?.condition === 'NEW' ? t('vehicleCompare.conditionNew') : t('vehicleCompare.conditionUsed') }}
                 </span>
               </td>
               <td class="p-6 border-l border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200">
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold" :class="vehicle2?.condition === 'NEW' ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300'">
-                  {{ vehicle2?.condition === 'NEW' ? 'Nuevo (0 km)' : 'Seminuevo certificado' }}
+                  {{ vehicle2?.condition === 'NEW' ? t('vehicleCompare.conditionNew') : t('vehicleCompare.conditionUsed') }}
                 </span>
               </td>
             </tr>
 
             <!-- Row: Año de Fabricación -->
             <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-              <td class="p-6 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50/30 dark:bg-slate-800/20">Año Modelo</td>
+              <td class="p-6 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50/30 dark:bg-slate-800/20">{{ t('vehicleCompare.modelYearLabel') }}</td>
               <td class="p-6 border-l border-slate-100 dark:border-slate-800 text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
                 {{ vehicle1?.manufactureYear }}
               </td>
@@ -176,12 +176,12 @@
 
             <!-- Row: Cuota mensual estimada -->
             <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors bg-emerald-50/30 dark:bg-emerald-950/20">
-              <td class="p-6 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/40">Cuota Bancaria Estimada (48m)</td>
+              <td class="p-6 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/40">{{ t('vehicleCompare.estimatedMonthlyLabel') }}</td>
               <td class="p-6 border-l border-slate-100 dark:border-slate-800 text-sm font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
-                ${{ calculateMonthly(vehicle1?.priceAmount) }} USD / mes
+                {{ t('vehicleCompare.monthlyFormat', { amount: calculateMonthly(vehicle1?.priceAmount) }) }}
               </td>
               <td class="p-6 border-l border-slate-100 dark:border-slate-800 text-sm font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
-                ${{ calculateMonthly(vehicle2?.priceAmount) }} USD / mes
+                {{ t('vehicleCompare.monthlyFormat', { amount: calculateMonthly(vehicle2?.priceAmount) }) }}
               </td>
             </tr>
 
@@ -195,14 +195,14 @@
                   @click="goToSimulation(vehicle1?.id)"
                   class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-sm transition-colors"
                 >
-                  Simular este Auto
+                  {{ t('vehicleCompare.simulateBtn') }}
                 </button>
                 <button
                   type="button"
                   @click="goToDetail(vehicle1?.id)"
                   class="w-full py-2 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs text-center transition-all"
                 >
-                  Ver Ficha Detallada
+                  {{ t('vehicleCompare.viewDetailBtn') }}
                 </button>
               </td>
 
@@ -213,14 +213,14 @@
                   @click="goToSimulation(vehicle2?.id)"
                   class="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-sm transition-colors"
                 >
-                  Simular este Auto
+                  {{ t('vehicleCompare.simulateBtn') }}
                 </button>
                 <button
                   type="button"
                   @click="goToDetail(vehicle2?.id)"
                   class="w-full py-2 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs text-center transition-all"
                 >
-                  Ver Ficha Detallada
+                  {{ t('vehicleCompare.viewDetailBtn') }}
                 </button>
               </td>
             </tr>
@@ -234,9 +234,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import Skeleton from 'primevue/skeleton'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 
+const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const catalogStore = useCatalogStore()
