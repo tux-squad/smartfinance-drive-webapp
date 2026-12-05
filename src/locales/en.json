@@ -1472,6 +1472,18 @@
     "profileUpdatedSuccess": "Profile information updated successfully.",
     "profileSavedSuccess": "Profile saved successfully."
   },
+  "toast": {
+    "successTitle": "Success",
+    "errorTitle": "Error",
+    "infoTitle": "Information",
+    "warnTitle": "Warning",
+    "vehicleCreated": "Vehicle published to the catalog successfully.",
+    "vehicleUpdated": "Vehicle updated successfully.",
+    "vehicleDeleted": "Vehicle removed from the catalog.",
+    "preEvalSubmitted": "Pre-evaluation request submitted to banking institutions.",
+    "simulationSaved": "Financial simulation saved successfully.",
+    "simulationApplied": "Credit application submitted successfully."
+  },
   "terms": {
     "badge": "SmartFinance Drive Policies",
     "title": "Terms and Conditions",

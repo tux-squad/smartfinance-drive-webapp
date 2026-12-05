@@ -204,8 +204,10 @@ import { ref, reactive, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useIamStore } from '@/iam/application/iam.store'
+import { useAppToast } from '@/shared/application/use-app-toast'
 
 const { t } = useI18n()
+const toast = useAppToast()
 const partnersStore = usePartnersStore()
 const iamStore = useIamStore()
 
@@ -311,6 +313,7 @@ const handleSaveAppearance = async () => {
 
     if (!success) {
       errorMessage.value = partnersStore.error || t('storeAppearance.saveErrorDefault')
+      toast.error(errorMessage.value)
       return
     }
 
@@ -335,8 +338,10 @@ const handleSaveAppearance = async () => {
     }
 
     savedMessage.value = t('storeAppearance.saveSuccess')
+    toast.success(savedMessage.value)
   } catch (err: any) {
     errorMessage.value = err?.response?.data?.message || t('storeAppearance.saveError')
+    toast.error(errorMessage.value)
   } finally {
     isSaving.value = false
   }
