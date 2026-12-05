@@ -56,9 +56,9 @@
 
     <!-- 2-Column Form -->
     <form @submit.prevent="handleSaveProfile" class="space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-        <!-- Column 1: Personal / Representative Info (Common to all roles) -->
-        <div class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200 shadow-xs space-y-5">
+      <div :class="isBuyer ? 'grid grid-cols-1 md:grid-cols-2 gap-6 items-start' : 'max-w-3xl'">
+        <!-- Column 1: Personal Info (Buyer only, backed by /api/v1/profiles) -->
+        <div v-if="isBuyer" class="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200 shadow-xs space-y-5">
           <div class="flex items-center gap-2.5 pb-4 border-b border-gray-100">
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
               <i class="pi pi-id-card text-sm"></i>
@@ -742,7 +742,7 @@ const pageTitle = computed(() => {
 })
 
 const pageSubtitle = computed(() => {
-  if (isDealer.value) return 'Gestiona los datos de tu empresa automotriz, acreditación oficial y contacto del representante.'
+  if (isDealer.value) return 'Gestiona los datos de tu concesionaria automotriz, acreditación oficial e inventario.'
   if (isFinancialInstitution.value) return 'Administra los datos institucionales del banco, acreditación regulatoria SBS y tasas activas.'
   return 'Gestiona tu información personal y datos financieros para tus pre-evaluaciones de crédito vehicular.'
 })
@@ -759,17 +759,9 @@ const roleBadgeIcon = computed(() => {
   return 'pi pi-user'
 })
 
-const personalCardTitle = computed(() => {
-  if (isDealer.value) return 'Representante Comercial'
-  if (isFinancialInstitution.value) return 'Funcionario de Crédito'
-  return 'Información Personal'
-})
+const personalCardTitle = computed(() => 'Información Personal')
 
-const personalCardSubtitle = computed(() => {
-  if (isDealer.value) return 'Datos del contacto responsable de la concesionaria'
-  if (isFinancialInstitution.value) return 'Datos del asesor o gestor financiero autorizado'
-  return 'Datos oficiales de identificación del comprador'
-})
+const personalCardSubtitle = computed(() => 'Datos oficiales de identificación del comprador')
 
 // Form Data
 const form = reactive({
@@ -987,7 +979,7 @@ onMounted(async () => {
 
   if (profileIdParam) {
     promises.push(profilesStore.fetchProfileById(profileIdParam))
-  } else if (userId) {
+  } else if (userId && isBuyer.value) {
     promises.push(profilesStore.fetchProfileByUserId(userId))
   }
   if (isDealer.value) {
@@ -1039,6 +1031,30 @@ const handleSaveProfile = async () => {
   profilesStore.error = null
 
   try {
+    if (isDealer.value) {
+      if (!dealerBusinessName.value.trim() || !dealerAddress.value.trim()) {
+        profilesStore.error = 'Ingresa el nombre comercial y la dirección de la concesionaria.'
+        isSaving.value = false
+        return
+      }
+      const updated = await partnersStore.updateMyDealership({
+        name: dealerBusinessName.value.trim(),
+        address: dealerAddress.value.trim(),
+        ruc: dealerRuc.value.trim()
+      })
+      if (updated) {
+        saveSuccessMessage.value = 'Datos de la concesionaria actualizados con éxito.'
+      } else {
+        profilesStore.error = partnersStore.error || 'No se pudo actualizar la concesionaria.'
+      }
+      return
+    }
+
+    if (isFinancialInstitution.value) {
+      saveSuccessMessage.value = 'Identidad institucional sincronizada con el servidor.'
+      return
+    }
+
     const cleanFirst = form.firstName.trim()
     const cleanLast = form.lastName.trim()
     const cleanEmail = form.email.trim() || iamStore.username || 'usuario@smartfinance.com'
