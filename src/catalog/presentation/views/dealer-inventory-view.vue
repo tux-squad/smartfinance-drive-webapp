@@ -369,124 +369,6 @@
       </div>
     </div>
 
-    <!-- Modal Editar Vehículo (3.2 updateVehicle) -->
-    <Dialog
-      v-model:visible="isEditOpen"
-      modal
-      header="Editar Especificaciones de Vehículo"
-      :style="{ width: '520px', maxWidth: '95vw' }"
-      :dismissableMask="true"
-    >
-      <form @submit.prevent="handleSaveEdit" class="space-y-4 pt-2">
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Marca</label>
-          <InputText v-model="editForm.brand" class="w-full text-xs" required />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Modelo</label>
-          <InputText v-model="editForm.model" class="w-full text-xs" required />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Año</label>
-            <InputNumber v-model="editForm.manufactureYear" class="w-full text-xs" :useGrouping="false" :min="1990" :max="2030" required />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Condición</label>
-            <Select
-              v-model="editForm.condition"
-              :options="[{ label: 'Nuevo (0 km)', value: 'NEW' }, { label: 'Seminuevo', value: 'USED' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Precio</label>
-            <InputNumber v-model="editForm.priceAmount" class="w-full text-xs" :min="0" mode="currency" currency="USD" locale="en-US" required />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Moneda</label>
-            <Select
-              v-model="editForm.currency"
-              :options="[{ label: 'USD ($)', value: 'USD' }, { label: 'PEN (S/)', value: 'PEN' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Kilometraje (km)</label>
-            <InputNumber v-model="editForm.mileage" class="w-full text-xs" :min="0" :useGrouping="false" placeholder="0" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Transmisión</label>
-            <Select
-              v-model="editForm.transmission"
-              :options="[{ label: 'Automática', value: 'AUTOMATIC' }, { label: 'Manual/Mecánica', value: 'MANUAL' }, { label: 'CVT', value: 'CVT' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Motor</label>
-            <InputText v-model="editForm.engine" placeholder="Ej. 2.0L, 2.5L Hybrid" class="w-full text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Tracción</label>
-            <Select
-              v-model="editForm.traction"
-              :options="[{ label: 'Delantera (FWD)', value: 'FWD' }, { label: 'Integral (AWD)', value: 'AWD' }, { label: 'Trasera (RWD)', value: 'RWD' }, { label: '4x4 (4WD)', value: '4WD' }]"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full text-xs"
-            />
-          </div>
-        </div>
-        <div v-if="partnersStore.financialEntities.length > 0">
-          <label class="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">Entidad Financiera Aliada (Obligatorio)</label>
-          <Select
-            v-model="editForm.financialEntityId"
-            :options="partnersStore.financialEntities"
-            optionLabel="name"
-            optionValue="id"
-            placeholder="Seleccionar banco o financiera"
-            class="w-full text-xs"
-            required
-          />
-        </div>
-
-        <!-- Optional Image Replacement -->
-        <div class="pt-2 border-t border-gray-100 dark:border-surface-800">
-          <label class="block text-xs font-bold text-gray-700 dark:text-surface-300 mb-1">
-            Actualizar Foto de Portada (Cloudinary)
-          </label>
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            @change="handleEditFileChange"
-            class="block w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-surface-800 dark:file:text-primary cursor-pointer"
-          />
-          <p v-if="editSelectedFile" class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium flex items-center gap-1">
-            <i class="pi pi-check text-[10px]"></i>
-            <span>Archivo listo para subir: {{ editSelectedFile.name }}</span>
-          </p>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-4 border-t border-gray-100 dark:border-surface-800">
-          <Button label="Cancelar" text severity="secondary" @click="isEditOpen = false" class="!text-xs" />
-          <Button type="submit" label="Guardar Cambios" icon="pi pi-check" :loading="isSaving" class="!text-xs" />
-        </div>
-      </form>
-    </Dialog>
-
     <!-- Hidden file input for direct card photo upload -->
     <input
       type="file"
@@ -520,25 +402,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
-import InputText from 'primevue/inputtext'
-import InputNumber from 'primevue/inputnumber'
-import Select from 'primevue/select'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import { UploadVehicleImageCommand } from '@/catalog/domain/upload-vehicle-image.command'
 import type { Vehicle } from '@/catalog/domain/vehicle.entity'
 import { useIamStore } from '@/iam/application/iam.store'
-import { usePartnersStore } from '@/partners/application/partners.store'
 
 const { t } = useI18n()
 
+const router = useRouter()
 const catalogStore = useCatalogStore()
 const iamStore = useIamStore()
-const partnersStore = usePartnersStore()
 const userSpecificVehicles = ref<Vehicle[]>([])
 const isLoadingInventory = ref(true)
 const viewMode = ref<'cards' | 'table'>('cards')
@@ -594,34 +473,6 @@ const onCardImageError = (event: Event) => {
 const feedbackMessage = ref<string | null>(null)
 const feedbackError = ref<string | null>(null)
 
-// Edit Dialog state
-const isEditOpen = ref(false)
-const isSaving = ref(false)
-const vehicleToEdit = ref<Vehicle | null>(null)
-const editSelectedFile = ref<File | null>(null)
-const editForm = reactive({
-  financialEntityId: '',
-  brand: '',
-  model: '',
-  manufactureYear: 2024,
-  condition: 'NEW',
-  priceAmount: 0,
-  currency: 'USD',
-  mileage: 0,
-  transmission: 'AUTOMATIC',
-  engine: '',
-  traction: 'FWD'
-})
-
-const handleEditFileChange = (event: Event) => {
-  const target = event.target as HTMLInputElement
-  if (target.files && target.files[0]) {
-    editSelectedFile.value = target.files[0]
-  } else {
-    editSelectedFile.value = null
-  }
-}
-
 // Delete Dialog state
 const isDeleteOpen = ref(false)
 const isDeleting = ref(false)
@@ -667,64 +518,8 @@ const handleStatusChange = async (car: Vehicle, newStatus: string) => {
   }
 }
 
-const openEditDialog = async (car: Vehicle) => {
-  vehicleToEdit.value = car
-  editSelectedFile.value = null
-  if (partnersStore.financialEntities.length === 0) {
-    await partnersStore.fetchFinancialEntities()
-  }
-  editForm.financialEntityId = car.financialEntityId || partnersStore.financialEntities[0]?.id || ''
-  editForm.brand = car.brand
-  editForm.model = car.model
-  editForm.manufactureYear = car.manufactureYear
-  editForm.condition = car.condition || 'NEW'
-  editForm.priceAmount = car.priceAmount
-  editForm.currency = car.currency || 'USD'
-  editForm.mileage = car.mileage || 0
-  editForm.transmission = car.transmission || 'AUTOMATIC'
-  editForm.engine = car.engine || ''
-  editForm.traction = car.traction || 'FWD'
-  isEditOpen.value = true
-}
-
-const handleSaveEdit = async () => {
-  if (!vehicleToEdit.value) return
-  const entityIdToUse = editForm.financialEntityId || vehicleToEdit.value.financialEntityId || partnersStore.financialEntities[0]?.id
-  if (!entityIdToUse) {
-    feedbackError.value = 'Debe seleccionar una entidad financiera aliada para el vehículo.'
-    return
-  }
-  isSaving.value = true
-  feedbackMessage.value = null
-  feedbackError.value = null
-  try {
-    const updated = await catalogStore.updateVehicle(vehicleToEdit.value.id, {
-      financialEntityId: entityIdToUse,
-      brand: editForm.brand,
-      model: editForm.model,
-      manufactureYear: editForm.manufactureYear,
-      condition: editForm.condition,
-      priceAmount: editForm.priceAmount,
-      currency: editForm.currency,
-      mileage: editForm.mileage,
-      transmission: editForm.transmission,
-      engine: editForm.engine.trim() || undefined,
-      traction: editForm.traction
-    })
-    if (updated) {
-      if (editSelectedFile.value && vehicleToEdit.value) {
-        const uploadCmd = new UploadVehicleImageCommand(vehicleToEdit.value.id, editSelectedFile.value)
-        await catalogStore.uploadVehicleImage(uploadCmd)
-      }
-      feedbackMessage.value = `Vehículo ${updated.brand} ${updated.model} actualizado exitosamente.`
-      isEditOpen.value = false
-      await loadInventory()
-    } else {
-      feedbackError.value = catalogStore.error || 'No se pudo actualizar el vehículo.'
-    }
-  } finally {
-    isSaving.value = false
-  }
+const openEditDialog = (car: Vehicle) => {
+  router.push(`/dealer/inventory/${car.id}/edit`)
 }
 
 const openDeleteDialog = (car: Vehicle) => {

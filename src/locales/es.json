@@ -653,6 +653,11 @@
   "publishVehicle": {
     "title": "Publicar Nuevo Vehículo",
     "subtitle": "Registra una nueva unidad ingresando las especificaciones y adjuntando fotos reales.",
+    "editTitle": "Editar Ficha del Vehículo",
+    "editSubtitle": "Actualiza el precio, especificaciones técnicas o fotografía de portada de esta unidad.",
+    "backToInventory": "Volver al Inventario",
+    "saveBtn": "Guardar Cambios",
+    "saving": "Guardando cambios...",
     "photosSection": "Fotografías del Vehículo",
     "changeImage": "Cambiar imagen seleccionada",
     "uploadImages": "Subir Imágenes",

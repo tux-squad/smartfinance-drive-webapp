@@ -653,6 +653,11 @@
   "publishVehicle": {
     "title": "Publish New Vehicle",
     "subtitle": "Register a new unit by entering vehicle specifications and uploading real photos.",
+    "editTitle": "Edit Vehicle Listing",
+    "editSubtitle": "Update pricing, technical specifications, or the cover photo for this unit.",
+    "backToInventory": "Back to Inventory",
+    "saveBtn": "Save Changes",
+    "saving": "Saving changes...",
     "photosSection": "Vehicle Photos",
     "changeImage": "Change selected image",
     "uploadImages": "Upload Images",
