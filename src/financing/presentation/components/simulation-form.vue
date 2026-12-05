@@ -95,7 +95,7 @@ const vehicleOptions = computed(() => {
 
 const financialEntityOptions = computed(() => {
   return partnersStore.financialEntities.map((e) => ({
-    label: e.name + (e.ruc ? ` (RUC: ${e.ruc})` : ''),
+    label: e.name,
     value: e.id,
     entity: e
   }))

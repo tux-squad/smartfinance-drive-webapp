@@ -111,7 +111,7 @@
                 :key="bank.id"
                 :value="bank.id"
               >
-                {{ bank.name }} {{ bank.ruc ? `(RUC: ${bank.ruc})` : '' }}
+                {{ bank.name }}
               </option>
             </select>
             <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-gray-400">
