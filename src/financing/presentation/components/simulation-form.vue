@@ -103,12 +103,10 @@ const financialEntityOptions = computed(() => {
 
 onMounted(async () => {
   // Load background stores for dynamic selectors
-  if (!catalogStore.hasVehicles) {
-    await catalogStore.fetchVehicles()
-  }
-  if (!partnersStore.hasEntities) {
-    await partnersStore.fetchFinancialEntities()
-  }
+  await Promise.all([
+    !catalogStore.hasVehicles ? catalogStore.fetchVehicles() : Promise.resolve(),
+    !partnersStore.hasEntities ? partnersStore.fetchFinancialEntities() : Promise.resolve()
+  ])
 
   // Pre-select vehicle if passed in query param or available from store
   if (route.query.vehicleId) {

@@ -20,8 +20,11 @@ export class PartnersApi extends BaseApi {
       return []
     }
     try {
-      const response: AxiosResponse<FinancialEntityResource[]> = await this.http.get<FinancialEntityResource[]>('/api/v1/financial-entities')
-      const list = response.data || []
+      const response: AxiosResponse<any> = await this.http.get('/api/v1/financial-entities')
+      const raw = response.data
+      const list: FinancialEntityResource[] = Array.isArray(raw)
+        ? raw
+        : (Array.isArray(raw?.content) ? raw.content : (Array.isArray(raw?.data) ? raw.data : []))
       return list.map((item) => PartnersAssembler.toFinancialEntity(item))
     } catch (err: any) {
       if (err?.response?.status === 401) {
