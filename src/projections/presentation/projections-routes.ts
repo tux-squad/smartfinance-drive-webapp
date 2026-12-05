@@ -10,7 +10,8 @@ const projectionsRoutes: Array<RouteRecordRaw> = [
     name: 'vehicle-depreciation',
     component: () => import('./views/vehicle-depreciation-view.vue'),
     meta: {
-      title: 'Depreciación Vehicular (5 Años)'
+      title: 'Depreciación Vehicular (5 Años)',
+      roles: ['ROLE_DEALER', 'ROLE_FINANCIAL_INSTITUTION', 'ROLE_FINANCIAL_ANALYST', 'ROLE_ADMIN']
     }
   }
 ]
