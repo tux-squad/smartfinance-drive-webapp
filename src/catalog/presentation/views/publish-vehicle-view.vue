@@ -267,10 +267,12 @@ import { useI18n } from 'vue-i18n'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useIamStore } from '@/iam/application/iam.store'
+import { useAppToast } from '@/shared/application/use-app-toast'
 import { CreateVehicleCommand } from '@/catalog/domain/create-vehicle.command'
 import { UploadVehicleImageCommand } from '@/catalog/domain/upload-vehicle-image.command'
 
 const { t } = useI18n()
+const toast = useAppToast()
 
 const route = useRoute()
 const router = useRouter()
@@ -399,6 +401,7 @@ const handlePublish = async () => {
 
       if (!updated) {
         errorMessage.value = catalogStore.error || 'Error al actualizar el vehículo en el catálogo.'
+        toast.error(errorMessage.value)
         return
       }
 
@@ -407,6 +410,7 @@ const handlePublish = async () => {
         await catalogStore.uploadVehicleImage(uploadCmd)
       }
 
+      toast.success(t('toast.vehicleUpdated'))
       router.push('/dealer/inventory')
       return
     }
@@ -432,6 +436,7 @@ const handlePublish = async () => {
 
     if (!created) {
       errorMessage.value = catalogStore.error || 'Error al registrar el vehículo en el catálogo.'
+      toast.error(errorMessage.value)
       return
     }
 
@@ -440,9 +445,11 @@ const handlePublish = async () => {
       await catalogStore.uploadVehicleImage(uploadCmd)
     }
 
+    toast.success(t('toast.vehicleCreated'))
     router.push('/dealer/inventory')
   } catch (err: any) {
     errorMessage.value = err.response?.data?.message || err.message || 'Error al registrar el vehículo en el catálogo.'
+    toast.error(errorMessage.value)
   } finally {
     isSubmitting.value = false
   }
