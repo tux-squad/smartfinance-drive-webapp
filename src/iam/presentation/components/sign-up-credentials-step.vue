@@ -316,10 +316,19 @@ const handleContinue = () => {
         {{ t('iam.passwordHelp') }}
       </p>
 
-      <div class="flex items-center gap-2 pt-1">
-        <Checkbox v-model="termsAccepted" :binary="true" inputId="signup-terms" />
-        <label for="signup-terms" class="text-xs text-surface-600 dark:text-surface-400 cursor-pointer">
-          {{ t('iam.signUpSteps.acceptTerms') }}
+      <div class="flex items-start gap-2 pt-1">
+        <Checkbox v-model="termsAccepted" :binary="true" inputId="signup-terms" class="mt-0.5" />
+        <label for="signup-terms" class="text-xs text-surface-600 dark:text-surface-400 cursor-pointer leading-relaxed">
+          {{ t('iam.signUpSteps.acceptTermsPrefix') }}
+          <router-link
+            to="/terms"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-semibold text-primary hover:underline"
+            @click.stop
+          >
+            {{ t('iam.signUpSteps.acceptTermsLink') }}
+          </router-link>
         </label>
       </div>
     </template>
