@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Paginator, { type PageState } from 'primevue/paginator'
 import Button from 'primevue/button'
 import { useScoringStore } from '../../application/scoring.store'
@@ -156,10 +156,23 @@ const handleDelete = async (id: string) => {
         </div>
       </div>
 
-      <!-- Loading State -->
-      <div v-if="scoringStore.isLoading" class="flex flex-col items-center justify-center py-16 gap-3">
-        <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-        <p class="text-sm text-slate-500 font-medium">{{ t('scoring.loadingText') }}</p>
+      <!-- Loading State (History Cards Skeleton) -->
+      <div v-if="scoringStore.isLoading" aria-busy="true" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div
+          v-for="n in 4"
+          :key="n"
+          class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-5 space-y-4"
+        >
+          <div class="flex items-center justify-between">
+            <Skeleton width="7rem" height="1.25rem" />
+            <Skeleton width="5rem" height="1.5rem" borderRadius="999px" />
+          </div>
+          <Skeleton width="100%" height="3.5rem" borderRadius="10px" />
+          <div class="flex justify-between">
+            <Skeleton width="40%" height="0.875rem" />
+            <Skeleton width="30%" height="0.875rem" />
+          </div>
+        </div>
       </div>
 
       <!-- Empty State -->
