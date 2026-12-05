@@ -165,7 +165,7 @@
                   <input
                     v-model.number="form.priceAmount"
                     type="number"
-                    min="100"
+                    :min="minVehiclePrice"
                     step="100"
                     required
                     placeholder="26900"
@@ -287,6 +287,13 @@ const previewUrl = ref<string | null>(null)
 const isSubmitting = ref(false)
 const errorMessage = ref<string | null>(null)
 
+const minVehiclePrice = computed(() => {
+  if (form.currency === 'PEN') {
+    return form.condition === 'NEW' ? 30000 : 12000
+  }
+  return form.condition === 'NEW' ? 8000 : 3000
+})
+
 const form = reactive({
   financialEntityId: '',
   condition: 'NEW',
@@ -356,6 +363,12 @@ const handleCancel = () => {
 const handlePublish = async () => {
   if (!form.model.trim()) {
     errorMessage.value = 'Por favor ingresa el modelo del vehículo.'
+    return
+  }
+
+  if (!form.priceAmount || Number(form.priceAmount) < minVehiclePrice.value) {
+    const symbol = form.currency === 'PEN' ? 'S/' : '$'
+    errorMessage.value = `El precio mínimo coherente para un vehículo ${form.condition === 'NEW' ? 'nuevo' : 'seminuevo'} es ${symbol} ${minVehiclePrice.value.toLocaleString('en-US')}.`
     return
   }
 
