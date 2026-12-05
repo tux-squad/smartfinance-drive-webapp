@@ -164,9 +164,9 @@ const handleSaveEditEntity = async () => {
   try {
     const updated = await partnersStore.updateFinancialEntity(entityToEdit.value.id, {
       name: editForm.name,
-      ruc: editForm.ruc,
-      logoUrl: editForm.logoUrl || undefined,
-      bannerUrl: editForm.bannerUrl || undefined
+      ruc: isAdmin.value ? editForm.ruc : (entityToEdit.value.ruc || editForm.ruc),
+      logoUrl: entityToEdit.value.logoUrl || undefined,
+      bannerUrl: entityToEdit.value.bannerUrl || undefined
     })
     if (updated) {
       feedbackMessage.value = `Entidad financiera "${updated.name}" actualizada con éxito.`
@@ -439,17 +439,31 @@ const handleConfirmDeleteEntity = async () => {
 
         <div>
           <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Número de RUC</label>
-          <InputText v-model="editForm.ruc" class="w-full !rounded-xl !text-xs font-mono" maxlength="11" required />
+          <InputText
+            v-model="editForm.ruc"
+            :disabled="!isAdmin"
+            class="w-full !rounded-xl !text-xs font-mono"
+            maxlength="11"
+            required
+          />
+          <p v-if="!isAdmin" class="text-[11px] text-slate-400 mt-1">
+            RUC verificado ante SUNAT (solo lectura).
+          </p>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">URL del Logotipo</label>
-          <InputText v-model="editForm.logoUrl" class="w-full !rounded-xl !text-xs" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">URL del Banner Promocional</label>
-          <InputText v-model="editForm.bannerUrl" class="w-full !rounded-xl !text-xs" />
+        <div
+          v-if="entityToEdit?.logoUrl || entityToEdit?.bannerUrl"
+          class="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 flex items-center gap-3"
+        >
+          <img
+            v-if="entityToEdit?.logoUrl"
+            :src="entityToEdit.logoUrl"
+            :alt="entityToEdit.name"
+            class="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-1 shrink-0"
+          />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            Para cambiar el logotipo o banner promocional utiliza los botones <strong>Subir Logo</strong> y <strong>Subir Banner</strong> de tu panel principal.
+          </p>
         </div>
 
         <div class="flex justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
