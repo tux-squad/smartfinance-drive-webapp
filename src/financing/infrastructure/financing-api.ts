@@ -52,9 +52,13 @@ export class FinancingApi extends BaseApi {
    * 5.5 Convert a simulation directly into a credit application.
    * POST /api/v1/simulations/{id}/apply
    */
-  public async applySimulation(simulationId: string): Promise<CreditApplication> {
+  public async applySimulation(
+    simulationId: string,
+    body?: { financialEntityId?: string; sandbox?: boolean }
+  ): Promise<CreditApplication> {
     const response: AxiosResponse<CreditApplicationResource> = await this.http.post<CreditApplicationResource>(
-      `/api/v1/simulations/${simulationId}/apply`
+      `/api/v1/simulations/${simulationId}/apply`,
+      body
     )
     return CreditApplicationAssembler.toEntity(response.data)
   }
