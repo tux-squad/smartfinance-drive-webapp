@@ -13,6 +13,14 @@ const routes: Array<RouteRecordRaw> = [
   // Full-page standalone Authentication routes (outside AppLayout / sidebar)
   ...iamRoutes,
 
+  // Public Legal & Policy pages
+  {
+    path: '/terms',
+    name: 'terms',
+    component: () => import('@/shared/presentation/views/terms-view.vue'),
+    meta: { title: 'Términos y Condiciones', public: true }
+  },
+
   // Main application routes wrapped in AppLayout (with Header & Sidebar)
   {
     path: '/',
