@@ -10,6 +10,7 @@ import Message from 'primevue/message'
 import { CreateVehicleCommand } from '../../domain/create-vehicle.command'
 import { useCatalogStore } from '../../application/catalog.store'
 import { useIamStore } from '@/iam/application/iam.store'
+import { usePartnersStore } from '@/partners/application/partners.store'
 import VehicleImageUploader from './vehicle-image-uploader.vue'
 import type { Vehicle } from '../../domain/vehicle.entity'
 
@@ -25,6 +26,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const catalogStore = useCatalogStore()
 const iamStore = useIamStore()
+const partnersStore = usePartnersStore()
 
 const brand = ref<string>('')
 const model = ref<string>('')
@@ -50,9 +52,12 @@ const currencyOptions = [
 
 watch(
   () => props.visible,
-  (newVal) => {
+  async (newVal) => {
     if (newVal) {
       resetForm()
+      if (partnersStore.financialEntities.length === 0) {
+        await partnersStore.fetchFinancialEntities()
+      }
     }
   }
 )
@@ -219,15 +224,19 @@ const handleImageUploaded = () => {
           </div>
         </div>
 
-        <!-- Financial Entity ID (Optional) -->
+        <!-- Financial Entity Selector (Optional) -->
         <div class="space-y-1.5">
           <label class="text-xs font-bold text-gray-700 dark:text-gray-300">
             {{ t('catalog.register.financialEntityIdLabel') }}
           </label>
-          <InputText
+          <Select
             v-model="financialEntityId"
-            placeholder="UUID Entidad Financiera (Opcional)..."
-            class="w-full !rounded-xl !text-xs font-mono"
+            :options="partnersStore.financialEntities"
+            optionLabel="name"
+            optionValue="id"
+            showClear
+            placeholder="Seleccionar entidad financiera (Opcional)..."
+            class="w-full !rounded-xl !text-xs"
           />
         </div>
 
