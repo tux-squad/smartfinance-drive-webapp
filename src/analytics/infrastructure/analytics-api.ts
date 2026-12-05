@@ -18,6 +18,17 @@ export interface DealerVehicleMetricResource {
   creditApplicationsCount: number
 }
 
+export interface ExchangeRateResource {
+  baseCurrency: string
+  targetCurrency: string
+  buyRate: number
+  sellRate: number
+  effectiveRate: number
+  source: string
+  date: string
+  fetchedAt: string
+}
+
 export interface AssignExperimentVariantResource {
   participantId: string
   experimentCode: string
@@ -161,6 +172,15 @@ export class AnalyticsApi extends BaseApi {
       params: dealerUserId ? { dealerUserId } : undefined
     })
     return Array.isArray(response.data) ? response.data : []
+  }
+
+  /**
+   * 10.4b Public Live USD to PEN Exchange Rate.
+   * GET /api/v1/exchange-rate
+   */
+  public async getExchangeRate(): Promise<ExchangeRateResource> {
+    const response = await this.http.get<ExchangeRateResource>('/api/v1/exchange-rate')
+    return response.data
   }
 
   /**
