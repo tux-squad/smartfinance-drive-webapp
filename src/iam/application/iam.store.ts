@@ -736,6 +736,45 @@ export const useIamStore = defineStore('iam', () => {
   }
 
   /**
+   * Registro atómico todo-o-nada (crea usuario ACTIVE + perfil/empresa y devuelve JWT)
+   * POST /api/v1/auth/onboarding/complete
+   */
+  const completeOnboarding = async (
+    payload: import('../infrastructure/verification.resource').CompleteOnboardingRegistrationRequest
+  ): Promise<boolean> => {
+    isLoading.value = true
+    error.value = null
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('refresh_token')
+    try {
+      const res = await iamApi.completeOnboardingRegistration(payload)
+      const data = res.data
+
+      token.value = data.token
+      refreshTokenValue.value = data.refreshToken
+
+      localStorage.setItem('access_token', data.token)
+      localStorage.setItem('refresh_token', data.refreshToken)
+      localStorage.setItem('user_name', data.username)
+      localStorage.setItem('user_id', String(data.id))
+
+      const userRoles =
+        data.roles && Array.isArray(data.roles) && data.roles.length > 0
+          ? data.roles
+          : ['ROLE_USER']
+
+      currentUser.value = UserAssembler.toUserEntityFromSignInResponse(data, userRoles)
+      localStorage.setItem('user_roles', JSON.stringify(userRoles))
+      return true
+    } catch (err: any) {
+      error.value = formatIamErrorMessage(err) || 'Error al completar el registro.'
+      return false
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  /**
    * Completar verificación de identidad en onboarding (RENIEC DNI) y activar cuenta
    * POST /api/v1/auth/onboarding/verify-identity
    */
@@ -839,6 +878,7 @@ export const useIamStore = defineStore('iam', () => {
     reassignSalesAgentLeads,
     sendEmailOtp,
     verifyEmailOtp,
+    completeOnboarding,
     verifyOnboardingIdentity,
     lookupDni,
     lookupRuc,
