@@ -364,5 +364,30 @@ export class PartnersApi extends BaseApi {
     )
     return response.data
   }
+
+  /**
+   * 4.19 Submit a public B2B dealership demo request.
+   * POST /api/v1/partners/demo-requests
+   */
+  public async createDemoRequest(
+    resource: import('./financial-entity.resource').CreateDemoRequestResource
+  ): Promise<import('./financial-entity.resource').DemoRequestResource> {
+    const response = await this.http.post<import('./financial-entity.resource').DemoRequestResource>(
+      '/api/v1/partners/demo-requests',
+      resource
+    )
+    return response.data
+  }
+
+  /**
+   * 4.20 List all B2B dealership demo requests (Admin).
+   * GET /api/v1/partners/demo-requests
+   */
+  public async getDemoRequests(): Promise<import('./financial-entity.resource').DemoRequestResource[]> {
+    const response = await this.http.get<import('./financial-entity.resource').DemoRequestResource[]>(
+      '/api/v1/partners/demo-requests'
+    )
+    return Array.isArray(response.data) ? response.data : []
+  }
 }
 
