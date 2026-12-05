@@ -62,11 +62,14 @@
 
         <!-- User Profile Pill -->
         <div class="flex items-center space-x-2.5 md:space-x-3 text-right">
-          <div class="hidden sm:block">
-            <div class="text-xs md:text-sm font-bold text-surface-900 dark:text-surface-100 leading-tight">
+          <div class="hidden sm:block max-w-[160px] md:max-w-[240px] min-w-0">
+            <div
+              class="text-xs md:text-sm font-bold text-surface-900 dark:text-surface-100 leading-tight truncate"
+              :title="userDisplayName"
+            >
               {{ userDisplayName }}
             </div>
-            <div class="text-[10px] md:text-[11px] text-surface-500 dark:text-surface-400 font-medium">
+            <div class="text-[10px] md:text-[11px] text-surface-500 dark:text-surface-400 font-medium truncate">
               {{ userRoleSubtitle }}
             </div>
           </div>
