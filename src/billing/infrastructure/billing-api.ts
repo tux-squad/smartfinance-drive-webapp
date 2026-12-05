@@ -25,17 +25,7 @@ export class BillingApi extends BaseApi {
    */
   public async getPlans(): Promise<BillingPlan[]> {
     const response: AxiosResponse<any[]> = await this.http.get('/api/v1/billing/plans')
-    return (response.data || []).map(p => new BillingPlan(
-      p.id,
-      p.name,
-      p.description || '',
-      p.price,
-      p.currency || 'USD',
-      p.billingCycle || 'MONTHLY',
-      p.maxVehicleListings || 100,
-      p.maxSimulationsPerMonth || 500,
-      p.stripePriceId
-    ))
+    return (response.data || []).map((p) => this.mapBillingPlan(p))
   }
 
   /**
@@ -43,7 +33,10 @@ export class BillingApi extends BaseApi {
    */
   public async getPlanById(planId: number): Promise<BillingPlan> {
     const response: AxiosResponse<any> = await this.http.get(`/api/v1/billing/plans/${planId}`)
-    const p = response.data
+    return this.mapBillingPlan(response.data)
+  }
+
+  private mapBillingPlan(p: any): BillingPlan {
     return new BillingPlan(
       p.id,
       p.name,
@@ -53,7 +46,10 @@ export class BillingApi extends BaseApi {
       p.billingCycle || 'MONTHLY',
       p.maxVehicleListings || 100,
       p.maxSimulationsPerMonth || 500,
-      p.stripePriceId
+      p.stripePriceId,
+      p.pilotDays,
+      p.pilotTerms,
+      Array.isArray(p.benefits) ? p.benefits : undefined
     )
   }
 
@@ -182,16 +178,14 @@ export class BillingApi extends BaseApi {
   /**
    * 8.10 Pay / Reconcile an invoice status.
    */
-  public async reconcileInvoice(invoiceId: number, status: string = 'PAID'): Promise<Invoice> {
-    const response: AxiosResponse<any> = await this.http.patch(`/api/v1/billing/invoices/${invoiceId}`, {
-      status
-    })
+  public async reconcileInvoice(invoiceId: number): Promise<Invoice> {
+    const response: AxiosResponse<any> = await this.http.patch(`/api/v1/billing/invoices/${invoiceId}`)
     const inv = response.data
     return new Invoice(
       inv.id,
       inv.amount,
       inv.currency || 'USD',
-      inv.status || status,
+      inv.status || 'PAID',
       inv.createdAt
     )
   }
