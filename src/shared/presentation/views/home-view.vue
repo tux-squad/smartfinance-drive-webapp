@@ -55,8 +55,8 @@
             <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ dealerLeadsCount }}</div>
             <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 mt-1">
               <i class="pi pi-arrow-up-right text-[10px]"></i>
-              <span>{{ t('dashboard.dealer.kpi.leadsGrowth') }}</span>
-              <span class="text-surface-400 font-normal">{{ t('dashboard.dealer.kpi.leadsVs') }}</span>
+              <span>{{ funnelNew }} {{ t('dashboard.dealer.kpi.leadsNew') }}</span>
+              <span class="text-surface-400 font-normal">· {{ funnelQualified }} {{ t('dashboard.dealer.kpi.leadsQualified') }}</span>
             </p>
           </div>
           <div class="text-[11px] text-surface-500 dark:text-surface-400 pt-2 border-t border-surface-100 dark:border-surface-800">
@@ -76,7 +76,7 @@
             <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ dealerConversionRate }}%</div>
             <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 mt-1">
               <i class="pi pi-check text-[10px]"></i>
-              <span>{{ t('dashboard.dealer.kpi.conversionSub') }}</span>
+              <span>{{ t('dashboard.dealer.kpi.conversionClosed', { count: funnelClosedWon }) }}</span>
             </p>
           </div>
           <div class="text-[11px] text-surface-500 dark:text-surface-400 pt-2 border-t border-surface-100 dark:border-surface-800">
@@ -115,11 +115,13 @@
           <div>
             <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ dealerListingsCount }} {{ t('dashboard.dealer.kpi.listingsUnits') }}</div>
             <p class="text-xs text-surface-600 dark:text-surface-300 font-medium mt-1">
-              <span class="font-bold text-emerald-600 dark:text-emerald-400">{{ dealerAvailableCount }} disponibles</span> · {{ dealerReservedCount }} reservados · {{ dealerSoldCount }} vendidos
+              <span class="font-bold text-emerald-600 dark:text-emerald-400">{{ t('dashboard.dealer.kpi.listingsAvailableCount', { count: dealerAvailableCount }) }}</span>
+              · {{ t('dashboard.dealer.kpi.listingsReservedCount', { count: dealerReservedCount }) }}
+              · {{ t('dashboard.dealer.kpi.listingsSoldCount', { count: dealerSoldCount }) }}
             </p>
           </div>
           <div class="text-[11px] text-surface-500 dark:text-surface-400 pt-2 border-t border-surface-100 dark:border-surface-800">
-            {{ t('dashboard.dealer.kpi.listingsLimit') }}
+            {{ dealerMaxVehicles !== null ? t('dashboard.dealer.kpi.listingsLimitDynamic', { limit: dealerMaxVehicles }) : t('dashboard.dealer.kpi.listingsLimitNoPlan') }}
           </div>
         </div>
 
@@ -135,7 +137,7 @@
             <div class="text-3xl font-black text-emerald-600 font-mono">{{ dealerRoiValue }} ROI</div>
             <p class="text-xs text-emerald-600 font-semibold flex items-center gap-1 mt-1">
               <i class="pi pi-verified text-[10px]"></i>
-              <span>{{ t('dashboard.dealer.kpi.roiBadge') }}</span>
+              <span>{{ dealerPlanName }}</span>
             </p>
           </div>
           <div class="text-[11px] text-surface-500 dark:text-surface-400 pt-2 border-t border-surface-100 dark:border-surface-800">
@@ -146,7 +148,7 @@
         <!-- Card 6: Inventory Value / Financed Volume -->
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-4 hover:shadow-md hover:border-sky-500/40 dark:hover:border-sky-500/40 transition-all">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">Valor de Inventario</span>
+            <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.dealer.kpi.inventoryValueTitle') }}</span>
             <div class="w-10 h-10 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold">
               <i class="pi pi-credit-card text-lg"></i>
             </div>
@@ -155,11 +157,11 @@
             <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ dealerInventoryValueUsd }}</div>
             <p class="text-xs text-sky-600 dark:text-sky-400 font-semibold flex items-center gap-1 mt-1">
               <i class="pi pi-check-circle text-[10px]"></i>
-              <span>{{ dealerFinancingApplicationsCount }} solicitudes de financiamiento</span>
+              <span>{{ t('dashboard.dealer.kpi.financingAppsCount', { count: dealerFinancingApplicationsCount }) }}</span>
             </p>
           </div>
           <div class="text-[11px] text-surface-500 dark:text-surface-400 pt-2 border-t border-surface-100 dark:border-surface-800">
-            Métricas consolidadas de inventario y crédito automotriz
+            {{ t('dashboard.dealer.kpi.inventoryValueDesc') }}
           </div>
         </div>
       </div>
@@ -239,7 +241,7 @@
 
           <div v-if="dealerVehicles.length === 0" class="py-8 text-center text-xs text-slate-400">
             <i class="pi pi-car text-2xl mb-2 text-slate-300"></i>
-            <p>No tienes vehículos registrados en tu inventario.</p>
+            <p>{{ t('dashboard.dealer.topVehicles.empty') }}</p>
           </div>
           <div v-else class="space-y-4 divide-y divide-surface-100 dark:divide-surface-800">
             <router-link
@@ -257,7 +259,7 @@
                   {{ car.brand }} {{ car.model }} ({{ car.manufactureYear }})
                 </h3>
                 <p class="text-[11px] text-surface-500 dark:text-surface-400 font-medium">
-                  {{ car.formattedPrice }} · {{ car.condition === 'NEW' ? 'Nuevo (0 km)' : 'Seminuevo' }}
+                  {{ car.formattedPrice }} · {{ car.condition === 'NEW' ? t('dashboard.dealer.topVehicles.conditionNew') : t('dashboard.dealer.topVehicles.conditionUsed') }}
                 </p>
               </div>
               <span
@@ -266,7 +268,7 @@
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : (car.status === 'RESERVED' ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500')"
               >
-                {{ car.status === 'ACTIVE' || car.status === 'AVAILABLE' ? 'Activo' : (car.status === 'RESERVED' ? 'Reservado' : 'Vendido') }}
+                {{ car.status === 'ACTIVE' || car.status === 'AVAILABLE' ? t('dashboard.dealer.topVehicles.statusActive') : (car.status === 'RESERVED' ? t('dashboard.dealer.topVehicles.statusReserved') : t('dashboard.dealer.topVehicles.statusSold')) }}
               </span>
             </router-link>
           </div>
@@ -343,7 +345,7 @@
           </div>
           <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
             <i class="pi pi-verified text-[10px]"></i>
-            <span>Evaluación responsable</span>
+            <span>{{ t('dashboard.buyer.capacityBadge') }}</span>
           </div>
         </div>
 
@@ -358,7 +360,7 @@
           <div>
             <div class="text-2xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ buyerSimulationsCount }}</div>
             <p class="text-[11px] text-surface-500 dark:text-surface-400 mt-1">
-              Cotizaciones generadas
+              {{ t('dashboard.buyer.simulationsSub') }}
             </p>
           </div>
           <router-link to="/simulations" class="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline">
@@ -378,7 +380,7 @@
           <div>
             <div class="text-2xl font-black text-surface-900 dark:text-surface-0">{{ buyerApplicationsStatus }}</div>
             <p class="text-[11px] text-surface-500 dark:text-surface-400 mt-1">
-              Estado de solicitudes
+              {{ t('dashboard.buyer.applicationsSub') }}
             </p>
           </div>
           <router-link to="/reports/applications" class="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline">
@@ -451,22 +453,22 @@
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.bank.receivedTitle') }}</span>
           <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ bankReceivedCount }}</div>
-          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{{ bankUnderReviewCount }} en evaluación</span>
+          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{{ t('dashboard.bank.underReviewCount', { count: bankUnderReviewCount }) }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.bank.approvedTitle') }}</span>
           <div class="text-3xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{{ bankApprovedCount }}</div>
-          <span class="text-xs text-surface-500 dark:text-surface-400 font-medium">Tasa: {{ bankApprovalRate }}</span>
+          <span class="text-xs text-surface-500 dark:text-surface-400 font-medium">{{ t('dashboard.bank.approvalRateLabel', { rate: bankApprovalRate }) }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.bank.rateTitle') }}</span>
           <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ bankAvgRate }}</div>
-          <span class="text-xs text-surface-500 dark:text-surface-400 font-medium">{{ bankBenchmarksCount }} benchmarks activos</span>
+          <span class="text-xs text-surface-500 dark:text-surface-400 font-medium">{{ t('dashboard.bank.activeBenchmarksCount', { count: bankBenchmarksCount }) }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
-          <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">Volumen Desembolsado</span>
+          <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.bank.disbursedVolumeTitle') }}</span>
           <div class="text-2xl font-black text-primary font-mono">{{ bankDisbursedVolume }}</div>
-          <span class="text-xs text-primary font-medium">{{ bankDisbursedCount }} créditos liquidados</span>
+          <span class="text-xs text-primary font-medium">{{ t('dashboard.bank.disbursedCreditsCount', { count: bankDisbursedCount }) }}</span>
         </div>
       </div>
     </template>
@@ -488,22 +490,22 @@
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.admin.dealersTitle') }}</span>
           <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ adminDealersCount }}</div>
-          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{{ adminActiveDealersCount }} concesionarios activos</span>
+          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{{ t('dashboard.admin.activeDealersCount', { count: adminActiveDealersCount }) }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.admin.banksTitle') }}</span>
           <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ adminBanksCount }}</div>
-          <span class="text-xs text-surface-500 dark:text-surface-400">Entidades financieras aliadas</span>
+          <span class="text-xs text-surface-500 dark:text-surface-400">{{ t('dashboard.admin.partnerBanksSub') }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
           <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.admin.vehiclesTitle') }}</span>
           <div class="text-3xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ adminVehiclesCount }}</div>
-          <span class="text-xs text-surface-500 dark:text-surface-400">Vehículos en catálogo</span>
+          <span class="text-xs text-surface-500 dark:text-surface-400">{{ t('dashboard.admin.catalogVehiclesSub') }}</span>
         </div>
         <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-1 hover:shadow-md transition-shadow">
-          <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">Ingresos Recurrentes (MRR)</span>
+          <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.admin.mrrTitle') }}</span>
           <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{{ adminMrrUsd }}</div>
-          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Planes B2B activos</span>
+          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">{{ t('dashboard.admin.activePlansSub') }}</span>
         </div>
       </div>
     </template>
@@ -532,7 +534,7 @@ const partnersStore = usePartnersStore()
 const analyticsStore = useAnalyticsStore()
 
 const isDealer = computed(() => iamStore.roles.includes('ROLE_DEALER'))
-const isBank = computed(() => iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION'))
+const isBank = computed(() => iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION') || iamStore.roles.includes('ROLE_FINANCIAL_ANALYST'))
 const isAdmin = computed(() => iamStore.roles.includes('ROLE_ADMIN'))
 
 const dealerVehicles = ref<Vehicle[]>([])
@@ -546,6 +548,15 @@ const dealerAvailableCount = computed(() => analyticsStore.dealerAnalytics?.inve
 const dealerReservedCount = computed(() => analyticsStore.dealerAnalytics?.inventory.reservedVehicles ?? dealerVehicles.value.filter(v => v.status === 'RESERVED').length)
 const dealerSoldCount = computed(() => analyticsStore.dealerAnalytics?.inventory.soldVehicles ?? dealerVehicles.value.filter(v => v.status === 'SOLD').length)
 const dealerRoiValue = computed(() => billingStore.dealerMetrics?.membershipRoi || '0.0x')
+const dealerPlanName = computed(() =>
+  billingStore.currentSubscription?.plan?.name
+  || (billingStore.hasSubscription ? billingStore.activePlan?.name : null)
+  || t('dashboard.dealer.kpi.noPlan')
+)
+const dealerMaxVehicles = computed<number | null>(() =>
+  billingStore.currentSubscription?.plan?.maxVehicleListings
+  ?? (billingStore.hasSubscription ? billingStore.activePlan?.maxVehicleListings ?? null : null)
+)
 
 const dealerInventoryValueUsd = computed(() => {
   if (analyticsStore.dealerAnalytics?.inventory.totalInventoryValueUsd) {
@@ -569,18 +580,18 @@ const funnelPercentage = (val: number) => {
 }
 
 // Buyer Metrics from real stores
-const buyerScore = computed(() => scoringStore.currentScore ? `${scoringStore.currentScore.score} pts` : 'Sin evaluar')
-const buyerScoreLevel = computed(() => scoringStore.currentScore?.riskTierLabel || 'Sin registro')
+const buyerScore = computed(() => scoringStore.currentScore ? `${scoringStore.currentScore.score} pts` : t('dashboard.buyer.scoreNotEvaluated'))
+const buyerScoreLevel = computed(() => scoringStore.currentScore?.riskTierLabel || t('dashboard.buyer.scoreNoRecord'))
 const buyerScorePercent = computed(() => {
   if (!scoringStore.currentScore?.score) return 0
   return Math.min(100, Math.max(5, Math.round(((scoringStore.currentScore.score - 300) / (850 - 300)) * 100)))
 })
-const buyerCapacity = computed(() => scoringStore.currentScore ? scoringStore.currentScore.formattedMaxLoan : 'Pendiente')
+const buyerCapacity = computed(() => scoringStore.currentScore ? scoringStore.currentScore.formattedMaxLoan : t('dashboard.buyer.capacityPending'))
 const buyerSimulationsCount = computed(() => financingStore.simulations.length)
-const buyerApplicationsStatus = computed(() => `${financingStore.creditApplications.length} activas`)
+const buyerApplicationsStatus = computed(() => t('dashboard.buyer.applicationsActive', { count: financingStore.creditApplications.length }))
 
 // Bank Analytics Metrics (GET /api/v1/analytics/financial-institution)
-const bankEntityName = computed(() => analyticsStore.financialInstitutionAnalytics?.financialEntityName || 'Portal de Entidad Financiera')
+const bankEntityName = computed(() => analyticsStore.financialInstitutionAnalytics?.financialEntityName || t('dashboard.bank.defaultEntityName'))
 const bankReceivedCount = computed(() => analyticsStore.financialInstitutionAnalytics?.totalApplicationsReceived ?? financingStore.simulations.length)
 const bankUnderReviewCount = computed(() => analyticsStore.financialInstitutionAnalytics?.underReviewApplications ?? 0)
 const bankApprovedCount = computed(() => analyticsStore.financialInstitutionAnalytics?.approvedApplications ?? 0)
@@ -634,6 +645,7 @@ onMounted(async () => {
     await Promise.all([
       scoringStore.fetchCreditScores(),
       financingStore.fetchSimulations(),
+      financingStore.fetchMyCreditApplications(),
       catalogStore.fetchVehicles()
     ])
   }
