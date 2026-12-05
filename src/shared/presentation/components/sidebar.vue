@@ -471,6 +471,15 @@ const navItems = computed<NavItem[]>(() => {
       to: '/concessionaries/entities',
       icon: 'pi-building-columns'
     },
+    ...(!iamStore.isAuthenticated
+      ? [
+          {
+            labelKey: 'nav.billing',
+            to: '/billing',
+            icon: 'pi-credit-card'
+          }
+        ]
+      : []),
     {
       labelKey: 'nav.buyerProfile',
       to: '/user',
