@@ -665,6 +665,7 @@ import { useCatalogStore } from '@/catalog/application/catalog.store'
 import { useIamStore } from '@/iam/application/iam.store'
 import { useCrmStore } from '@/financing/application/crm.store'
 import { useAnalyticsStore } from '@/analytics/application/analytics.store'
+import { ProfilesApi } from '@/profiles/infrastructure/profiles-api'
 import type { CreditApplication } from '@/financing/domain/credit-application.entity'
 
 const { t } = useI18n()
@@ -674,6 +675,8 @@ const catalogStore = useCatalogStore()
 const iamStore = useIamStore()
 const crmStore = useCrmStore()
 const analyticsStore = useAnalyticsStore()
+const profilesApi = new ProfilesApi()
+const applicantNamesByUserId = ref<Record<string, string>>({})
 
 const activeTab = ref<'applications' | 'test-drives'>('applications')
 const searchFilter = ref<string>('')
@@ -726,6 +729,26 @@ onMounted(async () => {
 
   if (isBankOnly.value) {
     await analyticsStore.fetchFinancialInstitutionAnalytics()
+    const uniqueUserIds = Array.from(
+      new Set(
+        financingStore.creditApplications
+          .filter(app => !app.applicantName && app.userId)
+          .map(app => app.userId)
+      )
+    )
+    await Promise.allSettled(
+      uniqueUserIds.map(async (uid) => {
+        try {
+          const res = await profilesApi.getProfileByUserId(uid)
+          const fullName = res.data?.fullLegalNames?.trim()
+          if (fullName) {
+            applicantNamesByUserId.value[uid] = fullName
+          }
+        } catch {
+          // Profile endpoint may be restricted for non-admin callers
+        }
+      })
+    )
   } else {
     await crmStore.fetchMyTestDrives()
   }
@@ -737,9 +760,10 @@ const bankApplications = computed(() => {
 
   return storeApps.map(app => {
     const vehicle = catalogStore.vehicles.find(v => v.id === app.vehicleId)
+    const resolvedName = app.applicantName || applicantNamesByUserId.value[app.userId] || (app.userId ? `Titular #${app.userId}` : 'Solicitante')
     return {
       id: app.id,
-      applicantName: `Cliente #${app.userId}`,
+      applicantName: resolvedName,
       vehicleName: vehicle ? `${vehicle.brand} ${vehicle.model} (${vehicle.manufactureYear})` : (app.vehicleTitle || 'Crédito Vehicular'),
       formattedRequestedAmount: app.formattedRequestedAmount,
       formattedMonthlyIncome: app.formattedMonthlyIncome,

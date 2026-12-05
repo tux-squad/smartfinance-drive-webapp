@@ -29,7 +29,8 @@ export class CreditApplication {
     public readonly vehicleTitle?: string,
     public readonly financialEntityName?: string,
     public readonly termMonths: number = 36,
-    public readonly downPayment: number = 0
+    public readonly downPayment: number = 0,
+    public readonly applicantName?: string
   ) {}
 
   get currencySymbol(): string {
