@@ -1,7 +1,7 @@
 <template>
   <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <!-- Header Banner -->
-    <div class="rounded-3xl bg-gradient-to-r from-[#0a1936] via-[#112959] to-[#1e3a8a] p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+    <div class="rounded-2xl bg-[#09152e] p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
       <div class="absolute -right-12 -bottom-12 h-56 w-56 rounded-full bg-blue-500/20 blur-3xl pointer-events-none"></div>
       <div class="relative z-10 max-w-2xl">
         <div class="inline-flex items-center gap-2 rounded-full bg-blue-500/20 px-3.5 py-1 text-xs font-semibold text-blue-300 backdrop-blur-md mb-3 border border-blue-500/30">
@@ -46,7 +46,7 @@
           <!-- Assistant Avatar -->
           <div
             v-if="msg.role === 'assistant'"
-            class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#0a1936] to-blue-600 flex items-center justify-center text-white shrink-0 shadow-xs"
+            class="w-9 h-9 rounded-xl bg-[#09152e] flex items-center justify-center text-white shrink-0 shadow-xs"
           >
             <i class="pi pi-sparkles text-xs"></i>
           </div>
@@ -56,7 +56,7 @@
             :class="[
               'max-w-xl rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line',
               msg.role === 'user'
-                ? 'bg-[#eb8f47] text-white rounded-tr-xs shadow-xs'
+                ? 'bg-primary text-white rounded-tr-xs shadow-xs'
                 : 'bg-gray-50 text-gray-800 border border-gray-100 rounded-tl-xs'
             ]"
           >
@@ -82,7 +82,7 @@
 
         <!-- Typing Indicator -->
         <div v-if="isThinking" class="flex items-start gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#0a1936] to-blue-600 flex items-center justify-center text-white shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-[#09152e] flex items-center justify-center text-white shrink-0">
             <i class="pi pi-spin pi-spinner text-xs"></i>
           </div>
           <div class="bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3 text-xs text-gray-500 rounded-tl-xs flex items-center gap-2">
@@ -104,7 +104,7 @@
           <button
             type="submit"
             :disabled="!inputQuery.trim() || isThinking"
-            class="px-5 py-3 rounded-2xl bg-[#eb8f47] hover:bg-[#d97c36] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-xs transition-colors flex items-center gap-2"
+            class="px-5 py-3 rounded-xl bg-primary hover:bg-primary-emphasis disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-xs transition-colors flex items-center gap-2"
           >
             <span>Enviar</span>
             <i class="pi pi-send text-xs"></i>

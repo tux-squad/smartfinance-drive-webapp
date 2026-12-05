@@ -124,7 +124,7 @@
         </div>
 
         <!-- Card 5: Return on Investment -->
-        <div class="bg-surface-0 dark:bg-surface-900 rounded-3xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-4 hover:shadow-md hover:border-teal-500/40 dark:hover:border-teal-500/40 transition-all">
+        <div class="bg-surface-0 dark:bg-surface-900 rounded-2xl border border-surface-200 dark:border-surface-800 p-6 shadow-xs space-y-4 hover:shadow-md hover:border-emerald-500/40 dark:hover:border-emerald-500/40 transition-all">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase tracking-wider">{{ t('dashboard.dealer.kpi.roiTitle') }}</span>
             <div class="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center font-bold">
@@ -315,7 +315,7 @@
             <div class="text-2xl font-black text-surface-900 dark:text-surface-0 font-mono">{{ buyerScore }}</div>
             <!-- Progress bar -->
             <div class="w-full bg-surface-100 dark:bg-surface-800 h-2 rounded-full mt-2 overflow-hidden">
-              <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500" :style="{ width: `${buyerScorePercent}%` }"></div>
+              <div class="bg-primary h-full rounded-full transition-all duration-500" :style="{ width: `${buyerScorePercent}%` }"></div>
             </div>
           </div>
           <div class="flex items-center justify-between pt-1">
@@ -371,7 +371,7 @@
         <div class="bg-surface-0 dark:bg-surface-900 p-5 rounded-3xl border border-surface-200 dark:border-surface-800 shadow-xs hover:border-primary/40 dark:hover:border-primary/40 hover:-translate-y-0.5 transition-all space-y-3">
           <div class="flex items-center justify-between text-xs font-bold text-surface-500 dark:text-surface-400">
             <span>{{ t('dashboard.buyer.applicationsTitle') }}</span>
-            <div class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+            <div class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-primary flex items-center justify-center">
               <i class="pi pi-check-circle text-xs"></i>
             </div>
           </div>
@@ -381,7 +381,7 @@
               Estado de solicitudes
             </p>
           </div>
-          <router-link to="/reports/applications" class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline">
+          <router-link to="/reports/applications" class="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline">
             <span>{{ t('dashboard.buyer.applicationsLink') }}</span>
             <i class="pi pi-arrow-right text-[9px]"></i>
           </router-link>
@@ -438,7 +438,7 @@
     <!-- 3. FINANCIAL INSTITUTION (ROL BANCO)                     -->
     <!-- ======================================================== -->
     <template v-else-if="isBank">
-      <div class="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 rounded-3xl p-8 text-white shadow-xl space-y-3">
+      <div class="bg-[#09152e] rounded-2xl p-8 text-white shadow-sm space-y-3">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-500/20 text-emerald-300 text-xs font-bold rounded-full border border-emerald-400/30">
           <i class="pi pi-building-columns text-[10px]"></i>
           {{ t('dashboard.bank.badge') }}

@@ -319,7 +319,7 @@ const handleConfirmDeleteEntity = async () => {
           <Button
             label="+ Registrar Entidad"
             icon="pi pi-plus"
-            class="!rounded-xl !text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white border-none shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all"
+            class="!rounded-xl !text-xs font-semibold"
             @click="openCreateModal"
           />
         </div>
@@ -403,7 +403,7 @@ const handleConfirmDeleteEntity = async () => {
             label="Registrar Entidad"
             icon="pi pi-check"
             :loading="isCreating"
-            class="!rounded-xl !text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-none shadow-md shadow-emerald-600/20"
+            class="!rounded-xl !text-xs font-semibold"
           />
         </div>
       </form>
@@ -446,7 +446,7 @@ const handleConfirmDeleteEntity = async () => {
             label="Guardar Cambios"
             icon="pi pi-check"
             :loading="isUpdating"
-            class="!rounded-xl !text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-none shadow-md shadow-emerald-600/20"
+            class="!rounded-xl !text-xs font-semibold"
           />
         </div>
       </form>

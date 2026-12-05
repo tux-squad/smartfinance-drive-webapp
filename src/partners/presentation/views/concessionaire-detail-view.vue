@@ -21,7 +21,7 @@
               <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-950">
                 {{ currentEntity?.name || 'Concesionaria Aliada' }}
               </h1>
-              <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-[#00a887] text-white shadow-xs">
+              <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold bg-primary text-white shadow-xs">
                 Concesionaria Verificada
               </span>
             </div>
@@ -141,7 +141,7 @@
               <h3 class="text-sm font-bold text-gray-900 leading-snug">
                 {{ vehicle.brand }} {{ vehicle.model }} {{ vehicle.manufactureYear }}
               </h3>
-              <div class="text-base font-extrabold text-[#0a1936]">
+              <div class="text-base font-extrabold text-[#09152e] dark:text-surface-0">
                 {{ vehicle.formattedPrice }}
               </div>
               <div class="flex items-center gap-1 text-[11px] text-gray-500">
@@ -154,7 +154,7 @@
               <button
                 type="button"
                 @click="goToDetail(vehicle.id)"
-                class="w-full py-2 px-3 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] text-white font-semibold text-xs text-center shadow-xs transition-colors"
+                class="w-full py-2 px-3 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs text-center shadow-xs transition-colors"
               >
                 Ver detalles
               </button>

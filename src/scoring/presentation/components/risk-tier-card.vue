@@ -31,7 +31,7 @@ const { t } = useI18n()
     </div>
 
     <!-- Max Recommended Loan Card -->
-    <div class="rounded-2xl bg-gradient-to-r from-emerald-500/10 to-teal-500/10 p-5 border border-emerald-500/20 space-y-1">
+    <div class="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 p-5 border border-primary/20 space-y-1">
       <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider block">
         {{ t('scoring.maxRecommendedLoanLabel') }}
       </span>

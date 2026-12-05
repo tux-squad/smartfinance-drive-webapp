@@ -15,7 +15,7 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-950">
             {{ t('prospectDetail.title') }}: {{ prospectName }}
           </h1>
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#e6f7f4] text-[#00a887]">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
             {{ prospectStatus }}
           </span>
         </div>
@@ -67,7 +67,7 @@
               <div class="text-xs text-gray-400 font-medium">
                 {{ t('publishVehicle.yearLabel') }} {{ vehicle?.manufactureYear || 2023 }} • {{ vehicle?.condition === 'NEW' ? t('dealerInventory.conditionNew') : t('dealerInventory.conditionUsed') }}
               </div>
-              <div class="text-xl font-extrabold text-[#eb8f47] pt-1">
+              <div class="text-xl font-extrabold text-primary pt-1">
                 ${{ (vehicle?.priceAmount || 26900).toLocaleString() }} USD
               </div>
             </div>
@@ -125,7 +125,7 @@
             </div>
             <div class="flex items-center justify-between pt-3">
               <span class="text-gray-500">{{ t('prospectDetail.downPaymentLabel') }}</span>
-              <span class="font-bold text-[#eb8f47]">{{ financialData.downPaymentPercent }}% (${{ financialData.downPaymentAmount.toLocaleString() }} USD)</span>
+              <span class="font-bold text-primary">{{ financialData.downPaymentPercent }}% (${{ financialData.downPaymentAmount.toLocaleString() }} USD)</span>
             </div>
           </div>
         </div>
@@ -177,7 +177,7 @@
             <button
               type="button"
               @click="handleScheduleTestDrive"
-              class="w-full sm:w-auto flex-1 py-3 px-6 rounded-xl bg-[#eb8f47] hover:bg-[#d97c36] text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
+              class="w-full sm:w-auto flex-1 py-3 px-6 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
             >
               <i class="pi pi-calendar-plus text-xs"></i>
               <span>{{ t('prospectDetail.testDriveBtn') }}</span>
