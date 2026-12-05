@@ -176,5 +176,18 @@ export class CatalogApi extends BaseApi {
     )
     return VehicleAssembler.toEntity(response.data)
   }
+
+  /**
+   * 3.12 Get audit action logs for a vehicle.
+   * GET /api/v1/vehicles/{vehicleId}/actions
+   */
+  public async getVehicleActions(
+    vehicleId: string
+  ): Promise<import('./vehicle.resource').VehicleActionLogResource[]> {
+    const response = await this.http.get<import('./vehicle.resource').VehicleActionLogResource[]>(
+      `/api/v1/vehicles/${vehicleId}/actions`
+    )
+    return Array.isArray(response.data) ? response.data : []
+  }
 }
 

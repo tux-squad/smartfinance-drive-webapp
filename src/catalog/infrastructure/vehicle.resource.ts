@@ -22,6 +22,14 @@ export interface VehicleResource {
   createdAt?: string
 }
 
+export interface VehicleActionLogResource {
+  actionType: string
+  previousValue?: string
+  newValue?: string
+  daysOnLot?: number
+  occurredAt: string
+}
+
 /**
  * Infrastructure DTO matching backend JSON response for paginated Vehicles.
  */
