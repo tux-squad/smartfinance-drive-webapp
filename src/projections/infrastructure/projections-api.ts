@@ -68,17 +68,49 @@ export class ProjectionsApi extends BaseApi {
   /**
    * 7.4 Fetches existing depreciation projection by vehicle ID (API Doc 2.36).
    * GET /api/v1/depreciation-projections/vehicle/{vehicleId}
-   * Note: Endpoint returns a list (Page/Array) of projections.
+   * Falls back to user's own projections and the public vehicle summary endpoint
+   * when the caller is not ROLE_ADMIN or vehicle owner (403 Access is denied).
    */
   public async getDepreciationByVehicleId(vehicleId: string): Promise<DepreciationProjection> {
-    const response: AxiosResponse<any> = await this.http.get(
-      `/api/v1/depreciation-projections/vehicle/${vehicleId}`
-    )
-    const item = Array.isArray(response.data) ? response.data[0] : (response.data?.content ? response.data.content[0] : response.data)
-    if (!item) {
-      throw new Error('No se encontró proyección para este vehículo')
+    try {
+      const response: AxiosResponse<any> = await this.http.get(
+        `/api/v1/depreciation-projections/vehicle/${vehicleId}`
+      )
+      const item = Array.isArray(response.data) ? response.data[0] : (response.data?.content ? response.data.content[0] : response.data)
+      if (item) {
+        return DepreciationAssembler.toEntity(item)
+      }
+    } catch (err: any) {
+      const status = err?.response?.status
+      if (status !== 403 && status !== 401 && status !== 404) {
+        throw err
+      }
     }
-    return DepreciationAssembler.toEntity(item)
+
+    // Fallback 1: Check authenticated user's own saved projections
+    const ownProjections = await this.getProjections(0, 50)
+    const ownMatch = ownProjections.find((p) => p.vehicleId === vehicleId)
+    if (ownMatch) {
+      return ownMatch
+    }
+
+    // Fallback 2: Public summary endpoint (permitAll)
+    const summary = await this.getPublicDepreciationByVehicle(vehicleId)
+    if (summary && summary.available) {
+      return DepreciationAssembler.toEntity({
+        id: `public-${vehicleId}`,
+        vehicleId,
+        currency: summary.currency,
+        initialVehiclePriceAmount: summary.initialVehiclePriceAmount,
+        annualDepreciationRate: summary.annualDepreciationRate,
+        projectedValue3YearsAmount: summary.projectedValue3YearsAmount
+      })
+    }
+
+    throw new Error(
+      summary?.unavailableReason ||
+        'Este vehículo aún no tiene una proyección guardada. Presiona "Calcular Depreciación Tecnológica" para generarla.'
+    )
   }
 
   /**
