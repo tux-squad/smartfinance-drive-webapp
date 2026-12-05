@@ -19,6 +19,8 @@ export interface CreditApplicationResource {
   updatedAt?: string
   vehicleTitle?: string
   financialEntityName?: string
+  applicantName?: string
+  applicantFullName?: string
 }
 
 export interface CreateCreditApplicationResource {

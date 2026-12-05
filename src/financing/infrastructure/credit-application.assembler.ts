@@ -22,7 +22,8 @@ export class CreditApplicationAssembler {
       resource.vehicleTitle,
       resource.financialEntityName,
       Number(resource.termMonths) || 36,
-      Number(resource.downPayment) || 0
+      Number(resource.downPayment) || 0,
+      resource.applicantName || resource.applicantFullName
     )
   }
 
