@@ -741,8 +741,10 @@ import { usePartnersStore } from '@/partners/application/partners.store'
 import { CreateProfileCommand } from '../../domain/create-profile.command'
 import { UpdateProfileCommand } from '../../domain/update-profile.command'
 import { RoleRequestCommand } from '@/iam/domain/role-request.command'
+import { useAppToast } from '@/shared/application/use-app-toast'
 
 const { t } = useI18n()
+const toast = useAppToast()
 const route = useRoute()
 const iamStore = useIamStore()
 const profilesStore = useProfilesStore()
@@ -797,6 +799,7 @@ const handleExecuteElevation = async () => {
       saveSuccessMessage.value = elevationType.value === 'dealer'
         ? t('profileView.elevatedDealerSuccess')
         : t('profileView.elevatedBankSuccess')
+      toast.success(saveSuccessMessage.value)
       showElevation.value = false
       if (elevationType.value === 'dealer') {
         dealerBusinessName.value = elevationCompanyName.value
@@ -897,8 +900,10 @@ const handleDealerLogoSelected = async (event: Event) => {
     const ok = await partnersStore.uploadDealershipLogo(file)
     if (ok) {
       saveSuccessMessage.value = t('profileView.dealerLogoSuccess')
+      toast.success(saveSuccessMessage.value)
     } else {
       profilesStore.error = partnersStore.error || t('profileView.dealerLogoError')
+      toast.error(profilesStore.error)
     }
   } finally {
     isUploadingDealerLogo.value = false
@@ -915,8 +920,10 @@ const handleDealerBannerSelected = async (event: Event) => {
     const ok = await partnersStore.uploadDealershipBanner(file)
     if (ok) {
       saveSuccessMessage.value = t('profileView.dealerBannerSuccess')
+      toast.success(saveSuccessMessage.value)
     } else {
       profilesStore.error = partnersStore.error || t('profileView.dealerBannerError')
+      toast.error(profilesStore.error)
     }
   } finally {
     isUploadingDealerBanner.value = false
@@ -967,9 +974,11 @@ const handleBankLogoSelected = async (event: Event) => {
     const updated = await partnersStore.uploadMyFinancialEntityLogo(file)
     if (updated) {
       saveSuccessMessage.value = t('profileView.bankLogoSuccess')
+      toast.success(saveSuccessMessage.value)
     }
   } catch (err: any) {
     profilesStore.error = err?.message || t('profileView.bankLogoError')
+    toast.error(profilesStore.error)
   } finally {
     isUploadingLogo.value = false
     if (target) target.value = ''
@@ -985,9 +994,11 @@ const handleBankBannerSelected = async (event: Event) => {
     const updated = await partnersStore.uploadMyFinancialEntityBanner(file)
     if (updated) {
       saveSuccessMessage.value = t('profileView.bankBannerSuccess')
+      toast.success(saveSuccessMessage.value)
     }
   } catch (err: any) {
     profilesStore.error = err?.message || t('profileView.bankBannerError')
+    toast.error(profilesStore.error)
   } finally {
     isUploadingBanner.value = false
     if (target) target.value = ''
@@ -1185,14 +1196,17 @@ const handleSaveProfile = async () => {
       })
       if (updated) {
         saveSuccessMessage.value = t('profileView.dealerUpdatedSuccess')
+        toast.success(saveSuccessMessage.value)
       } else {
         profilesStore.error = partnersStore.error || t('profileView.dealerUpdateError')
+        toast.error(profilesStore.error)
       }
       return
     }
 
     if (isFinancialInstitution.value) {
       saveSuccessMessage.value = t('profileView.bankSyncSuccess')
+      toast.success(saveSuccessMessage.value)
       return
     }
 
@@ -1225,6 +1239,7 @@ const handleSaveProfile = async () => {
       const success = await profilesStore.updateProfile(command)
       if (success) {
         saveSuccessMessage.value = t('profileView.profileUpdatedSuccess')
+        toast.success(saveSuccessMessage.value)
         if (cleanFirst) localStorage.setItem('user_first_name', cleanFirst)
         if (cleanLast) localStorage.setItem('user_last_name', cleanLast)
         if (isDealer.value && (dealerBusinessName.value || dealerAddress.value)) {
@@ -1251,6 +1266,7 @@ const handleSaveProfile = async () => {
       const success = await profilesStore.createProfile(command)
       if (success) {
         saveSuccessMessage.value = t('profileView.profileSavedSuccess')
+        toast.success(saveSuccessMessage.value)
         if (cleanFirst) localStorage.setItem('user_first_name', cleanFirst)
         if (cleanLast) localStorage.setItem('user_last_name', cleanLast)
         const full = `${cleanFirst} ${cleanLast}`.trim()

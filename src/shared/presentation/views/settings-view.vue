@@ -352,9 +352,11 @@ import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useIamStore } from '@/iam/application/iam.store'
+import { useAppToast } from '@/shared/application/use-app-toast'
 import { PasswordRecoveryCommand } from '@/iam/domain/password-recovery.command'
 
 const { t } = useI18n()
+const toast = useAppToast()
 
 const router = useRouter()
 const iamStore = useIamStore()
@@ -387,11 +389,14 @@ const handleRequestPasswordRecovery = async () => {
     const success = await iamStore.requestPasswordRecovery(new PasswordRecoveryCommand({ username: email }))
     if (success) {
       securitySuccessMsg.value = `Se enviaron instrucciones y el token seguro para restablecer tu contraseña al correo ${email}.`
+      toast.success(securitySuccessMsg.value)
     } else {
       securityErrorMsg.value = iamStore.error || 'No se pudo enviar la solicitud de recuperación.'
+      toast.error(securityErrorMsg.value)
     }
   } catch {
     securityErrorMsg.value = 'Ocurrió un error al procesar la solicitud.'
+    toast.error(securityErrorMsg.value)
   } finally {
     isSendingRecovery.value = false
   }
@@ -443,6 +448,7 @@ const handleUpdateRole = async (userId: number | string) => {
     const ok = await iamStore.updateUserRole(userId, role)
     if (ok) {
       adminFeedbackMsg.value = `Rol del usuario #${userId} actualizado a ${role} con éxito.`
+      toast.success(adminFeedbackMsg.value)
     }
   } finally {
     isUpdatingRole.value = null

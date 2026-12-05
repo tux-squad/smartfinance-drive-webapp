@@ -160,8 +160,10 @@ import { usePartnersStore } from '@/partners/application/partners.store'
 import { useProfilesStore } from '@/profiles/application/profiles.store'
 import { useFinancingStore } from '@/financing/application/financing.store'
 import { useIamStore } from '@/iam/application/iam.store'
+import { useAppToast } from '@/shared/application/use-app-toast'
 
 const { t } = useI18n()
+const toast = useAppToast()
 const route = useRoute()
 const router = useRouter()
 const catalogStore = useCatalogStore()
@@ -274,12 +276,15 @@ const handleSubmit = async () => {
       }
 
       // Navigate directly to applications report where the real application appears!
+      toast.success(t('toast.preEvalSubmitted'))
       router.push('/reports/applications')
     } else {
       errorMessage.value = financingStore.error || t('preEvaluation.processError')
+      toast.error(errorMessage.value)
     }
   } catch (err: any) {
     errorMessage.value = err.message || t('preEvaluation.connectionError')
+    toast.error(errorMessage.value)
   } finally {
     isSubmitting.value = false
   }

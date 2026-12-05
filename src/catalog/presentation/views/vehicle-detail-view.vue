@@ -759,9 +759,11 @@ import { UploadVehicleImageCommand } from '../../domain/upload-vehicle-image.com
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useCrmStore } from '@/financing/application/crm.store'
 import { useIamStore } from '@/iam/application/iam.store'
+import { useAppToast } from '@/shared/application/use-app-toast'
 import type { TestDrive } from '@/financing/domain/test-drive.entity'
 
 const { t } = useI18n()
+const toast = useAppToast()
 const route = useRoute()
 const router = useRouter()
 const catalogStore = useCatalogStore()
@@ -800,12 +802,15 @@ const handleCoverFileSelected = async (event: Event) => {
     const success = await catalogStore.uploadVehicleImage(cmd)
     if (success) {
       bannerFeedback.value = t('vehicleDetail.coverUpdatedMsg')
+      toast.success(bannerFeedback.value)
       await catalogStore.fetchVehicleById(vehicle.value.id)
     } else {
       bannerFeedback.value = catalogStore.error || t('vehicleDetail.coverUpdateError')
+      toast.error(bannerFeedback.value)
     }
   } catch (err: any) {
     bannerFeedback.value = err.response?.data?.message || err.message || t('vehicleDetail.imageUploadError')
+    toast.error(bannerFeedback.value)
   } finally {
     isUploadingCover.value = false
   }
@@ -830,13 +835,16 @@ const handleGalleryFileSelected = async (event: Event) => {
     const success = await catalogStore.uploadGalleryImage(vehicle.value.id, file)
     if (success) {
       bannerFeedback.value = t('vehicleDetail.galleryAddedMsg')
+      toast.success(bannerFeedback.value)
       await catalogStore.fetchVehicleById(vehicle.value.id)
       activeThumbnailIndex.value = Math.max(0, galleryImages.value.length - 1)
     } else {
       bannerFeedback.value = catalogStore.error || t('vehicleDetail.galleryUploadError')
+      toast.error(bannerFeedback.value)
     }
   } catch (err: any) {
     bannerFeedback.value = err.response?.data?.message || err.message || t('vehicleDetail.galleryUploadException')
+    toast.error(bannerFeedback.value)
   } finally {
     isUploadingGallery.value = false
   }
@@ -864,8 +872,10 @@ const handleStatusChange = async (newStatus: string) => {
   if (success) {
     const statusLabel = newStatus === 'ACTIVE' ? t('vehicleDetail.active') : (newStatus === 'RESERVED' ? t('vehicleDetail.reserved') : t('vehicleDetail.sold'))
     bannerFeedback.value = t('vehicleDetail.statusUpdatedMsg', { status: statusLabel })
+    toast.success(bannerFeedback.value)
   } else {
     bannerFeedback.value = catalogStore.error || t('vehicleDetail.statusUpdateError')
+    toast.error(bannerFeedback.value)
   }
 }
 
@@ -880,9 +890,11 @@ const handleDeleteVehicle = async () => {
     const success = await catalogStore.deleteVehicle(vehicle.value.id)
     if (success) {
       isDeleteOpen.value = false
+      toast.success(t('toast.vehicleDeleted'))
       router.push('/dealer/inventory')
     } else {
       bannerFeedback.value = catalogStore.error || t('vehicleDetail.deleteError')
+      toast.error(bannerFeedback.value)
     }
   } finally {
     isDeleting.value = false
@@ -1040,9 +1052,11 @@ const handleSubmitProspect = async () => {
     })
     if (prospect) {
       bannerFeedback.value = t('vehicleDetail.prospectSuccessMsg', { brand: vehicle.value.brand, model: vehicle.value.model })
+      toast.success(bannerFeedback.value)
       isProspectOpen.value = false
     } else {
       bannerFeedback.value = crmStore.error || t('vehicleDetail.prospectErrorMsg')
+      toast.error(bannerFeedback.value)
     }
   } finally {
     isProspectSubmitting.value = false
@@ -1070,8 +1084,10 @@ const handleSubmitTestDrive = async () => {
       const confirmed = await crmStore.fetchTestDriveById(scheduled.id)
       scheduledConfirmation.value = confirmed || scheduled
       bannerFeedback.value = t('vehicleDetail.testDriveSuccessMsg', { id: scheduled.id.slice(0, 8) })
+      toast.success(bannerFeedback.value)
     } else {
       bannerFeedback.value = crmStore.error || t('vehicleDetail.testDriveErrorMsg')
+      toast.error(bannerFeedback.value)
     }
   } finally {
     isTestDriveSubmitting.value = false
