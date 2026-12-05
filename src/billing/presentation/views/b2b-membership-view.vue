@@ -131,10 +131,11 @@
           class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#09152e] hover:bg-blue-900 text-white font-semibold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
         >
           <i class="pi pi-sync text-xs"></i>
-          <span>Cambiar Plan / Suscripción Directa</span>
+          <span>{{ t('b2bMembership.changePlanBtn') }}</span>
         </button>
 
         <button
+          v-if="iamStore.isAuthenticated"
           type="button"
           @click="handleDownloadInvoice(billingStore.invoices[0]?.id)"
           class="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-emphasis text-white font-semibold text-xs shadow-xs transition-colors flex items-center justify-center gap-2"
@@ -144,6 +145,7 @@
         </button>
 
         <button
+          v-if="iamStore.isAuthenticated"
           type="button"
           @click="handleManagePayment"
           class="w-full sm:w-auto text-xs font-bold text-gray-900 hover:text-blue-600 transition-colors py-2 flex items-center justify-center gap-1.5"
@@ -161,7 +163,7 @@
         >
           <i v-if="isCancelling" class="pi pi-spin pi-spinner text-xs"></i>
           <i v-else class="pi pi-times-circle text-xs"></i>
-          <span>Cancelar Suscripción</span>
+          <span>{{ t('b2bMembership.cancelBtn') }}</span>
         </button>
       </div>
     </div>
@@ -170,18 +172,18 @@
     <Dialog
       v-model:visible="isChangePlanOpen"
       modal
-      header="Planes y Suscripción Directa para Concesionarias"
+      :header="t('b2bMembership.plansModalHeader')"
       :style="{ width: '680px', maxWidth: '95vw' }"
       :dismissableMask="true"
     >
       <div class="space-y-4 pt-2">
         <div class="flex items-center justify-between pb-1">
           <p class="text-xs text-gray-500">
-            Selecciona el plan que mejor se adapte a tu volumen de inventario y solicitudes crediticias.
+            {{ t('b2bMembership.plansModalSubtitle') }}
           </p>
           <Button
             v-if="isAdmin"
-            label="+ Nuevo Plan"
+            :label="t('b2bMembership.newPlanBtn')"
             icon="pi pi-plus"
             size="small"
             class="!text-xs !rounded-xl !bg-emerald-600 !border-emerald-600 text-white shrink-0"
@@ -207,30 +209,30 @@
                   v-if="billingStore.currentSubscription?.planId === plan.id"
                   class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-primary"
                 >
-                  Plan Actual
+                  {{ t('b2bMembership.currentPlanBadge') }}
                 </span>
               </div>
               <div class="flex items-baseline gap-1">
                 <span class="text-2xl font-black text-gray-900">${{ plan.price }}</span>
-                <span class="text-xs text-gray-500 font-medium">/ {{ plan.billingCycle === 'ANNUAL' ? 'año' : 'mes' }}</span>
+                <span class="text-xs text-gray-500 font-medium">/ {{ plan.billingCycle === 'ANNUAL' ? t('b2bMembership.perYear') : t('b2bMembership.perMonthShort') }}</span>
               </div>
-              <p class="text-xs text-gray-600 leading-relaxed">{{ plan.description || 'Acceso completo a la red B2B SmartFinance.' }}</p>
+              <p class="text-xs text-gray-600 leading-relaxed">{{ plan.description || t('b2bMembership.defaultPlanDesc') }}</p>
               
               <ul class="space-y-1.5 pt-2 text-xs text-gray-700">
                 <li class="flex items-center gap-2">
                   <i class="pi pi-check text-primary text-[10px]"></i>
-                  <span>Hasta {{ plan.maxVehicleListings }} vehículos activos</span>
+                  <span>{{ t('b2bMembership.upToVehicles', { max: plan.maxVehicleListings }) }}</span>
                 </li>
                 <li class="flex items-center gap-2">
                   <i class="pi pi-check text-primary text-[10px]"></i>
-                  <span>Hasta {{ plan.maxSimulationsPerMonth }} simulaciones/mes</span>
+                  <span>{{ t('b2bMembership.upToSimulations', { max: plan.maxSimulationsPerMonth }) }}</span>
                 </li>
               </ul>
             </div>
 
             <div class="space-y-2 pt-2">
               <Button
-                :label="billingStore.currentSubscription?.planId === plan.id ? 'Plan Activo' : 'Activar Suscripción Directa'"
+                :label="billingStore.currentSubscription?.planId === plan.id ? t('b2bMembership.activePlanBtn') : t('b2bMembership.activateDirectBtn')"
                 :icon="billingStore.currentSubscription?.planId === plan.id ? 'pi pi-check' : 'pi pi-arrow-right'"
                 :disabled="billingStore.currentSubscription?.planId === plan.id"
                 :loading="subscribingPlanId === plan.id"
@@ -239,7 +241,7 @@
                 @click="handleDirectSubscribe(plan.id)"
               />
               <Button
-                label="Ver Detalle Técnico"
+                :label="t('b2bMembership.viewTechDetailBtn')"
                 icon="pi pi-info-circle"
                 text
                 severity="secondary"
@@ -251,7 +253,7 @@
         </div>
 
         <div class="flex justify-end pt-2 border-t border-gray-100">
-          <Button label="Cerrar" text severity="secondary" @click="isChangePlanOpen = false" class="!text-xs" />
+          <Button :label="t('shared.close')" text severity="secondary" @click="isChangePlanOpen = false" class="!text-xs" />
         </div>
       </div>
     </Dialog>
@@ -260,7 +262,7 @@
     <Dialog
       v-model:visible="isDetailPlanOpen"
       modal
-      header="Especificaciones del Plan de Suscripción"
+      :header="t('b2bMembership.detailModalHeader')"
       :style="{ width: '520px', maxWidth: '95vw' }"
       :dismissableMask="true"
     >
@@ -275,17 +277,17 @@
 
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div class="p-3 rounded-xl bg-gray-50 border border-gray-100">
-            <span class="text-gray-400 block mb-0.5">Límite de Vehículos</span>
-            <span class="font-bold text-gray-900 text-sm">{{ selectedPlanDetail.maxVehicleListings }} unidades</span>
+            <span class="text-gray-400 block mb-0.5">{{ t('b2bMembership.vehicleLimitLabel') }}</span>
+            <span class="font-bold text-gray-900 text-sm">{{ t('b2bMembership.unitsCount', { count: selectedPlanDetail.maxVehicleListings }) }}</span>
           </div>
           <div class="p-3 rounded-xl bg-gray-50 border border-gray-100">
-            <span class="text-gray-400 block mb-0.5">Simulaciones / mes</span>
-            <span class="font-bold text-gray-900 text-sm">{{ selectedPlanDetail.maxSimulationsPerMonth }} cálculos</span>
+            <span class="text-gray-400 block mb-0.5">{{ t('b2bMembership.simsPerMonthLabel') }}</span>
+            <span class="font-bold text-gray-900 text-sm">{{ t('b2bMembership.calculationsCount', { count: selectedPlanDetail.maxSimulationsPerMonth }) }}</span>
           </div>
         </div>
 
         <div class="flex justify-end pt-2 border-t border-gray-100">
-          <Button label="Cerrar" text severity="secondary" @click="isDetailPlanOpen = false" class="!text-xs" />
+          <Button :label="t('shared.close')" text severity="secondary" @click="isDetailPlanOpen = false" class="!text-xs" />
         </div>
       </div>
     </Dialog>
@@ -294,45 +296,45 @@
     <Dialog
       v-model:visible="isCreatePlanOpen"
       modal
-      header="Crear Nuevo Plan de Facturación (Admin)"
+      :header="t('b2bMembership.createPlanModalHeader')"
       :style="{ width: '520px', maxWidth: '95vw' }"
       :dismissableMask="true"
     >
       <form @submit.prevent="handleCreatePlan" class="space-y-4 pt-2">
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Nombre del Plan</label>
-          <InputText v-model="newPlanForm.name" class="w-full text-xs" placeholder="Ej. Plan Concesionario Élite" required />
+          <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('b2bMembership.planNameLabel') }}</label>
+          <InputText v-model="newPlanForm.name" class="w-full text-xs" :placeholder="t('b2bMembership.planNamePlaceholder')" required />
         </div>
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">Descripción</label>
-          <InputText v-model="newPlanForm.description" class="w-full text-xs" placeholder="Para agencias multimarca de alta rotación" required />
+          <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('b2bMembership.planDescLabel') }}</label>
+          <InputText v-model="newPlanForm.description" class="w-full text-xs" :placeholder="t('b2bMembership.planDescPlaceholder')" required />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Precio Mensual ($)</label>
+            <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('b2bMembership.monthlyPriceLabel') }}</label>
             <InputNumber v-model="newPlanForm.price" class="w-full text-xs" :min="1" required />
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Ciclo de Facturación</label>
+            <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('b2bMembership.billingCycleLabel') }}</label>
             <select v-model="newPlanForm.billingCycle" class="w-full text-xs p-2.5 border border-gray-200 rounded-xl bg-white">
-              <option value="MONTHLY">Mensual</option>
-              <option value="ANNUAL">Anual</option>
+              <option value="MONTHLY">{{ t('b2bMembership.cycleMonthly') }}</option>
+              <option value="ANNUAL">{{ t('b2bMembership.cycleAnnual') }}</option>
             </select>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Máx. Vehículos</label>
+            <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('b2bMembership.maxVehiclesLabel') }}</label>
             <InputNumber v-model="newPlanForm.maxVehicleListings" class="w-full text-xs" :min="1" required />
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Máx. Simulaciones/mes</label>
+            <label class="block text-xs font-bold text-gray-700 mb-1">{{ t('b2bMembership.maxSimsLabel') }}</label>
             <InputNumber v-model="newPlanForm.maxSimulationsPerMonth" class="w-full text-xs" :min="1" required />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
-          <Button label="Cancelar" text severity="secondary" @click="isCreatePlanOpen = false" class="!text-xs" />
-          <Button type="submit" label="Crear Plan" icon="pi pi-check" :loading="isCreatingPlan" class="!text-xs !bg-emerald-600 !border-emerald-600" />
+          <Button :label="t('shared.cancel')" text severity="secondary" @click="isCreatePlanOpen = false" class="!text-xs" />
+          <Button type="submit" :label="t('b2bMembership.createPlanBtn')" icon="pi pi-check" :loading="isCreatingPlan" class="!text-xs !bg-emerald-600 !border-emerald-600" />
         </div>
       </form>
     </Dialog>
@@ -376,7 +378,7 @@
                   @click="handleReconcileInvoice(inv.id)"
                   class="text-emerald-600 hover:text-emerald-800 font-bold"
                 >
-                  Conciliar
+                  {{ t('b2bMembership.reconcileBtn') }}
                 </button>
                 <button
                   type="button"
@@ -397,6 +399,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
@@ -405,9 +408,12 @@ import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
 import { useBillingStore } from '../../application/billing.store'
 import { useIamStore } from '@/iam/application/iam.store'
+import { useAppToast } from '@/shared/application/use-app-toast'
 import type { BillingPlan } from '../../domain/subscription.entity'
 
 const { t } = useI18n()
+const router = useRouter()
+const toast = useAppToast()
 const billingStore = useBillingStore()
 const iamStore = useIamStore()
 const isAdmin = computed(() => iamStore.roles.includes('ROLE_ADMIN'))
@@ -451,13 +457,15 @@ const handleCreatePlan = async () => {
       maxSimulationsPerMonth: newPlanForm.maxSimulationsPerMonth
     })
     if (created) {
-      feedbackMessage.value = `¡Plan "${created.name}" creado exitosamente!`
+      feedbackMessage.value = t('b2bMembership.planCreatedSuccess', { name: created.name })
+      toast.success(feedbackMessage.value)
       isCreatePlanOpen.value = false
       newPlanForm.name = ''
       newPlanForm.description = ''
       await billingStore.fetchBillingData()
     } else {
-      feedbackMessage.value = billingStore.error || 'Error al crear el nuevo plan.'
+      feedbackMessage.value = billingStore.error || t('b2bMembership.planCreateError')
+      toast.error(feedbackMessage.value)
     }
   } finally {
     isCreatingPlan.value = false
@@ -489,14 +497,22 @@ const availablePlans = computed(() => {
 })
 
 const handleDirectSubscribe = async (planId: number) => {
+  if (!iamStore.isAuthenticated) {
+    toast.info(t('b2bMembership.authRequiredForBilling'))
+    isChangePlanOpen.value = false
+    router.push({ name: 'sign-in', query: { redirect: '/billing' } })
+    return
+  }
   subscribingPlanId.value = planId
   try {
     const sub = await billingStore.createSubscription(planId, true)
     if (sub) {
-      feedbackMessage.value = `¡Suscripción directa activada con éxito para el Plan #${planId}!`
+      feedbackMessage.value = t('b2bMembership.directSubSuccess', { id: planId })
+      toast.success(feedbackMessage.value)
       isChangePlanOpen.value = false
     } else {
-      feedbackMessage.value = billingStore.error || 'No se pudo activar la suscripción directa.'
+      feedbackMessage.value = billingStore.error || t('b2bMembership.directSubError')
+      toast.error(feedbackMessage.value)
     }
   } finally {
     subscribingPlanId.value = null
@@ -504,7 +520,7 @@ const handleDirectSubscribe = async (planId: number) => {
 }
 
 const planName = computed(() => {
-  return billingStore.activePlan?.name || 'Sin plan asignado'
+  return billingStore.activePlan?.name || t('b2bMembership.noPlanAssigned')
 })
 
 const planPrice = computed(() => {
@@ -541,9 +557,9 @@ const roiValue = computed(() => {
 
 const subscriptionStatus = computed(() => {
   if (billingStore.currentSubscription?.status === 'ACTIVE') {
-    return 'Suscripción Activa'
+    return t('b2bMembership.activeStatusLabel')
   }
-  return billingStore.currentSubscription?.status || 'Sin suscripción'
+  return billingStore.currentSubscription?.status || t('b2bMembership.noSubscriptionStatus')
 })
 
 const nextBillingDate = computed(() => {
@@ -590,10 +606,12 @@ const handleCancelSubscription = async () => {
   try {
     const success = await billingStore.cancelCurrentSubscription()
     if (success) {
-      feedbackMessage.value = 'Tu suscripción ha sido cancelada correctamente.'
+      feedbackMessage.value = t('b2bMembership.cancelSuccess')
+      toast.success(feedbackMessage.value)
       await billingStore.fetchBillingData()
     } else {
-      feedbackMessage.value = billingStore.error || 'No se pudo cancelar la suscripción.'
+      feedbackMessage.value = billingStore.error || t('b2bMembership.cancelSubError')
+      toast.error(feedbackMessage.value)
     }
   } finally {
     isCancelling.value = false

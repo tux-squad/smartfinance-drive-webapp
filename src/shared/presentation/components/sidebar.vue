@@ -472,6 +472,11 @@ const navItems = computed<NavItem[]>(() => {
       icon: 'pi-building-columns'
     },
     {
+      labelKey: 'nav.billing',
+      to: '/billing',
+      icon: 'pi-credit-card'
+    },
+    {
       labelKey: 'nav.buyerProfile',
       to: '/user',
       icon: 'pi-user'
