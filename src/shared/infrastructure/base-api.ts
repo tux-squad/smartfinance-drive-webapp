@@ -60,7 +60,8 @@ export class BaseApi {
           url.includes('/api/v1/auth/password-recoveries') ||
           url.includes('/api/v1/auth/password-resets') ||
           url.includes('/api/v1/auth/google') ||
-          url.includes('/api/v1/auth/email-verification')
+          url.includes('/api/v1/auth/email-verification') ||
+          url.includes('/api/v1/auth/onboarding/')
 
         if (config.data instanceof FormData) {
           if (config.headers) {
@@ -116,7 +117,7 @@ export class BaseApi {
 
           const storedRefreshToken = localStorage.getItem('refresh_token')
           if (!storedRefreshToken) {
-            if (status === 401) {
+            if (status === 401 && localStorage.getItem('access_token')) {
               clearLocalSession()
               if (typeof window !== 'undefined') {
                 window.dispatchEvent(new CustomEvent('session-expired'))

@@ -13,7 +13,6 @@ import { SalesAgentAssembler } from '../infrastructure/sales-agent.assembler'
 import type { CreateSalesAgentResource, UpdateSalesAgentResource } from '../infrastructure/sales-agent.resource'
 import type { SignUpResponseResource } from '../infrastructure/sign-up.resource'
 import type { UserPaginatedResponseResource, UserResource } from '../infrastructure/user-management.resource'
-import { firebasePhoneAuthService } from '../infrastructure/firebase-phone-auth.service'
 
 
 const iamApi = new IamApi()
@@ -51,9 +50,6 @@ const formatIamErrorMessage = (errOrMsg: any): string => {
   if (rawMsg.includes('Network Error') || rawMsg.includes('ERR_NETWORK') || rawMsg.includes('timeout') || rawMsg.includes('ECONNABORTED')) {
     return 'El servidor backend está despertando (cold start de Render). Por favor, intenta de nuevo en unos segundos.'
   }
-  if (rawMsg.includes('api-key-not-valid') || rawMsg.includes('auth/api-key') || rawMsg.includes('auth/invalid-api-key')) {
-    return 'El servicio de SMS de Firebase requiere una API Key activa. La verificación telefónica es opcional; puedes presionar "Registrarse" directamente.'
-  }
   if (rawMsg.includes('undeliverable') || rawMsg.includes('email.undeliverable')) {
     return 'No se pudo enviar el correo de verificación. Puedes continuar con el registro directamente.'
   }
@@ -72,6 +68,9 @@ const formatIamErrorMessage = (errOrMsg: any): string => {
   if (rawMsg.includes('invalidCiiu') || rawMsg.includes('ciiu') || rawMsg.includes('economicActivity')) {
     return 'La actividad económica (CIIU) registrada en SUNAT para este RUC no corresponde a la categoría requerida (Automotriz CIIU 451 o Financiera CIIU 64/66).'
   }
+  if (rawMsg.includes('accountPendingVerification') || rawMsg.includes('PENDING_VERIFICATION')) {
+    return 'Tu cuenta aún está pendiente de verificación. Completa la verificación de correo y DNI para activar tu acceso.'
+  }
   if (rawMsg.includes('notFound')) {
     return 'Usuario no encontrado. Registre una cuenta antes de iniciar sesión.'
   }
@@ -84,6 +83,7 @@ export const useIamStore = defineStore('iam', () => {
   const refreshTokenValue = ref<string | null>(localStorage.getItem('refresh_token'))
   const isLoading = ref<boolean>(false)
   const error = ref<string | null>(null)
+  const pendingVerificationEmail = ref<string | null>(null)
   const successMessage = ref<string | null>(null)
   const userList = ref<UserResource[]>([])
   const totalUsers = ref<number>(0)
@@ -110,12 +110,12 @@ export const useIamStore = defineStore('iam', () => {
       refreshTokenValue.value = null
       try {
         const { default: router } = await import('@/router')
-        if (router.currentRoute.value.path !== '/sign-in') {
-          router.push({ path: '/sign-in', query: { expired: '1' } })
+        if (router.currentRoute.value.path !== '/iam/sign-in') {
+          router.push({ path: '/iam/sign-in', query: { expired: '1' } })
         }
       } catch {
-        if (typeof window !== 'undefined' && !window.location.pathname.includes('/sign-in')) {
-          window.location.href = '/sign-in?expired=1'
+        if (typeof window !== 'undefined' && !window.location.pathname.includes('/iam/sign-in')) {
+          window.location.href = '/iam/sign-in?expired=1'
         }
       }
     })
@@ -204,6 +204,7 @@ export const useIamStore = defineStore('iam', () => {
   const signIn = async (command: SignInCommand): Promise<boolean> => {
     isLoading.value = true
     error.value = null
+    pendingVerificationEmail.value = null
     // Clear any previous stale tokens before initiating login
     localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
@@ -262,6 +263,10 @@ export const useIamStore = defineStore('iam', () => {
 
       return true
     } catch (err: any) {
+      const rawCode = String(err?.response?.data?.message || err?.response?.data?.error || err?.message || '')
+      if (rawCode.includes('accountPendingVerification') || rawCode.includes('PENDING_VERIFICATION')) {
+        pendingVerificationEmail.value = command.username
+      }
       error.value = formatIamErrorMessage(err) || 'Error al iniciar sesión. Verifique sus credenciales.'
       return false
     } finally {
@@ -668,6 +673,7 @@ export const useIamStore = defineStore('iam', () => {
   const isLookingUpRuc = ref<boolean>(false)
   const emailVerified = ref<boolean>(false)
   const emailVerificationToken = ref<string | null>(null)
+  const onboardingToken = ref<string | null>(null)
   const phoneVerified = ref<boolean>(false)
   const phoneVerificationToken = ref<string | null>(null)
   const reniecData = ref<import('../infrastructure/verification.resource').ReniecDniResponse | null>(null)
@@ -718,6 +724,7 @@ export const useIamStore = defineStore('iam', () => {
       const res = await iamApi.verifyEmailOtp({ email: emailToVerify, code })
       emailVerified.value = res.data.verified
       emailVerificationToken.value = res.data.verificationToken
+      onboardingToken.value = res.data.onboardingToken || null
       successMessage.value = res.data.message || 'Correo electrónico verificado con éxito.'
       return true
     } catch (err: any) {
@@ -729,20 +736,38 @@ export const useIamStore = defineStore('iam', () => {
   }
 
   /**
-   * Validar token telefónico de Firebase
-   * POST /api/v1/auth/phone-verification
+   * Registro atómico todo-o-nada (crea usuario ACTIVE + perfil/empresa y devuelve JWT)
+   * POST /api/v1/auth/onboarding/complete
    */
-  const verifyPhoneToken = async (firebaseIdToken: string): Promise<boolean> => {
+  const completeOnboarding = async (
+    payload: import('../infrastructure/verification.resource').CompleteOnboardingRegistrationRequest
+  ): Promise<boolean> => {
     isLoading.value = true
     error.value = null
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('refresh_token')
     try {
-      const res = await iamApi.verifyPhone({ firebaseIdToken })
-      phoneVerified.value = res.data.verified
-      phoneVerificationToken.value = res.data.verificationToken
-      successMessage.value = res.data.message || 'Teléfono verificado con éxito.'
+      const res = await iamApi.completeOnboardingRegistration(payload)
+      const data = res.data
+
+      token.value = data.token
+      refreshTokenValue.value = data.refreshToken
+
+      localStorage.setItem('access_token', data.token)
+      localStorage.setItem('refresh_token', data.refreshToken)
+      localStorage.setItem('user_name', data.username)
+      localStorage.setItem('user_id', String(data.id))
+
+      const userRoles =
+        data.roles && Array.isArray(data.roles) && data.roles.length > 0
+          ? data.roles
+          : ['ROLE_USER']
+
+      currentUser.value = UserAssembler.toUserEntityFromSignInResponse(data, userRoles)
+      localStorage.setItem('user_roles', JSON.stringify(userRoles))
       return true
     } catch (err: any) {
-      error.value = err.response?.data?.message || 'Error al verificar teléfono.'
+      error.value = formatIamErrorMessage(err) || 'Error al completar el registro.'
       return false
     } finally {
       isLoading.value = false
@@ -750,37 +775,22 @@ export const useIamStore = defineStore('iam', () => {
   }
 
   /**
-   * Enviar código SMS mediante Firebase Phone Authentication
+   * Completar verificación de identidad en onboarding (RENIEC DNI) y activar cuenta
+   * POST /api/v1/auth/onboarding/verify-identity
    */
-  const sendPhoneSms = async (phoneNumber: string, verifier?: any): Promise<boolean> => {
+  const verifyOnboardingIdentity = async (
+    payload: import('../infrastructure/verification.resource').VerifyOnboardingIdentityRequest
+  ): Promise<boolean> => {
     isLoading.value = true
     error.value = null
     try {
-      await firebasePhoneAuthService.sendVerificationCode(phoneNumber, verifier)
-      successMessage.value = 'Código de verificación SMS enviado exitosamente.'
+      await iamApi.verifyOnboardingIdentity(payload)
       return true
     } catch (err: any) {
-      error.value = formatIamErrorMessage(err.message) || 'Error al enviar código SMS de verificación.'
+      error.value = formatIamErrorMessage(err) || 'Error al verificar identidad con RENIEC.'
       return false
     } finally {
       isLoading.value = false
-    }
-  }
-
-  /**
-   * Validar código recibido por SMS (6 dígitos) y enviar Firebase ID Token al backend
-   */
-  const verifyPhoneSmsCode = async (code: string): Promise<boolean> => {
-    isVerifyingOtp.value = true
-    error.value = null
-    try {
-      const idToken = await firebasePhoneAuthService.confirmSmsCode(code)
-      return await verifyPhoneToken(idToken)
-    } catch (err: any) {
-      error.value = formatIamErrorMessage(err.message) || 'Código SMS inválido o expirado.'
-      return false
-    } finally {
-      isVerifyingOtp.value = false
     }
   }
 
@@ -791,12 +801,14 @@ export const useIamStore = defineStore('iam', () => {
   const lookupRuc = async (ruc: string): Promise<import('../infrastructure/verification.resource').SunatRucResponse | null> => {
     if (!ruc || ruc.length !== 11) return null
     isLookingUpRuc.value = true
+    error.value = null
     try {
-      const res = await iamApi.lookupRucSunat(ruc)
+      const res = await iamApi.lookupRucSunat(ruc, onboardingToken.value)
       sunatData.value = res.data
       return res.data
-    } catch {
+    } catch (err: any) {
       sunatData.value = null
+      error.value = formatIamErrorMessage(err) || 'No se pudo consultar el RUC en SUNAT.'
       return null
     } finally {
       isLookingUpRuc.value = false
@@ -810,12 +822,14 @@ export const useIamStore = defineStore('iam', () => {
   const lookupDni = async (dni: string): Promise<import('../infrastructure/verification.resource').ReniecDniResponse | null> => {
     if (!dni || dni.length !== 8) return null
     isLookingUpDni.value = true
+    error.value = null
     try {
-      const res = await iamApi.lookupDniReniec(dni)
+      const res = await iamApi.lookupDniReniec(dni, onboardingToken.value)
       reniecData.value = res.data
       return res.data
-    } catch {
+    } catch (err: any) {
       reniecData.value = null
+      error.value = formatIamErrorMessage(err) || 'No se pudo consultar el DNI en RENIEC.'
       return null
     } finally {
       isLookingUpDni.value = false
@@ -828,6 +842,7 @@ export const useIamStore = defineStore('iam', () => {
     refreshTokenValue,
     isLoading,
     error,
+    pendingVerificationEmail,
     successMessage,
     userList,
     totalUsers,
@@ -841,6 +856,7 @@ export const useIamStore = defineStore('iam', () => {
     isLookingUpRuc,
     emailVerified,
     emailVerificationToken,
+    onboardingToken,
     phoneVerified,
     phoneVerificationToken,
     reniecData,
@@ -862,9 +878,8 @@ export const useIamStore = defineStore('iam', () => {
     reassignSalesAgentLeads,
     sendEmailOtp,
     verifyEmailOtp,
-    verifyPhoneToken,
-    sendPhoneSms,
-    verifyPhoneSmsCode,
+    completeOnboarding,
+    verifyOnboardingIdentity,
     lookupDni,
     lookupRuc,
     refreshSession,

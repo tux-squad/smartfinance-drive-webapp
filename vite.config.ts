@@ -21,7 +21,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'https://smartfinance-drive-platform.onrender.com',
+        target: 'https://smartfinance-drive-platform-staging.onrender.com',
         changeOrigin: true,
         secure: false,
         headers: {

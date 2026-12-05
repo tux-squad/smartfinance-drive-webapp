@@ -21,19 +21,7 @@ export interface EmailVerificationVerifyResponse {
   status: string
   verifiedAt: string
   verificationToken: string
-  message: string
-}
-
-export interface PhoneVerificationRequest {
-  firebaseIdToken: string
-}
-
-export interface PhoneVerificationResponse {
-  verified: boolean
-  phoneNumber: string
-  status: string
-  verifiedAt: string
-  verificationToken: string
+  onboardingToken?: string
   message: string
 }
 
@@ -49,6 +37,41 @@ export interface ReniecDniResponse {
   district?: string
   address?: string
   fullAddress?: string
+}
+
+export interface VerifyOnboardingIdentityRequest {
+  email: string
+  dni: string
+  fullLegalNames?: string
+  dateOfBirth: string
+  phoneCountryCode: string
+  mobilePhone: string
+  monthlyIncomeAmount: number
+  monthlyIncomeCurrency: string
+  employmentStatus: string
+}
+
+export type OnboardingAccountType = 'BUYER' | 'DEALERSHIP' | 'FINANCIAL_INSTITUTION'
+
+export interface CompleteOnboardingRegistrationRequest {
+  accountType: OnboardingAccountType
+  email: string
+  password: string
+  termsAccepted?: boolean
+  verificationToken: string
+  // BUYER fields
+  dni?: string
+  fullLegalNames?: string
+  dateOfBirth?: string
+  phoneCountryCode?: string
+  mobilePhone?: string
+  monthlyIncomeAmount?: number
+  monthlyIncomeCurrency?: string
+  employmentStatus?: string
+  // DEALERSHIP / FINANCIAL_INSTITUTION fields
+  ruc?: string
+  corporateEmail?: string
+  corporateVerificationToken?: string
 }
 
 export interface SunatRucResponse {

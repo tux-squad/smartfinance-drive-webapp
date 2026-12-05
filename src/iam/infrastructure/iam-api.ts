@@ -108,19 +108,36 @@ export class IamApi extends BaseApi {
     return this.http.post<import('./verification.resource').EmailVerificationVerifyResponse>('/api/v1/auth/email-verification/verify', resource)
   }
 
-  /** 1.19 Verificación Telefónica con Firebase */
-  public verifyPhone(resource: import('./verification.resource').PhoneVerificationRequest): Promise<AxiosResponse<import('./verification.resource').PhoneVerificationResponse>> {
-    return this.http.post<import('./verification.resource').PhoneVerificationResponse>('/api/v1/auth/phone-verification/firebase', resource)
-  }
-
   /** 1.20 Consulta RENIEC por DNI */
-  public lookupDniReniec(dni: string): Promise<AxiosResponse<import('./verification.resource').ReniecDniResponse>> {
-    return this.http.get<import('./verification.resource').ReniecDniResponse>(`/api/v1/profiles/reniec/dni/${dni}`)
+  public lookupDniReniec(
+    dni: string,
+    onboardingToken?: string | null
+  ): Promise<AxiosResponse<import('./verification.resource').ReniecDniResponse>> {
+    const headers = onboardingToken ? { Authorization: `Bearer ${onboardingToken}` } : undefined
+    return this.http.get<import('./verification.resource').ReniecDniResponse>(`/api/v1/profiles/reniec/dni/${dni}`, { headers })
   }
 
   /** 1.21 Consulta SUNAT por RUC */
-  public lookupRucSunat(ruc: string): Promise<AxiosResponse<import('./verification.resource').SunatRucResponse>> {
-    return this.http.get<import('./verification.resource').SunatRucResponse>(`/api/v1/partners/sunat/ruc/${ruc}`)
+  public lookupRucSunat(
+    ruc: string,
+    onboardingToken?: string | null
+  ): Promise<AxiosResponse<import('./verification.resource').SunatRucResponse>> {
+    const headers = onboardingToken ? { Authorization: `Bearer ${onboardingToken}` } : undefined
+    return this.http.get<import('./verification.resource').SunatRucResponse>(`/api/v1/partners/sunat/ruc/${ruc}`, { headers })
+  }
+
+  /** 1.22 Completar Verificación de Identidad en Onboarding (RENIEC DNI) */
+  public verifyOnboardingIdentity(
+    resource: import('./verification.resource').VerifyOnboardingIdentityRequest
+  ): Promise<AxiosResponse<UserResource>> {
+    return this.http.post<UserResource>('/api/v1/auth/onboarding/verify-identity', resource)
+  }
+
+  /** 1.23 Registro Atómico Todo-o-Nada (Usuario + Perfil/Empresa + JWT) */
+  public completeOnboardingRegistration(
+    resource: import('./verification.resource').CompleteOnboardingRegistrationRequest
+  ): Promise<AxiosResponse<SignInResponseResource>> {
+    return this.http.post<SignInResponseResource>('/api/v1/auth/onboarding/complete', resource)
   }
 }
 

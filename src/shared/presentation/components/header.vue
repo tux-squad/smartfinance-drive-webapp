@@ -62,20 +62,29 @@
 
         <!-- User Profile Pill -->
         <div class="flex items-center space-x-2.5 md:space-x-3 text-right">
-          <div class="hidden sm:block">
-            <div class="text-xs md:text-sm font-bold text-surface-900 dark:text-surface-100 leading-tight">
+          <div class="hidden sm:block max-w-[160px] md:max-w-[240px] min-w-0">
+            <div
+              class="text-xs md:text-sm font-bold text-surface-900 dark:text-surface-100 leading-tight truncate"
+              :title="userDisplayName"
+            >
               {{ userDisplayName }}
             </div>
-            <div class="text-[10px] md:text-[11px] text-surface-500 dark:text-surface-400 font-medium">
+            <div class="text-[10px] md:text-[11px] text-surface-500 dark:text-surface-400 font-medium truncate">
               {{ userRoleSubtitle }}
             </div>
           </div>
           <router-link
             to="/user"
-            class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#0d2a5c] to-blue-700 text-white flex items-center justify-center font-bold text-xs shadow-xs hover:opacity-90 transition-opacity shrink-0"
+            class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#0d2a5c] to-blue-700 text-white flex items-center justify-center font-bold text-xs shadow-xs hover:opacity-90 transition-opacity shrink-0 overflow-hidden"
             v-tooltip.bottom="'Ver perfil'"
           >
-            {{ userInitials }}
+            <img
+              v-if="entityLogoUrl"
+              :src="entityLogoUrl"
+              :alt="userDisplayName"
+              class="w-full h-full object-contain bg-white p-0.5"
+            />
+            <span v-else>{{ userInitials }}</span>
           </router-link>
         </div>
 
@@ -89,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useIamStore } from '@/iam/application/iam.store'
@@ -203,7 +212,39 @@ const breadcrumbTrail = computed<string[]>(() => {
   return [panel, currentSectionSubtitle.value]
 })
 
+onMounted(() => {
+  if (!iamStore.isAuthenticated) return
+  if (iamStore.roles.includes('ROLE_DEALER') && !partnersStore.currentDealership) {
+    partnersStore.fetchMyDealership().catch(() => {})
+  } else if (iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION') && !partnersStore.myFinancialEntity) {
+    partnersStore.fetchMyFinancialEntity().catch(() => {})
+  } else if (
+    !iamStore.roles.includes('ROLE_DEALER') &&
+    !iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION') &&
+    !profilesStore.currentProfile &&
+    iamStore.currentUser?.id
+  ) {
+    profilesStore.fetchProfileByUserId(iamStore.currentUser.id).catch(() => {})
+  }
+})
+
+const entityLogoUrl = computed(() => {
+  if (iamStore.roles.includes('ROLE_DEALER')) {
+    return partnersStore.currentDealership?.logoUrl || null
+  }
+  if (iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION')) {
+    return partnersStore.myFinancialEntity?.logoUrl || null
+  }
+  return null
+})
+
 const userDisplayName = computed(() => {
+  if (iamStore.roles.includes('ROLE_DEALER') && partnersStore.currentDealership?.name) {
+    return partnersStore.currentDealership.name
+  }
+  if (iamStore.roles.includes('ROLE_FINANCIAL_INSTITUTION') && partnersStore.myFinancialEntity?.name) {
+    return partnersStore.myFinancialEntity.name
+  }
   if (profilesStore.currentProfile?.fullName) {
     return profilesStore.currentProfile.fullName
   }
