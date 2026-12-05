@@ -24,10 +24,20 @@
     <!-- Sales Agents Management Dialog (3.8-3.11) -->
     <SalesAgentsManagementDialog v-model="showSalesAgentsDialog" />
 
-    <!-- Loading State -->
-    <div v-if="financingStore.isLoading || catalogStore.isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">{{ t('prospects.loading') }}</p>
+    <!-- Loading State (Prospects List Skeleton) -->
+    <div v-if="financingStore.isLoading || catalogStore.isLoading" aria-busy="true" class="space-y-3">
+      <div
+        v-for="n in 5"
+        :key="n"
+        class="rounded-2xl border border-surface-200 bg-surface-0 p-5 flex items-center justify-between gap-4"
+      >
+        <div class="space-y-2 flex-1">
+          <Skeleton width="35%" height="1.1rem" />
+          <Skeleton width="55%" height="0.875rem" />
+        </div>
+        <Skeleton width="6rem" height="1.75rem" borderRadius="999px" />
+        <Skeleton width="7rem" height="2.25rem" borderRadius="10px" />
+      </div>
     </div>
 
     <!-- Empty State -->
@@ -127,7 +137,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Button from 'primevue/button'
 import { useCrmStore } from '@/financing/application/crm.store'
 import { useFinancingStore } from '@/financing/application/financing.store'

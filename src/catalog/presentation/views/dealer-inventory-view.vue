@@ -23,10 +23,23 @@
       </div>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="isLoadingInventory || catalogStore.isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">{{ t('dealerInventory.loading') }}</p>
+    <!-- Loading State (Inventory Grid Skeleton) -->
+    <div v-if="isLoadingInventory || catalogStore.isLoading" aria-busy="true" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        v-for="n in 6"
+        :key="n"
+        class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 overflow-hidden"
+      >
+        <Skeleton width="100%" height="11rem" borderRadius="0" />
+        <div class="p-4 space-y-3">
+          <Skeleton width="65%" height="1.25rem" />
+          <Skeleton width="45%" height="1rem" />
+          <div class="flex gap-2 pt-2">
+            <Skeleton height="2rem" borderRadius="8px" />
+            <Skeleton height="2rem" borderRadius="8px" />
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Empty State -->
@@ -509,7 +522,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
