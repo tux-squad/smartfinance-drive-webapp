@@ -30,7 +30,11 @@ export class Prospect {
     public readonly updatedAt: string = new Date().toISOString(),
     public readonly vehicleName?: string,
     public readonly buyerUserId?: string | null,
-    public readonly timelineNotes: ProspectNote[] = []
+    public readonly timelineNotes: ProspectNote[] = [],
+    public readonly estimatedMonthlyIncome?: number,
+    public readonly incomeCurrency?: string,
+    public readonly creditRiskTier?: string,
+    public readonly preferredFinancialEntityName?: string
   ) {}
 
   get statusLabel(): string {

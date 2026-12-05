@@ -1378,6 +1378,10 @@
     "loadingSlots": "Loading suggested slots...",
     "noSuggestedSlots": "No suggested slots for this date; you can pick manually below.",
     "reminderConsentLabel": "I want to receive a reminder before my test drive.",
+    "reminderColonLabel": "Reminder:",
+    "reminderSentBadge": "Reminder sent",
+    "reminderScheduledBadge": "Reminder scheduled",
+    "reminderDisabledBadge": "No reminder",
     "authRequiredForAction": "Sign in or sign up to continue without losing your selected vehicle."
   },
   "profileView": {

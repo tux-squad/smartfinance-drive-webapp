@@ -314,8 +314,10 @@ onMounted(async () => {
   if (crmStore.currentProspect) {
     prospectName.value = crmStore.currentProspect.fullName || 'Prospecto'
     prospectStatus.value = crmStore.currentProspect.statusLabel || 'En seguimiento'
-    financialData.monthlyIncome = crmStore.currentProspect.monthlyIncome || 0
+    financialData.monthlyIncome = crmStore.currentProspect.estimatedMonthlyIncome ?? crmStore.currentProspect.monthlyIncome ?? 0
     financialData.downPaymentAmount = crmStore.currentProspect.downPayment || 0
+    financialData.bankName = crmStore.currentProspect.preferredFinancialEntityName || '-'
+    financialData.scoreCategory = crmStore.currentProspect.creditRiskTier || '-'
     return
   }
 

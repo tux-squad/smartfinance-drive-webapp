@@ -483,6 +483,15 @@
                 <span class="text-slate-400 block text-[11px]">{{ t('applications.vehicleIdLabel') }}</span>
                 <span class="font-mono text-slate-700 dark:text-slate-300 truncate block">{{ td.vehicleId?.substring(0, 8) }}...</span>
               </div>
+              <div class="col-span-2 pt-1 flex items-center justify-between border-t border-slate-200/70 dark:border-slate-700/70">
+                <span class="text-slate-400 text-[11px]">{{ t('vehicleDetail.reminderColonLabel') }}</span>
+                <span
+                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold"
+                  :class="td.reminderSent ? 'bg-emerald-50 text-emerald-700' : (td.reminderConsent ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600')"
+                >
+                  {{ td.reminderSent ? t('vehicleDetail.reminderSentBadge') : (td.reminderConsent ? t('vehicleDetail.reminderScheduledBadge') : t('vehicleDetail.reminderDisabledBadge')) }}
+                </span>
+              </div>
             </div>
 
             <p v-if="td.notes" class="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/30 p-2.5 rounded-xl">
