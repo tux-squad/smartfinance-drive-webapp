@@ -78,10 +78,20 @@
       </router-link>
     </div>
 
-    <!-- Loading State -->
-    <div v-else-if="partnersStore.isLoading" class="flex flex-col items-center justify-center py-16 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-slate-500 font-medium">Cargando concesionarias y entidades aliadas...</p>
+    <!-- Loading State (Dealerships Directory Skeleton) -->
+    <div v-else-if="partnersStore.isLoading" aria-busy="true" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        v-for="n in 6"
+        :key="n"
+        class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 overflow-hidden"
+      >
+        <Skeleton width="100%" height="9rem" borderRadius="0" />
+        <div class="p-5 space-y-3">
+          <Skeleton width="65%" height="1.25rem" />
+          <Skeleton width="80%" height="0.875rem" />
+          <Skeleton width="100%" height="2.25rem" borderRadius="10px" />
+        </div>
+      </div>
     </div>
 
     <!-- Empty State when API has no partners -->
@@ -156,7 +166,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import { usePartnersStore } from '../../application/partners.store'
 import { useIamStore } from '@/iam/application/iam.store'
 

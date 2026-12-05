@@ -1,9 +1,18 @@
 <template>
   <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- Loading Vehicle -->
-    <div v-if="isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">Preparando formulario de pre-evaluación...</p>
+    <!-- Loading Vehicle (Form Skeleton) -->
+    <div v-if="isLoading" aria-busy="true" class="rounded-2xl border border-surface-200 bg-surface-0 p-6 sm:p-8 space-y-6">
+      <div class="flex items-center gap-4">
+        <Skeleton width="5rem" height="5rem" borderRadius="12px" />
+        <div class="space-y-2 flex-1">
+          <Skeleton width="55%" height="1.5rem" />
+          <Skeleton width="35%" height="1rem" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Skeleton v-for="n in 4" :key="n" height="2.75rem" borderRadius="10px" />
+      </div>
+      <Skeleton width="100%" height="3rem" borderRadius="12px" />
     </div>
 
     <div v-else-if="!vehicle" class="bg-white rounded-3xl border border-gray-200 p-12 text-center max-w-xl mx-auto space-y-4">
@@ -144,7 +153,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import { useCatalogStore } from '@/catalog/application/catalog.store'
 import { usePartnersStore } from '@/partners/application/partners.store'
 import { useProfilesStore } from '@/profiles/application/profiles.store'

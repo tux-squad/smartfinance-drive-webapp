@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
@@ -325,10 +325,23 @@ const handleConfirmDeleteEntity = async () => {
         </div>
       </div>
 
-      <!-- Loading State -->
-      <div v-if="partnersStore.isLoading" class="flex flex-col items-center justify-center py-16 gap-3">
-        <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-        <p class="text-sm text-slate-500 font-medium">{{ t('partners.loadingText') }}</p>
+      <!-- Loading State (Entities Grid Skeleton) -->
+      <div v-if="partnersStore.isLoading" aria-busy="true" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div
+          v-for="n in 6"
+          :key="n"
+          class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-6 space-y-4"
+        >
+          <div class="flex items-center gap-3">
+            <Skeleton width="3.5rem" height="3.5rem" borderRadius="12px" />
+            <div class="space-y-2 flex-1">
+              <Skeleton width="65%" height="1.1rem" />
+              <Skeleton width="45%" height="0.875rem" />
+            </div>
+          </div>
+          <Skeleton width="100%" height="3rem" borderRadius="10px" />
+          <Skeleton width="100%" height="2.25rem" borderRadius="10px" />
+        </div>
       </div>
 
       <!-- Empty State -->

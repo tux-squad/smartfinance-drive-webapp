@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Paginator, { type PageState } from 'primevue/paginator'
@@ -72,10 +72,20 @@ const goToNewSimulation = () => {
       </div>
     </div>
 
-    <!-- Loading State -->
-    <div v-if="financingStore.isLoading" class="flex flex-col items-center justify-center py-20 gap-3">
-      <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-      <p class="text-sm text-gray-500 font-medium">{{ t('financing.loadingHistoryText') }}</p>
+    <!-- Loading State (Simulation History Cards Skeleton) -->
+    <div v-if="financingStore.isLoading" aria-busy="true" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        v-for="n in 6"
+        :key="n"
+        class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-5 space-y-4"
+      >
+        <div class="flex items-center justify-between">
+          <Skeleton width="55%" height="1.2rem" />
+          <Skeleton width="4rem" height="1.4rem" borderRadius="999px" />
+        </div>
+        <Skeleton width="100%" height="3.5rem" borderRadius="10px" />
+        <Skeleton width="100%" height="2.25rem" borderRadius="10px" />
+      </div>
     </div>
 
     <!-- Empty History State -->

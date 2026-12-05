@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ProgressSpinner from 'primevue/progressspinner'
+import Skeleton from 'primevue/skeleton'
 import { useProjectionsStore } from '../../application/projections.store'
 import DepreciationCalculatorForm from '../components/depreciation-calculator-form.vue'
 import DepreciationChart from '../components/depreciation-chart.vue'
@@ -51,10 +51,15 @@ const handleDeleteHistoryItem = async (id: string) => {
 
       <!-- Right Column: Results (Chart & Table) -->
       <div class="lg:col-span-7 space-y-6">
-        <!-- Loading State -->
-        <div v-if="projectionsStore.isLoading" class="flex flex-col items-center justify-center py-24 gap-3 bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800">
-          <ProgressSpinner style="width: 50px; height: 50px" :strokeWidth="4" />
-          <p class="text-sm text-gray-500 font-medium">{{ t('projections.loadingText') }}</p>
+        <!-- Loading State (Chart & Table Skeleton) -->
+        <div v-if="projectionsStore.isLoading" aria-busy="true" class="space-y-6">
+          <div class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-6 space-y-4">
+            <Skeleton width="45%" height="1.5rem" />
+            <Skeleton width="100%" height="14rem" borderRadius="12px" />
+          </div>
+          <div class="rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 p-6 space-y-3">
+            <Skeleton v-for="n in 4" :key="n" width="100%" height="2.25rem" borderRadius="8px" />
+          </div>
         </div>
 
         <!-- Active Projection Output -->
