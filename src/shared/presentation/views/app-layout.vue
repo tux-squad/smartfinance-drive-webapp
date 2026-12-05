@@ -17,7 +17,11 @@
       <div class="flex-1 flex min-w-0 overflow-hidden">
         <!-- Column 2: Main View Canvas -->
         <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto min-w-0">
-          <router-view />
+          <router-view v-slot="{ Component, route }">
+            <Transition name="page-fade" mode="out-in">
+              <component :is="Component" :key="route.path" />
+            </Transition>
+          </router-view>
         </main>
 
         <!-- Column 3: Contextual Action Rail -->
